@@ -11,11 +11,12 @@ from . import report as report_mod
 from . import slack as slack_mod
 from .agent import AgentUnavailable, DiagnosisAgent, ToolContext, heuristic_diagnosis
 from .config import Config, load_config
-from .gitctx import LEAD_MINUTES, GitRepo, collect_candidates
+from .gitctx import LEAD_MINUTES, GitRepo
 from .impact import dependents_of, estimate_impact, load_topology
 from .ingest import alert_keywords
 from .models import Alert, IncidentResult, make_incident_id, utcnow
 from .rag import RunbookIndex
+from .ranking import Ranking, RankerWeights, rank_static, rank_window
 
 log = logging.getLogger("incidentpilot.pipeline")
 
@@ -53,6 +54,9 @@ class IncidentPilot:
             count = self.index.build(self.config.runbook_dir)
             log.info("indexed %d runbook chunks from %s", count, self.config.runbook_dir)
         self._agent: DiagnosisAgent | None = None
+        # What responders have taught it (feedback.py). Unset, the shipped weights apply.
+        self.weights: RankerWeights | None = None
+        self.confirmed: frozenset[str] = frozenset()
 
     # ------------------------------------------------------------------ helpers
 
@@ -89,16 +93,23 @@ class IncidentPilot:
         parts.extend(f"{k} {v}" for k, v in alert.labels.items() if k != "service")
         return " ".join(p for p in parts if p)[:600]
 
+    def rank(self, repo: GitRepo, alert: Alert, lookback_hours: float, limit: int) -> Ranking:
+        if self.config.ranker == "static":
+            return rank_static(repo, alert, self.topology, lookback_hours, limit)
+        return rank_window(repo, alert, self.topology, lookback_hours, limit,
+                           weights=self.weights, confirmed=self.confirmed)
+
     # --------------------------------------------------------------------- main
 
     def handle(self, alert: Alert, use_agent: bool = True,
-               on_event: Callable[[dict[str, Any]], None] | None = None) -> IncidentResult:
+               on_event: Callable[[dict[str, Any]], None] | None = None,
+               incident_id: str | None = None) -> IncidentResult:
         """Diagnose one alert. `on_event`, when given, receives every stage as it completes
         -- alert, shortlist, runbooks, impact, the agent's steps, the verdict -- for callers
         that show the investigation live. It changes nothing about the result."""
         emit = on_event or (lambda event: None)
         started = utcnow()
-        incident_id = make_incident_id(alert)
+        incident_id = incident_id or make_incident_id(alert)
         log.info("%s: %s", incident_id, alert.summary_line)
         emit({"type": "alert", "incident_id": incident_id, "alert": alert.to_dict()})
 
@@ -107,18 +118,16 @@ class IncidentPilot:
         # a fix -- would hand the agent the answer.
         repo = self.repo.at(alert.started_at + timedelta(minutes=LEAD_MINUTES))
 
-        keywords = alert_keywords(alert)
-        candidates = collect_candidates(
-            repo, alert, self.topology, keywords,
-            self.config.lookback_hours, self.config.max_candidates,
-        )
+        ranking = self.rank(repo, alert, self.config.lookback_hours, self.config.max_candidates)
+        candidates = ranking.candidates
         runbooks = self.index.search(self._runbook_query(alert), top_k=self.config.top_k)
         impact = estimate_impact(alert, self.topology)
 
-        ranker = heuristic_diagnosis(alert, candidates, runbooks)
-        emit({"type": "candidates", "lookback_hours": self.config.lookback_hours,
+        ranker = heuristic_diagnosis(alert, candidates, runbooks, ranking.none_probability)
+        emit({"type": "candidates", "lookback_hours": ranking.lookback_hours,
               "candidates": [c.to_dict() for c in candidates],
-              "ranker_pick": ranker.offending_sha})
+              "considered": ranking.considered, "none_probability": ranking.none_probability,
+              "basis": ranking.basis, "ranker_pick": ranker.offending_sha})
         emit({"type": "runbooks", "runbooks": [r.to_dict() for r in runbooks]})
         emit({"type": "impact", "impact": impact.to_dict()})
 
@@ -131,8 +140,9 @@ class IncidentPilot:
         else:
             ctx = ToolContext(
                 alert=alert, repo=repo, index=self.index, topology=self.topology,
-                candidates=candidates, lookback_hours=self.config.lookback_hours,
-                keywords=keywords,
+                candidates=candidates, lookback_hours=ranking.lookback_hours,
+                keywords=alert_keywords(alert), none_probability=ranking.none_probability,
+                rank=lambda probe, hours, limit: self.rank(repo, probe, hours, limit),
             )
             try:
                 diagnosis, tool_calls, usage = agent.run(
@@ -149,7 +159,7 @@ class IncidentPilot:
                     ) from exc
                 log.warning("agent failed on %s (%s: %s); falling back to the heuristic ranker",
                             incident_id, type(exc).__name__, exc)
-                diagnosis = heuristic_diagnosis(alert, candidates, runbooks)
+                diagnosis = heuristic_diagnosis(alert, candidates, runbooks, ranking.none_probability)
                 diagnosis.needs_human = True
                 diagnosis.reasoning = f"Agent error ({type(exc).__name__}: {exc}). " + diagnosis.reasoning
 
@@ -160,13 +170,15 @@ class IncidentPilot:
             started_at=started, finished_at=utcnow(), usage=usage,
         )
 
-    def publish(self, result: IncidentResult, repo_url: str = "") -> dict[str, Any]:
-        """Write the report + Slack payload, and post the brief when enabled."""
+    def publish(self, result: IncidentResult, repo_url: str = "",
+                announce: bool = True) -> dict[str, Any]:
+        """Write the report + Slack payload, and post the brief when enabled. `announce=False`
+        refreshes the files without posting again."""
         out_dir = Path(self.config.out_dir)
         report_path = report_mod.write_report(result, out_dir, repo_url)
         json_path = report_mod.write_json(result, out_dir)
         slack_outcome = slack_mod.deliver(
-            result, out_dir, self.config.slack_channel, self.config.slack_post, repo_url
+            result, out_dir, self.config.slack_channel, self.config.slack_post and announce, repo_url
         )
         return {
             "incident_id": result.incident_id,

@@ -70,9 +70,9 @@ def _diagnosis_from_tool_input(payload: dict[str, Any]) -> Diagnosis:
     )
 
 
-# The ranker's measured top-1 precision on the replay corpus (eval/run_eval.py). It is a
-# candidate generator, not a diagnostician: 100% top-3 recall, ~35% top-1. Re-derive this
-# if the ranker's signals or weights change.
+# The static ranker's measured top-1 precision on the replay corpus (eval/run_eval.py). It is
+# a candidate generator, not a diagnostician: 100% top-3 recall, ~35% top-1. The adaptive
+# ranker does not use this: it reports its own probability, under the same ceiling.
 RANKER_BASE_PRECISION = 0.35
 
 # It reads commit metadata and never a diff, so it is capped well below any threshold at
@@ -101,8 +101,10 @@ def _ranker_confidence(top_score: float, margin: float, n_candidates: int) -> fl
 
 
 def heuristic_diagnosis(alert: Alert, candidates: list[CommitCandidate],
-                        runbooks: list[RunbookChunk]) -> Diagnosis:
-    """Deterministic verdict from the ranker alone.
+                        runbooks: list[RunbookChunk],
+                        none_probability: float | None = None) -> Diagnosis:
+    """Deterministic verdict from the ranker alone. `none_probability` is the adaptive ranker's
+    estimate that no commit is to blame; past even odds, it blames nobody.
 
     Used when no Anthropic credentials are configured, when the agent exhausts its turn
     budget, and as the control arm in the eval so the LLM's contribution is measurable.
@@ -120,9 +122,24 @@ def heuristic_diagnosis(alert: Alert, candidates: list[CommitCandidate],
         )
 
     top = candidates[0]
+    if none_probability is not None and none_probability >= 0.5:
+        return Diagnosis(
+            root_cause=f"No commit in the window stands out as the cause of the {alert.service} alert.",
+            offending_sha=None, confidence=round(min(HEURISTIC_CONFIDENCE_CEILING, none_probability), 2),
+            reasoning=f"The evidence puts {none_probability:.0%} on no commit being responsible. "
+                      f"The best lead is {top.short_sha} ({top.subject[:80]}) at {top.score:.0%}.",
+            ruled_out=[f"{c.short_sha} ({c.subject[:60]}) at {c.score:.0%}" for c in candidates[:3]],
+            runbook_ids=[rb.runbook_id for rb in runbooks[:2]],
+            remediation=["Check infrastructure, traffic and third-party status dashboards first.",
+                         f"If those are clean, read the diff of {top.short_sha}."],
+            needs_human=True, source="heuristic",
+        )
     runner_up = candidates[1] if len(candidates) > 1 else None
     margin = top.score - runner_up.score if runner_up else top.score
-    confidence = _ranker_confidence(top.score, margin, len(candidates))
+    if none_probability is None:
+        confidence = _ranker_confidence(top.score, margin, len(candidates))
+    else:
+        confidence = round(min(HEURISTIC_CONFIDENCE_CEILING, top.score), 2)
 
     return Diagnosis(
         root_cause=f"Likely caused by {top.short_sha}: {top.subject}",
@@ -310,7 +327,7 @@ class DiagnosisAgent:
             messages.append({"role": "user", "content": results})
 
         log.warning("agent exhausted %d turns without a verdict; using heuristic", self.max_turns)
-        fallback = heuristic_diagnosis(ctx.alert, ctx.candidates, runbooks)
+        fallback = heuristic_diagnosis(ctx.alert, ctx.candidates, runbooks, ctx.none_probability)
         fallback.needs_human = True
         fallback.reasoning = (
             "Agent did not converge within its turn budget. Heuristic verdict: " + fallback.reasoning

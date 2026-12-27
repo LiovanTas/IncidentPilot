@@ -1,8 +1,8 @@
 # IncidentPilot
 
-An autonomous incident-response agent. It receives a production alert, works out which
-commit caused it, estimates how many users are affected, posts a structured Slack brief,
-and writes a resolution report — replacing the manual triage an on-call engineer would
+An autonomous incident-response agent. It notices an incident from metrics, or receives an
+alert, works out which commit caused it, estimates how many users are affected, posts a
+structured Slack brief, and writes a resolution report — replacing the manual triage an on-call engineer would
 otherwise assemble by hand from Grafana, `git log` and the runbook wiki.
 
 Built on the Anthropic API (`claude-sonnet-5` by default) with tool use, RAG over a runbook corpus,
@@ -14,11 +14,11 @@ measurement rather than an assertion.
 ## How it works
 
 ```
-  alert webhook                 correlation                  diagnosis                output
-  ─────────────                 ───────────                  ─────────                ──────
-  Alertmanager ─┐
-  Datadog ──────┼─▶ normalize ─▶ git blast window ─┐
-  generic ──────┘    (Alert)     + 4-signal rank   │
+  detection                     correlation                  diagnosis                output
+  ─────────                     ───────────                  ─────────                ──────
+  metrics ─▶ detector ┐
+  Alertmanager ───────┼─▶ one ─▶ git blast window ─┐
+  Datadog, generic ───┘ incident + adaptive ranker │
                                                    ├─▶ Claude agent loop ─▶ Slack Block Kit brief
                      runbook RAG ──────────────────┤   (7 tools, reads       resolution report (md)
                      (BM25 + dense, RRF)           │    diffs, cites          structured JSON
@@ -27,32 +27,68 @@ measurement rather than an assertion.
                      (topology + traffic)
 ```
 
-Six stages, each independently testable:
+Each stage is independently testable:
 
 | Stage | Module | What it does |
 | --- | --- | --- |
+| Detect | `detect.py` | Learns what is normal for every metric of every service, notices when it stops being, and works back to when it began |
 | Ingest | `ingest.py`, `server.py` | Normalizes Alertmanager / Datadog / generic webhooks into one `Alert` shape |
-| Correlate | `gitctx.py` | Pulls commits from the blast window and ranks them on recency, path ownership, keyword overlap and risk class |
+| Group | `incidents.py`, `live.py` | One outage is one incident, however many alerts. Revises the verdict when the evidence changes, closes it when it ends |
+| Correlate | `ranking.py`, `history.py`, `gitctx.py` | Pulls commits from the blast window and gives each a probability of being the cause, including one for "none of these" |
 | Retrieve | `rag/` | Hybrid BM25 + dense retrieval over the runbook corpus, fused with Reciprocal Rank Fusion |
 | Diagnose | `agent/` | Claude tool-use loop that reads diffs, queries topology, and commits to a verdict |
 | Quantify | `impact.py` | Affected-user estimate with an uncertainty band, plus error-budget burn |
 | Publish | `slack.py`, `report.py` | Block Kit brief and a markdown resolution report with the full investigation trace |
+| Learn | `feedback.py` | A responder's correction moves the ranking weights; a false alarm makes that metric less jumpy |
+
+### It notices by itself
+
+There are no thresholds to set. Each metric of each service is compared with its own recent
+past: its level, its daily rhythm, how much it wobbles, and how much one minute's wobble
+carries into the next. Evidence has to pile up over several minutes, so a single odd sample
+never pages anybody, and a small steady shift eventually does.
+
+It then asks which start time best explains the samples, as a jump or as a slow climb, and
+answers with a range. That matters for the next step: a commit is judged by when the trouble
+*began*, not by when a line was crossed. Services that break together become one incident,
+pointing at the one the others depend on.
+
+Feed it by pushing samples or by pointing it at Prometheus (see *As a service*), or try it on
+a file without starting anything:
+
+```bash
+python -m incidentpilot.cli watch samples.jsonl     # {"service", "metric", "value", "at"} per line
+```
 
 ### The correlation ranker is a floor, not the answer
 
-Every commit in the window is scored on four signals, each of which emits a
-human-readable rationale:
+Every commit in the window gets a probability, and so does "no commit did this". The evidence:
 
-| Signal | Weight | What it measures |
+| Evidence | How it is weighed |
+| --- | --- |
+| Timing | As much as the start time is known. A measured start counts in full; a time somebody typed into a report counts for about half, on a curve of how long bad commits in *this* repository took to be noticed. |
+| Words | Words the alert shares with a commit, counted by how rare they are among the commits in this window. "goavro" says a lot; "commit" says nothing. |
+| Reach | Whether it touches the alerting service, something it depends on, or shared code, compared with how many other commits here do too. Silent when there is no service map. |
+| Area | Which parts of this repository get reverted more often than the rest. |
+| Kind | Size, the risk class of the change, and whether it is only docs or tests. |
+
+The weights are fitted on past reverts and blamed commits in six open-source repositories
+(`eval/fit_ranker.py`), not typed in. The shortlist grows when it is unsure (5 to 12 commits),
+and a nearly empty window is widened.
+
+The ranker this replaced used four fixed weights, and is still here as a control:
+`INCIDENTPILOT_RANKER=static`.
+
+| Signal (static ranker) | Weight | What it measures |
 | --- | --- | --- |
 | `recency` | 0.30 | Exponential decay from alert onset. A commit that landed *after* the alert fired scores zero outright. |
 | `ownership` | 0.34 | Fraction of changed files owned by the alerting service, its upstream dependencies, or a shared library |
 | `keyword` | 0.21 | Overlap between alert text and the commit's subject, body and paths |
 | `risk` | 0.15 | Risk class of the change (migration, config, dependency bump, timeout, concurrency…) plus churn |
 
-This is the control arm. On the replay corpus it gets the right commit **35% of the
-time** — but it puts the right commit in its **top 3 on every single incident**. The
-agent's job is the discrimination the ranker cannot do: reading the diff and asking
+Either way the ranker is the control arm for the agent. On the synthetic corpus the adaptive one
+gets the right commit first **9 times in 20** (static: 7), and both put it in the **top 3 every
+time**. The agent's job is the discrimination the ranker cannot do: reading the diff and asking
 whether the mechanism in it actually produces *this* symptom in *this* service.
 
 ### The agent
@@ -129,9 +165,26 @@ curl -X POST localhost:8080/alerts \
 ```
 
 The webhook validates, normalizes and returns `202` immediately, then diagnoses in a
-background task — Alertmanager retries anything that does not answer fast. Fetch the
-report with `GET /incidents/{incident_id}`, and check `GET /readyz` for the resolved
-config, corpus size and whether the agent is enabled.
+background task — Alertmanager retries anything that does not answer fast.
+
+| Endpoint | What it does |
+| --- | --- |
+| `POST /alerts` | Alertmanager, Datadog or generic webhooks. Alerts from one outage join one incident; resolved ones close it. |
+| `POST /telemetry` | `{"samples": [{"service", "metric", "value", "at"}]}`, at most 20,000 at a time. The detector opens incidents itself. |
+| `GET /incidents` | Every incident with its timeline and current verdict |
+| `GET /incidents/{id}` | The resolution report |
+| `POST /incidents/{id}/feedback` | `{"verdict": "confirmed" \| "wrong" \| "false_alarm", "sha": "..."}` |
+| `GET /readyz` | Resolved config, corpus size, series watched, whether the agent is on |
+
+To pull metrics instead of pushing them, set `INCIDENTPILOT_PROMETHEUS` and copy
+`data/queries.example.json` to `data/queries.json`. It reads a week of history on start, so it
+knows what normal looks like from the first minute.
+
+A verdict is revised at most twice, and only when something material changes: the source moves,
+the severity rises, or the start time shifts. What the detector may spend on the agent without
+being asked is capped per hour. Feedback is bounded too: no weight can move more than half its
+shipped size, and false alarms can only ever make a metric ask for four times the evidence.
+Incidents and what was learned from them live in `data/incidents.json`; one process per file.
 
 ### The demo
 
@@ -148,8 +201,7 @@ answer is checked against the verdict at the end.
 The incidents are seven real regressions from the real-world suite, in moby, grafana,
 prometheus and golang/go. Each was reverted upstream, and the revert names the commit it
 undid, so the known answer comes from the maintainers, not from us. The ranker alone puts
-the culprit first on two of them; on RW-go-05 it is not in the shortlist at all, and the
-agent has to go and find it. These repositories have no service map, so the page shows
+the culprit first on one of them; on the others it sits anywhere from second to eleventh. These repositories have no service map, so the page shows
 the repository and the suspect count instead of a made-up users-affected figure. Live runs
 and recording need the local clones (`py -3.13 eval/realworld/build.py`); replays don't.
 
@@ -173,12 +225,20 @@ incidentpilot demo-record            # all seven, or name ids: demo-record RW-mo
 **Live** runs Claude for real and is enabled when `ANTHROPIC_API_KEY` is set in the
 terminal that started the demo.
 
+**Watch**, at `/demo/watch`, shows the part before the alert. Nine services run normally on a
+simulated clock, you press **Break it**, and the page shows how long the system takes to notice
+without being told, next to a fixed 5% rule; when it thinks the trouble began; and which commits
+it suspects. Then the known answer, whether or not it was right. The metrics are simulated and
+the page says so. The detector, the grouping and the ranker are the real ones, and no model is
+called.
+
 Replay speed is 1×, 2×, 4× or Instant (skip straight to the result). Deep links set
 everything up front, handy for a screen share:
 
 ```
 /demo?incident=RW-moby-03&mode=replay&speed=2&autorun=1
 /demo?incident=RW-go-05&speed=0&autorun=1&tab=report    # tab=slack|report
+/demo/watch?fault=inventory&speed=1                      # inventory|cart|payments|provider
 ```
 
 ---
@@ -260,8 +320,10 @@ being wrong loudly. Three numbers, and they have to be read together:
 
 ### Why the heuristic arm always defers
 
-The ranker reports ~0.35–0.45 confidence and flags every verdict for review. That is not
-timidity, it is a measurement. Two earlier confidence formulas were tried — one keyed on
+The ranker never claims more than 0.45 confidence and flags every verdict for review. That is
+not timidity, it is a measurement, made on the static ranker. The adaptive one produces real
+probabilities, but whether 60% means right six times in ten has not been checked on enough
+incidents, so the cap stays. Two earlier confidence formulas were tried — one keyed on
 absolute score, one on the leader-to-runner-up margin — and both were uncalibrated; the
 margin version was measurably *worse* (wrong-and-unflagged went 9 → 12, and the confidence
 bands inverted, with sub-0.70 verdicts scoring 42.9% against 30.8% above).
@@ -284,7 +346,8 @@ rows and token cost.
 
 | Arm | top-1 | top-3 | recall | MRR | wrong & unflagged | cost |
 | --- | --- | --- | --- | --- | --- | --- |
-| heuristic | 7/20 (35%) | 20/20 | 20/20 | 0.608 | 0 — defers on all 20 | $0.00 |
+| ranker, static | 7/20 (35%) | 20/20 | 20/20 | 0.608 | 0 — defers on all 20 | $0.00 |
+| ranker, adaptive (default) | 9/20 (45%) | 20/20 | 20/20 | 0.658 | 0 — defers on all 20 | $0.00 |
 | agent, `claude-opus-5` | 18/20 (90%) | 20/20 | 20/20 | 0.608 | 1 | $3.00 |
 | agent, `claude-sonnet-5` (default) | **20/20 on both of 2 runs** | 20/20 | 20/20 | 0.608 | 0 | $0.90/run |
 
@@ -292,21 +355,59 @@ rows and token cost.
 
 | Arm | named no commit | blamed an innocent commit, flagged | blamed one confidently |
 | --- | --- | --- | --- |
-| heuristic | 0/8 | 8 | 0 |
+| ranker, static | 0/8 | 8 | 0 |
+| ranker, adaptive (default) | 7/8 | 1 | 0 |
 | agent, `claude-sonnet-5` | *not yet measured* | | |
+
+Eight alerts from one synthetic repository is a small sample, and an easy one: in most of these
+windows nothing the service depends on had changed at all.
 
 **Real-world regressions**
 
 | Arm | top-1 | top-3 | recall | MRR |
 | --- | --- | --- | --- | --- |
-| heuristic | 3/15 (20%) | 5/15 | 10/15 | 0.297 |
-| agent, `claude-sonnet-5` | *not yet measured* | 5/15 | 10/15 | 0.297 |
+| ranker, static | 3/15 (20%) | 5/15 | 10/15 | 0.297 |
+| ranker, adaptive (default) | 3/15 (20%) | 5/15 | 11/15 | 0.306 |
+| agent, `claude-sonnet-5` | *not yet measured* | | | |
 
-On the real-world suite the guilty commit never makes the ranker's 12-commit shortlist in
-5 of 15 incidents — windows hold 14 to 154 real commits. The agent can still reach those
-only by widening the search itself, so an agent score above 10/15 would mean it did.
+**On these 15 the adaptive ranker is no better than the static one.** It gains some and loses some
+(on RW-prometheus-01 the culprit drops from first to sixth). The guilty commit misses the
+shortlist in 4 of 15 incidents; windows hold 14 to 154 real commits. The agent can reach those
+only by widening the search itself.
 
-The heuristic arm is deterministic and reproducible. The Opus 5 run predates two changes
+Fifteen is too few to tell two rankers apart, so they were also compared on golang/go reverts
+nobody had looked at. The weights were fitted on the other six repositories, and this was run once:
+
+| 220 held-out golang/go reverts | top-1 | top-3 | top-12 | MRR |
+| --- | --- | --- | --- | --- |
+| ranker, static | 11.8% | 27.3% | 70.0% | 0.257 |
+| ranker, adaptive | **26.4%** | **41.4%** | **74.1%** | **0.382** |
+
+The gain in MRR is +0.124 (95% interval +0.073 to +0.175). On the 36 of them that also pass the
+stricter rules of the suite above it is +0.096, with an interval that includes zero (−0.044 to
++0.235).
+
+**The agent runs above used the static ranker's shortlists.** The agent has not been measured with
+the adaptive one. Set `INCIDENTPILOT_RANKER=static` to reproduce them.
+
+**Detection** (`python eval/detection_eval.py`, simulated metrics)
+
+| 240 faults, 48 healthy service-weeks | caught | median delay | false alarms per service per week |
+| --- | --- | --- | --- |
+| the detector | 240/240 | 3 min | 0.54 |
+| a threshold per metric per service, set from a clean week | 206/240 | 5 min | 0.04 |
+| one threshold per metric (5% errors, 1 s p99) | 53/240 | 5 min | 1.56 |
+
+Slow faults take it longer: 16 minutes for ones that build up over 20 minutes to two hours. The
+true start was inside the range it gave on 239 of 240. It costs more false alarms than careful
+hand-set thresholds, about one per service every two weeks. All of this is on made-up telemetry
+with faults of 2.5× or more, so it measures the method, not how it would do on your traffic.
+
+With the metrics broken at the moment of each synthetic incident and no alert text at all, it
+noticed all 20, named the right service on all 20, and had the culprit in the top 3 on all 20,
+first on 6.
+
+The ranker arms are deterministic and reproducible. The Opus 5 run predates two changes
 and should be read with both in mind: it scored the original INC-20, whose labelled cause
 could not produce its own symptom (the agent was marked wrong for tracing the real one, and
 the fixture has since been fixed), and it ran before conversation-history caching, when 44%
@@ -336,11 +437,16 @@ All configuration is environment-driven. See `.env.example`.
 | `INCIDENTPILOT_EFFORT` | `high` | `low`–`max` |
 | `INCIDENTPILOT_MAX_TURNS` | `14` | Turn ceiling per incident; exceeding it falls back to the heuristic and flags for review |
 | `INCIDENTPILOT_REPO` | fixture repo | Repository under investigation. Read-only. |
-| `INCIDENTPILOT_LOOKBACK_HOURS` | `72` | Correlation window |
+| `INCIDENTPILOT_LOOKBACK_HOURS` | `72` | Correlation window. Widened up to two weeks when nearly empty. |
+| `INCIDENTPILOT_RANKER` | `adaptive` | `static` for the old fixed weights, which the published agent runs used |
+| `INCIDENTPILOT_PROMETHEUS` | — | Base URL to pull metrics from |
+| `INCIDENTPILOT_QUERIES` | `data/queries.json` | Metric name → PromQL, one series per `service` label |
+| `INCIDENTPILOT_AGENT_RUNS_PER_HOUR` | `20` | Cap on agent runs for the running service; past it, the ranker answers alone |
+| `INCIDENTPILOT_STATE` | `data/incidents.json` | Open and past incidents, and what feedback taught it |
 | `VOYAGE_API_KEY` | — | Enables Voyage embeddings; otherwise a deterministic hashed-TF-IDF backend is used |
 | `SLACK_BOT_TOKEN` | — | |
 | `INCIDENTPILOT_SLACK_POST` | `0` | **Posting requires both this and a token.** |
-| `INCIDENTPILOT_WEBHOOK_TOKEN` | — | Bearer token for `/alerts`; unset disables auth |
+| `INCIDENTPILOT_WEBHOOK_TOKEN` | — | Bearer token for `/alerts`, `/telemetry`, `/incidents` and feedback; unset disables auth |
 
 ### Slack posting is off by default
 
@@ -365,8 +471,9 @@ eval is reproducible on a laptop and in CI either way.
 pytest
 ```
 
-44 tests covering payload normalization across three providers, impact-model
-monotonicity and calibration, commit ranking invariants (including that a commit landing
+They cover payload normalization across three providers, the detector (jumps, slow climbs,
+spikes that must not page, gaps, recovery), incident grouping and re-diagnosis, feedback bounds,
+the HTTP endpoints end to end, impact-model monotonicity and calibration, commit ranking invariants (including that a commit landing
 after the alert can never score), retrieval quality against known-correct runbooks, the
 agent loop driven by a fake client (verdict path, nudge-on-no-tool-call, turn-budget
 exhaustion, refusal handling, beta-fallback degradation), Block Kit validity, and
@@ -408,21 +515,30 @@ src/incidentpilot/
   config.py        env-driven configuration
   models.py        domain objects (Alert, CommitCandidate, Diagnosis, ImpactEstimate…)
   ingest.py        provider payload normalization
-  gitctx.py        blast-window collection + explainable ranking
+  detect.py        learns normal per metric, notices changes, dates them, groups services
+  live.py          ties detection, incidents and diagnosis together; Prometheus polling
+  incidents.py     one incident per outage: joining, revising, closing, remembering
+  feedback.py      bounded learning from what responders say
+  gitctx.py        blast-window collection, git access, the static ranker
+  history.py       what a repository's own reverts say about it
+  ranking.py       the adaptive ranker (weights in ranker_weights.json)
+  simulate.py      made-up telemetry for the detection eval and the watch page
   rag/             chunking, embeddings, SQLite hybrid retriever
   agent/           prompts, tool definitions + dispatch, the loop
   impact.py        affected-user and error-budget estimation
   slack.py         Block Kit brief, dry-run by default
   report.py        markdown resolution report
   pipeline.py      orchestration
-  server.py        FastAPI webhook receiver
-  demo/            the /demo page: curated scenarios, live runs, recorded replays
-  cli.py           index / search / replay / serve / doctor / demo / demo-record
+  server.py        FastAPI service: alerts and metrics in, incidents out
+  demo/            the /demo and /demo/watch pages: scenarios, live runs, replays, the watch
+  cli.py           index / search / replay / watch / serve / doctor / demo / demo-record
 eval/
   scenarios.py           the corpus: baseline tree + 20 incidents with decoys
   build_fixture_repo.py  materializes it as a real git repo
   make_runbooks.py       generates the runbook corpus
   run_eval.py            scores both arms
+  fit_ranker.py          fits the ranker's weights and runs the golang/go comparison (needs numpy)
+  detection_eval.py      scores the detector on simulated telemetry
 runbooks/          12 runbooks
 data/topology.json service graph, traffic volumes, SLO
 examples/          sample webhook payloads

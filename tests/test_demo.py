@@ -213,6 +213,14 @@ def test_every_demo_incident_ships_with_a_replay():
         assert recording is not None, f"{s.id} has no replay"
         verdicts = [e for e in recording["events"] if e["type"] == "verdict"]
         assert len(verdicts) == 1
+        # Every suspect on the shortlist is read before the verdict, not just the favourites.
+        shortlist = next(e for e in recording["events"] if e["type"] == "candidates")
+        read = {e["args"]["sha"][:10] for e in recording["events"]
+                if e["type"] == "tool_result" and e["name"] == "get_commit_diff"}
+        unread = [c["sha"][:10] for c in shortlist["candidates"] if c["sha"][:10] not in read]
+        assert not unread, f"{s.id} never read {unread}"
+        assert not any(e["output"].startswith(("tool error", "git error"))
+                       for e in recording["events"] if e["type"] == "tool_result")
 
 
 def test_replay_without_a_recording_says_so(tmp_path, monkeypatch):

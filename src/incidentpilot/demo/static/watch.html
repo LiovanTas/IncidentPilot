@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IncidentPilot · watch</title>
+<link rel="preload" href="/demo/static/fonts/sofia-sans-condensed-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/demo/static/fonts/sofia-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/demo/static/demo.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0B0D'/%3E%3Crect x='7' y='6' width='18' height='9' fill='%23FFB000'/%3E%3Crect x='7' y='17' width='18' height='9' fill='%23FFB000'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="frame watching">
+
+  <aside class="rail panel" aria-label="Demo controls">
+    <div>
+      <span class="brand-name">IncidentPilot</span>
+      <span class="brand-sub">Finds the commit behind an alert.</span>
+      <nav class="pages" aria-label="Demo pages">
+        <a href="/demo">Investigate</a>
+        <a href="/demo/watch" aria-current="page">Watch</a>
+      </nav>
+    </div>
+
+    <div>
+      <label class="label" for="speed">Clock speed</label>
+      <select id="speed">
+        <option value="0.5">Slow · 2 seconds a minute</option>
+        <option value="1" selected>1 second a minute</option>
+        <option value="3">Fast · 3 minutes a second</option>
+      </select>
+      <p class="hint">A new speed starts the day again.</p>
+    </div>
+
+    <nav aria-labelledby="faults-label">
+      <p class="label" id="faults-label">What will break</p>
+      <ul class="incidents" id="faults"></ul>
+    </nav>
+
+    <p class="rail-foot">The metrics are simulated. The detector, the grouping and the ranker are the
+      real ones, reading a synthetic repository. No model is called.</p>
+  </aside>
+
+  <main class="main">
+    <section class="alert panel" aria-labelledby="headline">
+      <div class="alert-main">
+        <div class="alert-line">
+          <span class="flap" id="sev"></span>
+          <h1 id="headline" aria-live="polite">Learning what normal looks like</h1>
+        </div>
+        <div class="alert-meta" id="meta"></div>
+        <p class="watch-story" id="story"></p>
+      </div>
+      <div class="alert-side">
+        <div class="stats">
+          <div class="stat"><p class="label">Simulated time</p><span class="flap" id="clock"></span></div>
+          <div class="stat"><p class="label">Noticed after</p><span class="stat-value" id="noticed">—</span></div>
+          <div class="stat"><p class="label">Fixed rule after</p><span class="stat-value" id="rule">—</span><span class="stat-note">5% errors or 1 s p99, for 5 min</span></div>
+        </div>
+        <button type="button" class="run" id="act" disabled><span id="act-label">Learning…</span></button>
+        <p class="run-note" id="act-note"></p>
+      </div>
+      <div class="error" id="error" role="alert" hidden></div>
+    </section>
+
+    <div class="work">
+      <section class="suspects panel" aria-labelledby="services-h">
+        <header class="board-head">
+          <h2 id="services-h">Services</h2>
+          <p id="services-sub">Nobody set a threshold for any of these</p>
+        </header>
+        <div class="board-body">
+          <table class="services">
+            <colgroup><col><col class="c-read"><col class="c-read"><col class="c-read"><col class="c-read"><col class="c-state"></colgroup>
+            <thead>
+              <tr><th>Service</th><th>Errors %</th><th>p99 ms</th><th>Requests/s</th><th>Queue</th><th>Status</th></tr>
+            </thead>
+            <tbody id="service-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="verdict panel" aria-labelledby="suspects-h">
+        <header class="board-head">
+          <h2 id="suspects-h">Suspect commits</h2>
+          <p id="suspects-sub">Ranked as soon as something is noticed</p>
+        </header>
+        <div class="board-body">
+          <table class="flaptable" id="suspects-table" hidden>
+            <colgroup><col class="c-num"><col class="c-commit"><col><col class="c-chance"></colgroup>
+            <thead>
+              <tr><th class="num">No.</th><th>Commit</th><th>Change</th><th>Chance</th></tr>
+            </thead>
+            <tbody id="suspect-rows"></tbody>
+          </table>
+          <div class="empty" id="suspects-empty">
+            <p id="suspects-hint">Nothing is wrong, so nothing is suspected.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="log panel" aria-labelledby="log-h">
+        <header class="board-head">
+          <h2 id="log-h">What happened</h2>
+        </header>
+        <ol class="steps" id="steps" aria-live="polite"></ol>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="/demo/static/board.js" defer></script>
+<script src="/demo/static/watch.js" defer></script>
+</body>
+</html>

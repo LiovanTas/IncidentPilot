@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "scenario": "RW-go-03",
- "recorded_at": "2026-11-24T12:00:00+00:00",
+ "recorded_at": "2026-12-27T12:00:00+00:00",
  "model": "claude-sonnet-5 (SCRIPTED STAND-IN)",
  "stand_in": true,
  "events": [
@@ -59,73 +59,11 @@
    "lookback_hours": 72.0,
    "candidates": [
     {
-     "sha": "7ce45a014c52375d6a3da577828c9f035a72857a",
-     "author": "Rhys Hiltner",
-     "authored_at": "2025-04-08T18:34:56Z",
-     "subject": "runtime: fix test of when a mutex is contended",
-     "body": "This is used only in tests that verify reports of runtime-internal mutex",
-     "files": [
-      "src/runtime/lock_spinbit.go"
-     ],
-     "insertions": 1,
-     "deletions": 1,
-     "services": [],
-     "score": 0.343,
-     "signals": {
-      "recency": 0.545,
-      "ownership": 0.0,
-      "keyword": 0.3333,
-      "risk": 0.7301
-     },
-     "rationale": [
-      "landed 4.9h before onset",
-      "alert terms present in commit: repo",
-      "risk class: concurrency"
-     ],
-     "landed_at": "2025-04-22T16:58:32Z",
-     "short_sha": "7ce45a014c",
-     "churn": 2
-    },
-    {
-     "sha": "7a177114df3e26f4362378e907a869c4fbbf38b7",
-     "author": "Rhys Hiltner",
-     "authored_at": "2025-03-14T19:38:34Z",
-     "subject": "runtime: commit to spinbitmutex GOEXPERIMENT",
-     "body": "Use the \"spinbit\" mutex implementation always (including on platforms",
-     "files": [
-      "src/internal/buildcfg/exp.go",
-      "src/internal/goexperiment/exp_spinbitmutex_off.go",
-      "src/internal/goexperiment/exp_spinbitmutex_on.go",
-      "src/internal/goexperiment/flags.go",
-      "src/runtime/lock_futex_tristate.go",
-      "src/runtime/lock_sema_tristate.go",
-      "src/runtime/lock_spinbit.go",
-      "src/runtime/runtime2.go"
-     ],
-     "insertions": 4,
-     "deletions": 314,
-     "services": [],
-     "score": 0.3067,
-     "signals": {
-      "recency": 0.5472,
-      "ownership": 0.0,
-      "keyword": 0.0,
-      "risk": 0.9502
-     },
-     "rationale": [
-      "landed 4.8h before onset",
-      "risk class: config, concurrency; large diff (318 lines)"
-     ],
-     "landed_at": "2025-04-22T17:00:26Z",
-     "short_sha": "7a177114df",
-     "churn": 318
-    },
-    {
      "sha": "8a85a2e70a97773ac96e899df7411eda4f5da2cb",
      "author": "Mateusz Poliwczak",
      "authored_at": "2025-04-07T13:21:16Z",
      "subject": "runtime, internal/runtime/maps: speed-up empty/zero map lookups",
-     "body": "This lets the inliner do a better job optimizing the mapKeyError call.",
+     "body": "This lets the inliner do a better job optimizing the mapKeyError call.\n\ngoos: linux\ngoarch: amd64\npkg: runtime\ncpu: AMD Ryzen 5 4600G with Radeon Graphics\n                                 \u2502 /tmp/before2 \u2502             /tmp/after3             \u2502\n                                 \u2502    sec/op    \u2502   sec/op     vs base                \u2502\nMapAccessZero/Key=int64-12          1.875n \u00b1 0%   1.875n \u00b1 0%        ~ (p=0.506 n=25)\nMapAccessZero/Key=int32-12          1.875n \u00b1 0%   1.875n \u00b1 0%        ~ (p=0.082 n=25)\nMapAccessZero/Key=string-12         1.902n \u00b1 1%   1.902n \u00b1 1%        ~ (p=0.256 n=25)\nMapAccessZero/Key=mediumType-12     2.816n \u00b1 0%   1.958n \u00b1 0%  -30.47% (p=0.000 n=25)\nMapAccessZero/Key=bigType-12        2.815n \u00b1 0%   1.935n \u00b1 0%  -31.26% (p=0.000 n=25)\nMapAccessEmpty/Key=int64-12         1.942n \u00b1 0%   2.109n \u00b1 0%   +8.60% (p=0.000 n=25)\nMapAccessEmpty/Key=int32-12         2.110n \u00b1 0%   1.940n \u00b1 0%   -8.06% (p=0.000 n=25)\nMapAccessEmpty/Key=string-12        2.024n \u00b1 0%   2.109n \u00b1 0%   +4.20% (p=0.000 n=25)\nMapAccessEmpty/Key=mediumType-12    3.157n \u00b1 0%   2.344n \u00b1 0%  -25.75% (p=0.000 n=25)\nMapAccessEmpty/Key=bigType-12       3.054n \u00b1 0%   2.115n \u00b1 0%  -30.75% (p=0.000 n=25)\ngeomean                             2.305n        2.011n       -12.75%\n\nChange-Id: Iee83930884dc4c8a791a711aa189a1c93b68d536\nReviewed-on: https://go-review.googlesource.com/c/go/+/663495\nReviewed-by: Dmitri Shuralyov <dmitshur@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nReviewed-by: Michael Pratt <mpratt@google.com>",
      "files": [
       "src/cmd/link/internal/loader/loader.go",
       "src/internal/abi/iface.go",
@@ -141,18 +79,26 @@
      "insertions": 138,
      "deletions": 97,
      "services": [],
-     "score": 0.2918,
+     "score": 0.5257,
      "signals": {
-      "recency": 0.6209,
+      "recency": 0.4455,
       "ownership": 0.0,
-      "keyword": 0.3333,
-      "risk": 0.2371
+      "keyword": 0.6171,
+      "risk": 0.4677
      },
      "rationale": [
       "landed 3.8h before onset",
-      "alert terms present in commit: benchmark"
+      "shares uncommon words with the alert: benchmark (in 1 of 14)"
      ],
      "landed_at": "2025-04-22T18:01:05Z",
+     "features": {
+      "timing": -3.6254,
+      "words": 0.96,
+      "area": -0.0924,
+      "size": 2.3979,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
      "short_sha": "8a85a2e70a",
      "churn": 235
     },
@@ -161,33 +107,117 @@
      "author": "1911860538",
      "authored_at": "2025-04-17T14:51:18Z",
      "subject": "net/http: replace map lookup with switch for scheme port",
-     "body": "Improve scheme port lookup by replacing map with switch, reducing overhead and improving performance.",
+     "body": "Improve scheme port lookup by replacing map with switch, reducing overhead and improving performance.\n\nChange-Id: I45c790da15e237d5f32c50d342b3713b98fd2ffa\nGitHub-Last-Rev: 4c02e4cabf181b365fbf2b722e3051625a289527\nGitHub-Pull-Request: golang/go#73422\nReviewed-on: https://go-review.googlesource.com/c/go/+/666356\nReviewed-by: Damien Neil <dneil@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nReviewed-by: David Chase <drchase@google.com>",
      "files": [
       "src/net/http/transport.go"
      ],
      "insertions": 12,
      "deletions": 6,
      "services": [],
-     "score": 0.2628,
+     "score": 0.0398,
      "signals": {
-      "recency": 0.8131,
+      "recency": 1.0,
       "ownership": 0.0,
       "keyword": 0.0,
-      "risk": 0.1255
+      "risk": 0.0
      },
      "rationale": [
       "landed 99m before onset"
      ],
      "landed_at": "2025-04-22T20:10:32Z",
+     "features": {
+      "timing": -2.8167,
+      "words": 0.0,
+      "area": -1.8326,
+      "size": 0.6931,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
      "short_sha": "83b53527fa",
      "churn": 18
+    },
+    {
+     "sha": "7a177114df3e26f4362378e907a869c4fbbf38b7",
+     "author": "Rhys Hiltner",
+     "authored_at": "2025-03-14T19:38:34Z",
+     "subject": "runtime: commit to spinbitmutex GOEXPERIMENT",
+     "body": "Use the \"spinbit\" mutex implementation always (including on platforms\nthat need to emulate atomic.Xchg8), and delete the prior \"tristate\"\nimplementations.\n\nThe exception is GOARCH=wasm, where the Go runtime does not use multiple\nthreads.\n\nFor #68578\n\nChange-Id: Ifc29bbfa05071d776c23a19ae185891a03a82417\nReviewed-on: https://go-review.googlesource.com/c/go/+/658456\nAuto-Submit: Rhys Hiltner <rhys.hiltner@gmail.com>\nReviewed-by: Junyang Shao <shaojunyang@google.com>\nReviewed-by: Michael Knyszek <mknyszek@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>",
+     "files": [
+      "src/internal/buildcfg/exp.go",
+      "src/internal/goexperiment/exp_spinbitmutex_off.go",
+      "src/internal/goexperiment/exp_spinbitmutex_on.go",
+      "src/internal/goexperiment/flags.go",
+      "src/runtime/lock_futex_tristate.go",
+      "src/runtime/lock_sema_tristate.go",
+      "src/runtime/lock_spinbit.go",
+      "src/runtime/runtime2.go"
+     ],
+     "insertions": 4,
+     "deletions": 314,
+     "services": [],
+     "score": 0.0398,
+     "signals": {
+      "recency": 0.2827,
+      "ownership": 0.0,
+      "keyword": 0.0,
+      "risk": 0.5535
+     },
+     "rationale": [
+      "landed 4.8h before onset"
+     ],
+     "landed_at": "2025-04-22T17:00:26Z",
+     "features": {
+      "timing": -4.0802,
+      "words": 0.0,
+      "area": 0.1527,
+      "size": 2.1972,
+      "inert": 0.0,
+      "pattern": 0.7
+     },
+     "short_sha": "7a177114df",
+     "churn": 318
+    },
+    {
+     "sha": "7ce45a014c52375d6a3da577828c9f035a72857a",
+     "author": "Rhys Hiltner",
+     "authored_at": "2025-04-08T18:34:56Z",
+     "subject": "runtime: fix test of when a mutex is contended",
+     "body": "This is used only in tests that verify reports of runtime-internal mutex\ncontention.\n\nFor #66999\nFor #70602\n\nChange-Id: I72cb1302d8ea0524f1182ec892f5c9a1923cddba\nReviewed-on: https://go-review.googlesource.com/c/go/+/667095\nReviewed-by: Michael Knyszek <mknyszek@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nAuto-Submit: Rhys Hiltner <rhys.hiltner@gmail.com>\nReviewed-by: Junyang Shao <shaojunyang@google.com>",
+     "files": [
+      "src/runtime/lock_spinbit.go"
+     ],
+     "insertions": 1,
+     "deletions": 1,
+     "services": [],
+     "score": 0.0357,
+     "signals": {
+      "recency": 0.2791,
+      "ownership": 0.0,
+      "keyword": 0.0,
+      "risk": 1.0
+     },
+     "rationale": [
+      "landed 4.9h before onset",
+      "src/runtime gets undone 4.4x as often as average here"
+     ],
+     "landed_at": "2025-04-22T16:58:32Z",
+     "features": {
+      "timing": -4.0928,
+      "words": 0.0,
+      "area": 1.4896,
+      "size": 0.6931,
+      "inert": 0.0,
+      "pattern": 0.7
+     },
+     "short_sha": "7ce45a014c",
+     "churn": 2
     },
     {
      "sha": "7d0cb2a2adec493b8ad9d79ef35354c8e20f0213",
      "author": "Keith Randall",
      "authored_at": "2025-04-21T19:44:24Z",
      "subject": "cmd/compile: constant fold 128-bit multiplies",
-     "body": "The full 64x64->128 multiply comes up when using bits.Mul64.",
+     "body": "The full 64x64->128 multiply comes up when using bits.Mul64.\nThe 64x64->64+overflow multiply comes up in unsafe.Slice when using\na constant length.\n\nChange-Id: I298515162ca07d804b2d699d03bc957ca30a4ebc\nReviewed-on: https://go-review.googlesource.com/c/go/+/667175\nReviewed-by: Junyang Shao <shaojunyang@google.com>\nReviewed-by: Keith Randall <khr@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>",
      "files": [
       "src/cmd/compile/internal/ssa/_gen/generic.rules",
       "src/cmd/compile/internal/ssa/rewrite.go",
@@ -197,53 +227,34 @@
      "insertions": 138,
      "deletions": 1,
      "services": [],
-     "score": 0.2047,
+     "score": 0.0285,
      "signals": {
-      "recency": 0.5751,
+      "recency": 0.3343,
       "ownership": 0.0,
       "keyword": 0.0,
-      "risk": 0.2143
+      "risk": 0.1647
      },
      "rationale": [
       "landed 4.4h before onset"
      ],
      "landed_at": "2025-04-22T17:24:18Z",
+     "features": {
+      "timing": -3.9126,
+      "words": 0.0,
+      "area": -0.9579,
+      "size": 1.6094,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
      "short_sha": "7d0cb2a2ad",
      "churn": 139
-    },
-    {
-     "sha": "95611c0eb4436102ab0dad3a705acff5f5eb7aca",
-     "author": "Prabhav Dogra",
-     "authored_at": "2025-04-20T07:52:58Z",
-     "subject": "sync: use atomic.Bool for Once.done",
-     "body": "Updated the use of atomic.Uint32 to atomic.Bool for sync package.",
-     "files": [
-      "src/sync/once.go",
-      "test/inline_sync.go"
-     ],
-     "insertions": 5,
-     "deletions": 5,
-     "services": [],
-     "score": 0.1504,
-     "signals": {
-      "recency": 0.4515,
-      "ownership": 0.0,
-      "keyword": 0.0,
-      "risk": 0.1
-     },
-     "rationale": [
-      "landed 6.4h before onset"
-     ],
-     "landed_at": "2025-04-22T15:28:13Z",
-     "short_sha": "95611c0eb4",
-     "churn": 10
     },
     {
      "sha": "352dd2d932c1c1c6dbc3e112fcdfface07d4fffb",
      "author": "Ian Lance Taylor",
      "authored_at": "2024-02-15T01:54:00Z",
      "subject": "runtime: only poll network from one P at a time in findRunnable",
-     "body": "For #65064",
+     "body": "For #65064\n\nChange-Id: Ifecd7e332d2cf251750752743befeda4ed396f33\nReviewed-on: https://go-review.googlesource.com/c/go/+/564197\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nReviewed-by: Artur M. Wolff <artur.m.wolff@gmail.com>\nReviewed-by: Carlos Amedee <carlos@golang.org>\nReviewed-by: Mauri de Souza Meneguzzo <mauri870@gmail.com>\nReviewed-by: Michael Pratt <mpratt@google.com>",
      "files": [
       "src/runtime/proc.go",
       "src/runtime/runtime2.go"
@@ -251,26 +262,72 @@
      "insertions": 10,
      "deletions": 5,
      "services": [],
-     "score": 0.0846,
+     "score": 0.0254,
      "signals": {
-      "recency": 0.2231,
+      "recency": 0.1845,
       "ownership": 0.0,
       "keyword": 0.0,
-      "risk": 0.1176
+      "risk": 1.0
      },
      "rationale": [
-      "landed 12.0h before onset"
+      "landed 12.0h before onset",
+      "src/runtime gets undone 4.4x as often as average here"
      ],
      "landed_at": "2025-04-22T09:49:42Z",
+     "features": {
+      "timing": -4.5067,
+      "words": 0.0,
+      "area": 1.4896,
+      "size": 1.0986,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
      "short_sha": "352dd2d932",
      "churn": 15
+    },
+    {
+     "sha": "336626bac4c62b617127d41dccae17eed0350b0f",
+     "author": "Keith Randall",
+     "authored_at": "2025-03-14T20:36:58Z",
+     "subject": "cmd/compile: ensure we evaluate side effects of len() arg",
+     "body": "For any len() which requires the evaluation of its arg (according to the spec).\n\nUpdate #72844\n\nChange-Id: Id2b0bcc78073a6d5051abd000131dafdf65e7f26\nReviewed-on: https://go-review.googlesource.com/c/go/+/658097\nReviewed-by: Cuong Manh Le <cuong.manhle.vn@gmail.com>\nReviewed-by: Dmitri Shuralyov <dmitshur@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nReviewed-by: Keith Randall <khr@google.com>",
+     "files": [
+      "src/cmd/compile/internal/ssagen/ssa.go",
+      "src/cmd/compile/internal/walk/builtin.go",
+      "test/fixedbugs/issue72844.go"
+     ],
+     "insertions": 22,
+     "deletions": 12,
+     "services": [],
+     "score": 0.0221,
+     "signals": {
+      "recency": 0.1739,
+      "ownership": 0.0,
+      "keyword": 0.0,
+      "risk": 0.5838
+     },
+     "rationale": [
+      "landed 23.0h before onset",
+      "test/fixedbugs gets undone 1.3x as often as average here"
+     ],
+     "landed_at": "2025-04-21T22:50:54Z",
+     "features": {
+      "timing": -4.5662,
+      "words": 0.0,
+      "area": 0.2396,
+      "size": 1.3863,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
+     "short_sha": "336626bac4",
+     "churn": 34
     },
     {
      "sha": "8af32240c6c8f21695cdcb3b6df8293d7f2d3bc7",
      "author": "Keith Randall",
      "authored_at": "2025-03-19T17:17:22Z",
      "subject": "cmd/compile: don't evaluate side effects of range over array",
-     "body": "If the thing we're ranging over is an array or ptr to array, and",
+     "body": "If the thing we're ranging over is an array or ptr to array, and\nit doesn't have a function call or channel receive in it, then we\nshouldn't evaluate it.\n\nTypecheck the ranged-over value as a constant in that case.\nThat makes the unified exporter replace the range expression\nwith a constant int.\n\nChange-Id: I0d4ea081de70d20cf6d1fa8d25ef6cb021975554\nReviewed-on: https://go-review.googlesource.com/c/go/+/659317\nReviewed-by: Junyang Shao <shaojunyang@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nReviewed-by: Robert Griesemer <gri@google.com>",
      "files": [
       "src/cmd/compile/internal/ssa/nilcheck.go",
       "src/cmd/compile/internal/types2/range.go",
@@ -281,54 +338,34 @@
      "insertions": 94,
      "deletions": 7,
      "services": [],
-     "score": 0.047,
+     "score": 0.0214,
      "signals": {
-      "recency": 0.0565,
+      "recency": 0.1738,
       "ownership": 0.0,
       "keyword": 0.0,
-      "risk": 0.2004
+      "risk": 0.2939
      },
      "rationale": [
       "landed 23.0h before onset"
      ],
      "landed_at": "2025-04-21T22:50:43Z",
+     "features": {
+      "timing": -4.5663,
+      "words": 0.0,
+      "area": -0.5889,
+      "size": 1.7918,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
      "short_sha": "8af32240c6",
      "churn": 101
-    },
-    {
-     "sha": "336626bac4c62b617127d41dccae17eed0350b0f",
-     "author": "Keith Randall",
-     "authored_at": "2025-03-14T20:36:58Z",
-     "subject": "cmd/compile: ensure we evaluate side effects of len() arg",
-     "body": "For any len() which requires the evaluation of its arg (according to the spec).",
-     "files": [
-      "src/cmd/compile/internal/ssagen/ssa.go",
-      "src/cmd/compile/internal/walk/builtin.go",
-      "test/fixedbugs/issue72844.go"
-     ],
-     "insertions": 22,
-     "deletions": 12,
-     "services": [],
-     "score": 0.0399,
-     "signals": {
-      "recency": 0.0565,
-      "ownership": 0.0,
-      "keyword": 0.0,
-      "risk": 0.1531
-     },
-     "rationale": [
-      "landed 23.0h before onset"
-     ],
-     "landed_at": "2025-04-21T22:50:54Z",
-     "short_sha": "336626bac4",
-     "churn": 34
     },
     {
      "sha": "04a9b16f3d69aa66f3aaab44dcd322e4a02a82aa",
      "author": "thepudds",
      "authored_at": "2025-03-12T18:45:17Z",
      "subject": "cmd/compile/internal/escape: avoid reading ir.Node during inner loop of walkOne",
-     "body": "Broadly speaking, escape analysis has two main phases. First, it",
+     "body": "Broadly speaking, escape analysis has two main phases. First, it\ntraverses the AST while building a data-flow graph of locations and\nedges. Second, during \"solve\", it repeatedly walks the data-flow graph\nwhile carefully propagating information about each location, including\nwhether a location's address reaches the heap.\n\nOnce escape analysis is in the solve phase and repeatedly walking the\ndata-flow graph, almost all the information it needs is within the\nlocation graph, with a notable exception being the ir.Class of an\nir.Name, which currently must be checked by following a pointer from\nthe location to its ir.Node.\n\nFor typical graphs, that does not matter much, but if the graph becomes\nlarge enough, cache misses in the inner solve loop start to matter more,\nand the class is checked many times in the inner loop.\n\nWe therefore store the class information on the location in the graph\nto reduce how much memory we need to load in the inner loop.\n\nThe package github.com/microsoft/typescript-go/internal/checker\nhas many locations, and compilation currently spends most of its time\nin escape analysis.\n\nThis CL gives roughly a 30% speedup for wall clock compilation time\nfor the checker package:\n\n  go1.24.0:      91.79s\n  this CL:       64.98s\n\nLinux perf shows a healthy reduction for example in l2_request.miss and\ndTLB-load-misses on an amd64 test VM.\n\nWe could tweak things a bit more, though initial review feedback\nhas suggested it would be good to get this in as it stands.\n\nSubsequent CLs in this stack give larger improvements.\n\nUpdates #72815\n\nChange-Id: I3117430dff684c99e6da1e0d7763869873379238\nReviewed-on: https://go-review.googlesource.com/c/go/+/657295\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nReviewed-by: Keith Randall <khr@google.com>\nReviewed-by: Jake Bailey <jacob.b.bailey@gmail.com>\nReviewed-by: David Chase <drchase@google.com>",
      "files": [
       "src/cmd/compile/internal/escape/graph.go",
       "src/cmd/compile/internal/escape/solve.go"
@@ -336,82 +373,81 @@
      "insertions": 9,
      "deletions": 2,
      "services": [],
-     "score": 0.0323,
+     "score": 0.0194,
      "signals": {
-      "recency": 0.0557,
+      "recency": 0.1731,
       "ownership": 0.0,
       "keyword": 0.0,
-      "risk": 0.1041
+      "risk": 0.3748
      },
      "rationale": [
       "landed 23.1h before onset"
      ],
      "landed_at": "2025-04-21T22:44:05Z",
+     "features": {
+      "timing": -4.5709,
+      "words": 0.0,
+      "area": -0.3577,
+      "size": 1.0986,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
      "short_sha": "04a9b16f3d",
      "churn": 11
     },
     {
-     "sha": "a204ed53d907c3b325e3c2bdd6f847a8f97e90d9",
-     "author": "1911860538",
-     "authored_at": "2025-04-18T14:11:29Z",
-     "subject": "net: simplify readProtocols via sync.OnceFunc",
-     "body": "In this case, using sync.OnceFunc is a better choice.",
+     "sha": "95611c0eb4436102ab0dad3a705acff5f5eb7aca",
+     "author": "Prabhav Dogra",
+     "authored_at": "2025-04-20T07:52:58Z",
+     "subject": "sync: use atomic.Bool for Once.done",
+     "body": "Updated the use of atomic.Uint32 to atomic.Bool for sync package.\n\nChange-Id: Ib8da66fea86ef06e1427ac5118016b96fbcda6b1\nGitHub-Last-Rev: d36e0f431fcde988f90badf86bbf04a18a411947\nGitHub-Pull-Request: golang/go#73447\nReviewed-on: https://go-review.googlesource.com/c/go/+/666895\nReviewed-by: Junyang Shao <shaojunyang@google.com>\nReviewed-by: Keith Randall <khr@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nAuto-Submit: Keith Randall <khr@golang.org>\nReviewed-by: Keith Randall <khr@golang.org>\nReviewed-by: Jorropo <jorropo.pgm@gmail.com>",
      "files": [
-      "src/net/lookup_unix.go"
+      "src/sync/once.go",
+      "test/inline_sync.go"
      ],
-     "insertions": 4,
-     "deletions": 6,
+     "insertions": 5,
+     "deletions": 5,
      "services": [],
-     "score": 0.015,
+     "score": 0.018,
      "signals": {
-      "recency": 0.0001,
+      "recency": 0.1788,
       "ownership": 0.0,
       "keyword": 0.0,
-      "risk": 0.1
+      "risk": 0.1296
      },
      "rationale": [
-      "landed 70.6h before onset"
+      "landed 6.4h before onset"
      ],
-     "landed_at": "2025-04-19T23:11:06Z",
-     "short_sha": "a204ed53d9",
+     "landed_at": "2025-04-22T15:28:13Z",
+     "features": {
+      "timing": -4.538,
+      "words": 0.0,
+      "area": -1.0583,
+      "size": 1.0986,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
+     "short_sha": "95611c0eb4",
      "churn": 10
-    },
-    {
-     "sha": "c893e1cf821b06aa0602f7944ce52f0eb28fd7b5",
-     "author": "Joel Sing",
-     "authored_at": "2025-04-19T05:57:37Z",
-     "subject": "crypto/internal/fips140/aes: actually use the VTBL instruction on arm64",
-     "body": "Support for the VTBL instruction was added in CL 110015 - use it",
-     "files": [
-      "src/crypto/internal/fips140/aes/aes_arm64.s"
-     ],
-     "insertions": 4,
-     "deletions": 4,
-     "services": [],
-     "score": 0.0137,
-     "signals": {
-      "recency": 0.0005,
-      "ownership": 0.0,
-      "keyword": 0.0,
-      "risk": 0.0903
-     },
-     "rationale": [
-      "landed 60.6h before onset"
-     ],
-     "landed_at": "2025-04-20T09:15:23Z",
-     "short_sha": "c893e1cf82",
-     "churn": 8
     }
    ],
-   "ranker_pick": "7ce45a014c52375d6a3da577828c9f035a72857a",
+   "considered": 14,
+   "none_probability": 0.1959,
+   "basis": {
+    "timing": "reported, so timing counts for less",
+    "history_commits": 3079,
+    "history_undone": 16,
+    "weights": "shipped"
+   },
+   "ranker_pick": "8a85a2e70a97773ac96e899df7411eda4f5da2cb",
    "seq": 2,
-   "t": 0.799
+   "t": 1.769
   },
   {
    "type": "runbooks",
    "runbooks": [],
    "seq": 3,
-   "t": 0.799
+   "t": 1.769
   },
   {
    "type": "impact",
@@ -429,55 +465,55 @@
     "confidence": "low"
    },
    "seq": 4,
-   "t": 0.799
+   "t": 1.769
   },
   {
    "type": "thinking_started",
    "turn": 1,
    "seq": 5,
-   "t": 0.799
+   "t": 1.769
   },
   {
    "type": "reasoning",
    "turn": 1,
-   "text": "CockroachDB is network-heavy and runs on many cores, so a scheduler or network-poller change is the likeliest cause of a benchmark failure. The top pick says it only affects tests; reading it to be sure.",
+   "text": "CockroachDB is network-heavy and runs on many cores, so a scheduler or network-poller change is the likeliest cause of a benchmark failure. The top pick speeds up empty map lookups; reading it to be sure.",
    "seq": 6,
-   "t": 3.723
+   "t": 4.698
   },
   {
    "type": "tool_start",
    "step": 1,
    "name": "get_commit_diff",
    "args": {
-    "sha": "7ce45a014c"
+    "sha": "8a85a2e70a"
    },
    "seq": 7,
-   "t": 3.723
+   "t": 4.698
   },
   {
    "type": "tool_result",
    "step": 1,
    "name": "get_commit_diff",
    "args": {
-    "sha": "7ce45a014c"
+    "sha": "8a85a2e70a"
    },
-   "output": "commit 7ce45a014c52375d6a3da577828c9f035a72857a\nAuthor: Rhys Hiltner <rhys.hiltner@gmail.com>\nDate:   Tue Apr 8 11:34:56 2025 -0700\n\n    runtime: fix test of when a mutex is contended\n    \n    This is used only in tests that verify reports of runtime-internal mutex\n    contention.\n    \n    For #66999\n    For #70602\n    \n    Change-Id: I72cb1302d8ea0524f1182ec892f5c9a1923cddba\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/667095\n    Reviewed-by: Michael Knyszek <mknyszek@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Auto-Submit: Rhys Hiltner <rhys.hiltner@gmail.com>\n    Reviewed-by: Junyang Shao <shaojunyang@google.com>\n---\n src/runtime/lock_spinbit.go | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/src/runtime/lock_spinbit.go b/src/runtime/lock_spinbit.go\nindex ba5268abdd..7b7bc651ad 100644\n--- a/src/runtime/lock_spinbit.go\n+++ b/src/runtime/lock_spinbit.go\n@@ -143,7 +143,7 @@ func mutexPreferLowLatency(l *mutex) bool {\n }\n \n func mutexContended(l *mutex) bool {\n-\treturn atomic.Loaduintptr(&l.key) > mutexLocked\n+\treturn atomic.Loaduintptr(&l.key)&^mutexMMask != 0\n }\n \n func lock(l *mutex) {\n",
-   "ms": 588,
+   "output": "commit 8a85a2e70a97773ac96e899df7411eda4f5da2cb\nAuthor: Mateusz Poliwczak <mpoliwczak34@gmail.com>\nDate:   Mon Apr 7 15:21:16 2025 +0200\n\n    runtime, internal/runtime/maps: speed-up empty/zero map lookups\n    \n    This lets the inliner do a better job optimizing the mapKeyError call.\n    \n    goos: linux\n    goarch: amd64\n    pkg: runtime\n    cpu: AMD Ryzen 5 4600G with Radeon Graphics\n                                     \u2502 /tmp/before2 \u2502             /tmp/after3             \u2502\n                                     \u2502    sec/op    \u2502   sec/op     vs base                \u2502\n    MapAccessZero/Key=int64-12          1.875n \u00b1 0%   1.875n \u00b1 0%        ~ (p=0.506 n=25)\n    MapAccessZero/Key=int32-12          1.875n \u00b1 0%   1.875n \u00b1 0%        ~ (p=0.082 n=25)\n    MapAccessZero/Key=string-12         1.902n \u00b1 1%   1.902n \u00b1 1%        ~ (p=0.256 n=25)\n    MapAccessZero/Key=mediumType-12     2.816n \u00b1 0%   1.958n \u00b1 0%  -30.47% (p=0.000 n=25)\n    MapAccessZero/Key=bigType-12        2.815n \u00b1 0%   1.935n \u00b1 0%  -31.26% (p=0.000 n=25)\n    MapAccessEmpty/Key=int64-12         1.942n \u00b1 0%   2.109n \u00b1 0%   +8.60% (p=0.000 n=25)\n    MapAccessEmpty/Key=int32-12         2.110n \u00b1 0%   1.940n \u00b1 0%   -8.06% (p=0.000 n=25)\n    MapAccessEmpty/Key=string-12        2.024n \u00b1 0%   2.109n \u00b1 0%   +4.20% (p=0.000 n=25)\n    MapAccessEmpty/Key=mediumType-12    3.157n \u00b1 0%   2.344n \u00b1 0%  -25.75% (p=0.000 n=25)\n    MapAccessEmpty/Key=bigType-12       3.054n \u00b1 0%   2.115n \u00b1 0%  -30.75% (p=0.000 n=25)\n    geomean                             2.305n        2.011n       -12.75%\n    \n    Change-Id: Iee83930884dc4c8a791a711aa189a1c93b68d536\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/663495\n    Reviewed-by: Dmitri Shuralyov <dmitshur@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Reviewed-by: Michael Pratt <mpratt@google.com>\n---\n src/cmd/link/internal/loader/loader.go       |  2 +-\n src/internal/abi/iface.go                    |  6 ++\n src/internal/runtime/maps/map.go             | 86 ++++++++++++++++++++++++++++\n src/internal/runtime/maps/runtime_noswiss.go | 17 ------\n src/internal/runtime/maps/runtime_swiss.go   |  3 -\n src/runtime/alg.go                           | 68 ----------------------\n src/runtime/map_benchmark_test.go            | 36 ++++++++++++\n src/runtime/map_noswiss.go                   |  7 ++-\n src/runtime/map_swiss.go                     |  5 --\n src/runtime/type.go                          |  5 ++\n 10 files changed, 138 insertions(+), 97 deletions(-)\n\ndiff --git a/src/cmd/link/internal/loader/loader.go b/src/cmd/link/internal/loader/loader.go\nindex d4605ae6f7..6a7057b80e 100644\n--- a/src/cmd/link/internal/loader/loader.go\n+++ b/src/cmd/link/internal/loader/loader.go\n@@ -2359,8 +2359,8 @@ var blockedLinknames = map[string][]string{\n \t\"crypto/internal/sysrand.fatal\":         {\"crypto/internal/sysrand\"},\n \t\"crypto/rand.fatal\":                     {\"crypto/rand\"},\n \t\"internal/runtime/maps.errNilAssign\":    {\"internal/runtime/maps\"},\n+\t\"internal/runtime/maps.typeString\":      {\"internal/runtime/maps\"},\n \t\"internal/runtime/maps.fatal\":           {\"internal/runtime/maps\"},\n-\t\"internal/runtime/maps.mapKeyError\":     {\"internal/runtime/maps\"},\n \t\"internal/runtime/maps.newarray\":        {\"internal/runtime/maps\"},\n \t\"internal/runtime/maps.newobject\":       {\"internal/runtime/maps\"},\n \t\"internal/runtime/maps.typedmemclr\":     {\"internal/runtime/maps\"},\ndiff --git a/src/internal/abi/iface.go b/src/internal/abi/iface.go\nindex 676a27d204..e1e69367c6 100644\n--- a/src/internal/abi/iface.go\n+++ b/src/internal/abi/iface.go\n@@ -25,3 +25,9 @@ type EmptyInterface struct {\n \tType *Type\n \tData unsafe.Pointer\n }\n+\n+// EmptyInterface describes the layout of an interface that contains any methods.\n+type NonEmptyInterface struct {\n+\tITab *ITab\n+\tData unsafe.Pointer\n+}\ndiff --git a/src/internal/runtime/maps/map.go b/src/internal/runtime/maps/map.go\nindex 94000a942d..c5bd01490d 100644\n--- a/src/internal/runtime/maps/map.go\n+++ b/src/internal/runtime/maps/map.go\n@@ -806,3 +806,89 @@ func (m *Map) Clone(typ *abi.SwissMapType) *Map {\n \n \treturn m\n }\n+\n+func OldMapKeyError(t *abi.OldMapType, p unsafe.Pointer) error {\n+\tif !t.HashMightPanic() {\n+\t\treturn nil\n+\t}\n+\treturn mapKeyError2(t.Key, p)\n+}\n+\n+func mapKeyError(t *abi.SwissMapType, p unsafe.Pointer) error {\n+\tif !t.HashMightPanic() {\n+\t\treturn nil\n+\t}\n+\treturn mapKeyError2(t.Key, p)\n+}\n+\n+func mapKeyError2(t *abi.Type, p unsafe.Pointer) error {\n+\tif t.TFlag&abi.TFlagRegularMemory != 0 {\n+\t\treturn nil\n+\t}\n+\tswitch t.Kind() {\n+\tcase abi.Float32, abi.Float64, abi.Complex64, abi.Complex128, abi.String:\n+\t\treturn nil\n+\tcase abi.Interface:\n+\t\ti := (*abi.InterfaceType)(unsafe.Pointer(t))\n+\t\tvar t *abi.Type\n+\t\tvar pdata *unsafe.Pointer\n+\t\tif len(i.Methods) == 0 {\n+\t\t\ta := (*abi.EmptyInterface)(p)\n+\t\t\tt = a.Type\n+\t\t\tif t == nil {\n+\t\t\t\treturn nil\n+\t\t\t}\n+\t\t\tpdata = &a.Data\n+\t\t} else {\n+\t\t\ta := (*abi.NonEmptyInterface)(p)\n+\t\t\tif a.ITab == nil {\n+\t\t\t\treturn nil\n+\t\t\t}\n+\t\t\tt = a.ITab.Type\n+\t\t\tpdata = &a.Data\n+\t\t}\n+\n+\t\tif t.Equal == nil {\n+\t\t\treturn unhashableTypeError{t}\n+\t\t}\n+\n+\t\tif t.Kind_&abi.KindDirectIface != 0 {\n+\t\t\treturn mapKeyError2(t, unsafe.Pointer(pdata))\n+\t\t} else {\n+\t\t\treturn mapKeyError2(t, *pdata)\n+\t\t}\n+\tcase abi.Array:\n+\t\ta := (*abi.ArrayType)(unsafe.Pointer(t))\n+\t\tfor i := uintptr(0); i < a.Len; i++ {\n+\t\t\tif err := mapKeyError2(a.Elem, unsafe.Pointer(uintptr(p)+i*a.Elem.Size_)); err != nil {\n+\t\t\t\treturn err\n+\t\t\t}\n+\t\t}\n+\t\treturn nil\n+\tcase abi.Struct:\n+\t\ts := (*abi.StructType)(unsafe.Pointer(t))\n+\t\tfor _, f := range s.Fields {\n+\t\t\tif f.Name.IsBlank() {\n+\t\t\t\tcontinue\n+\t\t\t}\n+\t\t\tif err := mapKeyError2(f.Typ, unsafe.Pointer(uintptr(p)+f.Offset)); err != nil {\n+\t\t\t\treturn err\n+\t\t\t}\n+\t\t}\n+\t\treturn nil\n+\tdefault:\n+\t\t// Should never happen, keep this case for robustness.\n+\t\treturn unhashableTypeError{t}\n+\t}\n+}\n+\n+type unhashableTypeError struct{ typ *abi.Type }\n+\n+func (unhashableTypeError) RuntimeError() {}\n+\n+func (e unhashableTyp",
+   "ms": 538,
    "seq": 8,
-   "t": 4.311
+   "t": 5.236
   },
   {
    "type": "thinking_started",
    "turn": 2,
    "seq": 9,
-   "t": 4.311
+   "t": 5.236
   },
   {
    "type": "reasoning",
    "turn": 2,
-   "text": "Test-only, as it says. #7 changes how findRunnable polls the network; reading it.",
+   "text": "A shortcut for empty maps, nothing in the scheduler or the network path. #6 changes how findRunnable polls the network; reading it.",
    "seq": 10,
-   "t": 6.679
+   "t": 7.833
   },
   {
    "type": "tool_start",
@@ -487,7 +523,7 @@
     "sha": "352dd2d932"
    },
    "seq": 11,
-   "t": 6.679
+   "t": 7.833
   },
   {
    "type": "tool_result",
@@ -497,22 +533,22 @@
     "sha": "352dd2d932"
    },
    "output": "commit 352dd2d932c1c1c6dbc3e112fcdfface07d4fffb\nAuthor: Ian Lance Taylor <iant@golang.org>\nDate:   Wed Feb 14 17:54:00 2024 -0800\n\n    runtime: only poll network from one P at a time in findRunnable\n    \n    For #65064\n    \n    Change-Id: Ifecd7e332d2cf251750752743befeda4ed396f33\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/564197\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Reviewed-by: Artur M. Wolff <artur.m.wolff@gmail.com>\n    Reviewed-by: Carlos Amedee <carlos@golang.org>\n    Reviewed-by: Mauri de Souza Meneguzzo <mauri870@gmail.com>\n    Reviewed-by: Michael Pratt <mpratt@google.com>\n---\n src/runtime/proc.go     | 8 ++++++--\n src/runtime/runtime2.go | 7 ++++---\n 2 files changed, 10 insertions(+), 5 deletions(-)\n\ndiff --git a/src/runtime/proc.go b/src/runtime/proc.go\nindex db7a5b2bb1..44c6d0b4e4 100644\n--- a/src/runtime/proc.go\n+++ b/src/runtime/proc.go\n@@ -3387,8 +3387,12 @@ top:\n \t// blocked thread (e.g. it has already returned from netpoll, but does\n \t// not set lastpoll yet), this thread will do blocking netpoll below\n \t// anyway.\n-\tif netpollinited() && netpollAnyWaiters() && sched.lastpoll.Load() != 0 {\n-\t\tif list, delta := netpoll(0); !list.empty() { // non-blocking\n+\t// We only poll from one thread at a time to avoid kernel contention\n+\t// on machines with many cores.\n+\tif netpollinited() && netpollAnyWaiters() && sched.lastpoll.Load() != 0 && sched.pollingNet.Swap(1) == 0 {\n+\t\tlist, delta := netpoll(0)\n+\t\tsched.pollingNet.Store(0)\n+\t\tif !list.empty() { // non-blocking\n \t\t\tgp := list.pop()\n \t\t\tinjectglist(&list)\n \t\t\tnetpollAdjustWaiters(delta)\ndiff --git a/src/runtime/runtime2.go b/src/runtime/runtime2.go\nindex e56b45053e..27d14b890b 100644\n--- a/src/runtime/runtime2.go\n+++ b/src/runtime/runtime2.go\n@@ -757,9 +757,10 @@ type p struct {\n }\n \n type schedt struct {\n-\tgoidgen   atomic.Uint64\n-\tlastpoll  atomic.Int64 // time of last network poll, 0 if currently polling\n-\tpollUntil atomic.Int64 // time to which current poll is sleeping\n+\tgoidgen    atomic.Uint64\n+\tlastpoll   atomic.Int64 // time of last network poll, 0 if currently polling\n+\tpollUntil  atomic.Int64 // time to which current poll is sleeping\n+\tpollingNet atomic.Int32 // 1 if some P doing non-blocking network poll\n \n \tlock mutex\n \n",
-   "ms": 661,
+   "ms": 482,
    "seq": 12,
-   "t": 7.341
+   "t": 8.315
   },
   {
    "type": "thinking_started",
    "turn": 3,
    "seq": 13,
-   "t": 7.341
+   "t": 8.315
   },
   {
    "type": "reasoning",
    "turn": 3,
-   "text": "#7 lets only one P poll the network at a time. #2 also changes the runtime, its lock implementation; checking it before deciding.",
+   "text": "#6 lets only one P poll the network at a time. #3 also changes the runtime, its lock implementation; checking it before deciding.",
    "seq": 14,
-   "t": 9.928
+   "t": 10.902
   },
   {
    "type": "tool_start",
@@ -522,7 +558,7 @@
     "sha": "7a177114df"
    },
    "seq": 15,
-   "t": 9.928
+   "t": 10.902
   },
   {
    "type": "tool_result",
@@ -532,15 +568,182 @@
     "sha": "7a177114df"
    },
    "output": "commit 7a177114df3e26f4362378e907a869c4fbbf38b7\nAuthor: Rhys Hiltner <rhys.hiltner@gmail.com>\nDate:   Fri Mar 14 12:38:34 2025 -0700\n\n    runtime: commit to spinbitmutex GOEXPERIMENT\n    \n    Use the \"spinbit\" mutex implementation always (including on platforms\n    that need to emulate atomic.Xchg8), and delete the prior \"tristate\"\n    implementations.\n    \n    The exception is GOARCH=wasm, where the Go runtime does not use multiple\n    threads.\n    \n    For #68578\n    \n    Change-Id: Ifc29bbfa05071d776c23a19ae185891a03a82417\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/658456\n    Auto-Submit: Rhys Hiltner <rhys.hiltner@gmail.com>\n    Reviewed-by: Junyang Shao <shaojunyang@google.com>\n    Reviewed-by: Michael Knyszek <mknyszek@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n---\n src/internal/buildcfg/exp.go                      |   3 -\n src/internal/goexperiment/exp_spinbitmutex_off.go |   8 --\n src/internal/goexperiment/exp_spinbitmutex_on.go  |   8 --\n src/internal/goexperiment/flags.go                |   4 -\n src/runtime/lock_futex_tristate.go                | 138 --------------------\n src/runtime/lock_sema_tristate.go                 | 148 ----------------------\n src/runtime/lock_spinbit.go                       |   2 +-\n src/runtime/runtime2.go                           |   7 +-\n 8 files changed, 4 insertions(+), 314 deletions(-)\n\ndiff --git a/src/internal/buildcfg/exp.go b/src/internal/buildcfg/exp.go\nindex ccdf465ffb..e36ec08a5b 100644\n--- a/src/internal/buildcfg/exp.go\n+++ b/src/internal/buildcfg/exp.go\n@@ -67,8 +67,6 @@ func ParseGOEXPERIMENT(goos, goarch, goexp string) (*ExperimentFlags, error) {\n \t\tregabiSupported = true\n \t}\n \n-\thaveThreads := goarch != \"wasm\"\n-\n \t// Older versions (anything before V16) of dsymutil don't handle\n \t// the .debug_rnglists section in DWARF5. See\n \t// https://github.com/golang/go/issues/26379#issuecomment-2677068742\n@@ -85,7 +83,6 @@ func ParseGOEXPERIMENT(goos, goarch, goexp string) (*ExperimentFlags, error) {\n \t\tRegabiArgs:      regabiSupported,\n \t\tAliasTypeParams: true,\n \t\tSwissMap:        true,\n-\t\tSpinbitMutex:    haveThreads,\n \t\tSyncHashTrieMap: true,\n \t\tDwarf5:          dwarf5Supported,\n \t}\ndiff --git a/src/internal/goexperiment/exp_spinbitmutex_off.go b/src/internal/goexperiment/exp_spinbitmutex_off.go\ndeleted file mode 100644\nindex 776b0dc77f..0000000000\n--- a/src/internal/goexperiment/exp_spinbitmutex_off.go\n+++ /dev/null\n@@ -1,8 +0,0 @@\n-// Code generated by mkconsts.go. DO NOT EDIT.\n-\n-//go:build !goexperiment.spinbitmutex\n-\n-package goexperiment\n-\n-const SpinbitMutex = false\n-const SpinbitMutexInt = 0\ndiff --git a/src/internal/goexperiment/exp_spinbitmutex_on.go b/src/internal/goexperiment/exp_spinbitmutex_on.go\ndeleted file mode 100644\nindex 8468030c76..0000000000\n--- a/src/internal/goexperiment/exp_spinbitmutex_on.go\n+++ /dev/null\n@@ -1,8 +0,0 @@\n-// Code generated by mkconsts.go. DO NOT EDIT.\n-\n-//go:build goexperiment.spinbitmutex\n-\n-package goexperiment\n-\n-const SpinbitMutex = true\n-const SpinbitMutexInt = 1\ndiff --git a/src/internal/goexperiment/flags.go b/src/internal/goexperiment/flags.go\nindex 271fdc2b3c..0961764bee 100644\n--- a/src/internal/goexperiment/flags.go\n+++ b/src/internal/goexperiment/flags.go\n@@ -115,10 +115,6 @@ type Flags struct {\n \t// SwissMap enables the SwissTable-based map implementation.\n \tSwissMap bool\n \n-\t// SpinbitMutex enables the new \"spinbit\" mutex implementation on supported\n-\t// platforms. See https://go.dev/issue/68578.\n-\tSpinbitMutex bool\n-\n \t// SyncHashTrieMap enables the HashTrieMap sync.Map implementation.\n \tSyncHashTrieMap bool\n \ndiff --git a/src/runtime/lock_futex_tristate.go b/src/runtime/lock_futex_tristate.go\ndeleted file mode 100644\nindex b7df18c86c..0000000000\n--- a/src/runtime/lock_futex_tristate.go\n+++ /dev/null\n@@ -1,138 +0,0 @@\n-// Copyright 2011 The Go Authors. All rights reserved.\n-// Use of this source code is governed by a BSD-style\n-// license that can be found in the LICENSE file.\n-\n-//go:build (dragonfly || freebsd || linux) && !goexperiment.spinbitmutex\n-\n-package runtime\n-\n-import (\n-\t\"internal/runtime/atomic\"\n-)\n-\n-// This implementation depends on OS-specific implementations of\n-//\n-//\tfutexsleep(addr *uint32, val uint32, ns int64)\n-//\t\tAtomically,\n-//\t\t\tif *addr == val { sleep }\n-//\t\tMight be woken up spuriously; that's allowed.\n-//\t\tDon't sleep longer than ns; ns < 0 means forever.\n-//\n-//\tfutexwakeup(addr *uint32, cnt uint32)\n-//\t\tIf any procs are sleeping on addr, wake up at most cnt.\n-\n-const (\n-\tmutex_unlocked = 0\n-\tmutex_locked   = 1\n-\tmutex_sleeping = 2\n-\n-\tactive_spin     = 4\n-\tactive_spin_cnt = 30\n-\tpassive_spin    = 1\n-)\n-\n-// Possible lock states are mutex_unlocked, mutex_locked and mutex_sleeping.\n-// mutex_sleeping means that there is presumably at least one sleeping thread.\n-// Note that there can be spinning threads during all states - they do not\n-// affect mutex's state.\n-\n-type mWaitList struct{}\n-\n-func lockVerifyMSize() {}\n-\n-func mutexContended(l *mutex) bool {\n-\treturn atomic.Load(key32(&l.key)) > mutex_locked\n-}\n-\n-func lock(l *mutex) {\n-\tlockWithRank(l, getLockRank(l))\n-}\n-\n-func lock2(l *mutex) {\n-\tgp := getg()\n-\n-\tif gp.m.locks < 0 {\n-\t\tthrow(\"runtime\u00b7lock: lock count\")\n-\t}\n-\tgp.m.locks++\n-\n-\t// Speculative grab for lock.\n-\tv := atomic.Xchg(key32(&l.key), mutex_locked)\n-\tif v == mutex_unlocked {\n-\t\treturn\n-\t}\n-\n-\t// wait is either MUTEX_LOCKED or MUTEX_SLEEPING\n-\t// depending on whether there is a thread sleeping\n-\t// on this mutex. If we ever change l->key from\n-\t// MUTEX_SLEEPING to some other value, we must be\n-\t// careful to change it back to MUTEX_SLEEPING before\n-\t// returning, to ensure that the sleeping thread gets\n-\t// its wakeup call.\n-\twait := v\n-\n-\ttimer := &lockTimer{lock: l}\n-\ttimer.begin()\n-\t// On uniprocessors, no point spinning.\n-\t// On multiprocessors, spin for ACTIVE_SPIN attempts.\n-\tspin := 0\n-\tif ncpu > 1 {\n-\t\tspin = active_spin\n-\t}\n-\tfor {\n-\t\t// Try for loc",
-   "ms": 616,
+   "ms": 560,
    "seq": 16,
-   "t": 10.545
+   "t": 11.463
   },
   {
    "type": "thinking_started",
    "turn": 4,
    "seq": 17,
-   "t": 10.545
+   "t": 11.463
+  },
+  {
+   "type": "reasoning",
+   "turn": 4,
+   "text": "Reading the rest of the list for anything else in the scheduler or network path before I commit to #6.",
+   "seq": 18,
+   "t": 13.928
+  },
+  {
+   "type": "tool_start",
+   "step": 4,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "7ce45a014c"
+   },
+   "seq": 19,
+   "t": 13.928
+  },
+  {
+   "type": "tool_result",
+   "step": 4,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "7ce45a014c"
+   },
+   "output": "commit 7ce45a014c52375d6a3da577828c9f035a72857a\nAuthor: Rhys Hiltner <rhys.hiltner@gmail.com>\nDate:   Tue Apr 8 11:34:56 2025 -0700\n\n    runtime: fix test of when a mutex is contended\n    \n    This is used only in tests that verify reports of runtime-internal mutex\n    contention.\n    \n    For #66999\n    For #70602\n    \n    Change-Id: I72cb1302d8ea0524f1182ec892f5c9a1923cddba\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/667095\n    Reviewed-by: Michael Knyszek <mknyszek@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Auto-Submit: Rhys Hiltner <rhys.hiltner@gmail.com>\n    Reviewed-by: Junyang Shao <shaojunyang@google.com>\n---\n src/runtime/lock_spinbit.go | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/src/runtime/lock_spinbit.go b/src/runtime/lock_spinbit.go\nindex ba5268abdd..7b7bc651ad 100644\n--- a/src/runtime/lock_spinbit.go\n+++ b/src/runtime/lock_spinbit.go\n@@ -143,7 +143,7 @@ func mutexPreferLowLatency(l *mutex) bool {\n }\n \n func mutexContended(l *mutex) bool {\n-\treturn atomic.Loaduintptr(&l.key) > mutexLocked\n+\treturn atomic.Loaduintptr(&l.key)&^mutexMMask != 0\n }\n \n func lock(l *mutex) {\n",
+   "ms": 490,
+   "seq": 20,
+   "t": 14.418
+  },
+  {
+   "type": "tool_start",
+   "step": 5,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "83b53527fa"
+   },
+   "seq": 21,
+   "t": 14.418
+  },
+  {
+   "type": "tool_result",
+   "step": 5,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "83b53527fa"
+   },
+   "output": "commit 83b53527fa738ac3364a5f7e4921f2e81f69584e\nAuthor: 1911860538 <alxps1911@gmail.com>\nDate:   Thu Apr 17 14:51:18 2025 +0000\n\n    net/http: replace map lookup with switch for scheme port\n    \n    Improve scheme port lookup by replacing map with switch, reducing overhead and improving performance.\n    \n    Change-Id: I45c790da15e237d5f32c50d342b3713b98fd2ffa\n    GitHub-Last-Rev: 4c02e4cabf181b365fbf2b722e3051625a289527\n    GitHub-Pull-Request: golang/go#73422\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/666356\n    Reviewed-by: Damien Neil <dneil@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Reviewed-by: David Chase <drchase@google.com>\n---\n src/net/http/transport.go | 18 ++++++++++++------\n 1 file changed, 12 insertions(+), 6 deletions(-)\n\ndiff --git a/src/net/http/transport.go b/src/net/http/transport.go\nindex 59a125cbc7..07b3a9e1e7 100644\n--- a/src/net/http/transport.go\n+++ b/src/net/http/transport.go\n@@ -2931,11 +2931,17 @@ func (pc *persistConn) closeLocked(err error) {\n \tpc.mutateHeaderFunc = nil\n }\n \n-var portMap = map[string]string{\n-\t\"http\":    \"80\",\n-\t\"https\":   \"443\",\n-\t\"socks5\":  \"1080\",\n-\t\"socks5h\": \"1080\",\n+func schemePort(scheme string) string {\n+\tswitch scheme {\n+\tcase \"http\":\n+\t\treturn \"80\"\n+\tcase \"https\":\n+\t\treturn \"443\"\n+\tcase \"socks5\", \"socks5h\":\n+\t\treturn \"1080\"\n+\tdefault:\n+\t\treturn \"\"\n+\t}\n }\n \n func idnaASCIIFromURL(url *url.URL) string {\n@@ -2950,7 +2956,7 @@ func idnaASCIIFromURL(url *url.URL) string {\n func canonicalAddr(url *url.URL) string {\n \tport := url.Port()\n \tif port == \"\" {\n-\t\tport = portMap[url.Scheme]\n+\t\tport = schemePort(url.Scheme)\n \t}\n \treturn net.JoinHostPort(idnaASCIIFromURL(url), port)\n }\n",
+   "ms": 494,
+   "seq": 22,
+   "t": 14.912
+  },
+  {
+   "type": "tool_start",
+   "step": 6,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "7d0cb2a2ad"
+   },
+   "seq": 23,
+   "t": 14.912
+  },
+  {
+   "type": "tool_result",
+   "step": 6,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "7d0cb2a2ad"
+   },
+   "output": "commit 7d0cb2a2adec493b8ad9d79ef35354c8e20f0213\nAuthor: Keith Randall <khr@golang.org>\nDate:   Mon Apr 21 12:44:24 2025 -0700\n\n    cmd/compile: constant fold 128-bit multiplies\n    \n    The full 64x64->128 multiply comes up when using bits.Mul64.\n    The 64x64->64+overflow multiply comes up in unsafe.Slice when using\n    a constant length.\n    \n    Change-Id: I298515162ca07d804b2d699d03bc957ca30a4ebc\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/667175\n    Reviewed-by: Junyang Shao <shaojunyang@google.com>\n    Reviewed-by: Keith Randall <khr@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n---\n src/cmd/compile/internal/ssa/_gen/generic.rules |   4 +\n src/cmd/compile/internal/ssa/rewrite.go         |  11 +++\n src/cmd/compile/internal/ssa/rewritegeneric.go  | 108 ++++++++++++++++++++++++\n test/codegen/mathbits.go                        |  16 +++-\n 4 files changed, 138 insertions(+), 1 deletion(-)\n\ndiff --git a/src/cmd/compile/internal/ssa/_gen/generic.rules b/src/cmd/compile/internal/ssa/_gen/generic.rules\nindex eb04d03e49..baa26133fe 100644\n--- a/src/cmd/compile/internal/ssa/_gen/generic.rules\n+++ b/src/cmd/compile/internal/ssa/_gen/generic.rules\n@@ -139,6 +139,10 @@\n (Mul64  (Const64 [c])  (Const64 [d]))  => (Const64 [c*d])\n (Mul32F (Const32F [c]) (Const32F [d])) && c*d == c*d => (Const32F [c*d])\n (Mul64F (Const64F [c]) (Const64F [d])) && c*d == c*d => (Const64F [c*d])\n+(Mul32uhilo (Const32 [c]) (Const32 [d])) => (MakeTuple (Const32 <typ.UInt32> [bitsMulU32(c, d).hi]) (Const32 <typ.UInt32> [bitsMulU32(c,d).lo]))\n+(Mul64uhilo (Const64 [c]) (Const64 [d])) => (MakeTuple (Const64 <typ.UInt64> [bitsMulU64(c, d).hi]) (Const64 <typ.UInt64> [bitsMulU64(c,d).lo]))\n+(Mul32uover (Const32 [c]) (Const32 [d])) => (MakeTuple (Const32 <typ.UInt32> [bitsMulU32(c, d).lo]) (ConstBool <typ.Bool> [bitsMulU32(c,d).hi != 0]))\n+(Mul64uover (Const64 [c]) (Const64 [d])) => (MakeTuple (Const64 <typ.UInt64> [bitsMulU64(c, d).lo]) (ConstBool <typ.Bool> [bitsMulU64(c,d).hi != 0]))\n \n (And8   (Const8 [c])   (Const8 [d]))   => (Const8  [c&d])\n (And16  (Const16 [c])  (Const16 [d]))  => (Const16 [c&d])\ndiff --git a/src/cmd/compile/internal/ssa/rewrite.go b/src/cmd/compile/internal/ssa/rewrite.go\nindex ed79d51546..859814a2d7 100644\n--- a/src/cmd/compile/internal/ssa/rewrite.go\n+++ b/src/cmd/compile/internal/ssa/rewrite.go\n@@ -2584,3 +2584,14 @@ func bitsAdd64(x, y, carry int64) (r struct{ sum, carry int64 }) {\n \tr.sum, r.carry = int64(s), int64(c)\n \treturn\n }\n+\n+func bitsMulU64(x, y int64) (r struct{ hi, lo int64 }) {\n+\thi, lo := bits.Mul64(uint64(x), uint64(y))\n+\tr.hi, r.lo = int64(hi), int64(lo)\n+\treturn\n+}\n+func bitsMulU32(x, y int32) (r struct{ hi, lo int32 }) {\n+\thi, lo := bits.Mul32(uint32(x), uint32(y))\n+\tr.hi, r.lo = int32(hi), int32(lo)\n+\treturn\n+}\ndiff --git a/src/cmd/compile/internal/ssa/rewritegeneric.go b/src/cmd/compile/internal/ssa/rewritegeneric.go\nindex 4fdb22b868..b8866cc562 100644\n--- a/src/cmd/compile/internal/ssa/rewritegeneric.go\n+++ b/src/cmd/compile/internal/ssa/rewritegeneric.go\n@@ -246,12 +246,16 @@ func rewriteValuegeneric(v *Value) bool {\n \t\treturn rewriteValuegeneric_OpMul32(v)\n \tcase OpMul32F:\n \t\treturn rewriteValuegeneric_OpMul32F(v)\n+\tcase OpMul32uhilo:\n+\t\treturn rewriteValuegeneric_OpMul32uhilo(v)\n \tcase OpMul32uover:\n \t\treturn rewriteValuegeneric_OpMul32uover(v)\n \tcase OpMul64:\n \t\treturn rewriteValuegeneric_OpMul64(v)\n \tcase OpMul64F:\n \t\treturn rewriteValuegeneric_OpMul64F(v)\n+\tcase OpMul64uhilo:\n+\t\treturn rewriteValuegeneric_OpMul64uhilo(v)\n \tcase OpMul64uover:\n \t\treturn rewriteValuegeneric_OpMul64uover(v)\n \tcase OpMul8:\n@@ -18766,10 +18770,62 @@ func rewriteValuegeneric_OpMul32F(v *Value) bool {\n \t}\n \treturn false\n }\n+func rewriteValuegeneric_OpMul32uhilo(v *Value) bool {\n+\tv_1 := v.Args[1]\n+\tv_0 := v.Args[0]\n+\tb := v.Block\n+\ttyp := &b.Func.Config.Types\n+\t// match: (Mul32uhilo (Const32 [c]) (Const32 [d]))\n+\t// result: (MakeTuple (Const32 <typ.UInt32> [bitsMulU32(c, d).hi]) (Const32 <typ.UInt32> [bitsMulU32(c,d).lo]))\n+\tfor {\n+\t\tfor _i0 := 0; _i0 <= 1; _i0, v_0, v_1 = _i0+1, v_1, v_0 {\n+\t\t\tif v_0.Op != OpConst32 {\n+\t\t\t\tcontinue\n+\t\t\t}\n+\t\t\tc := auxIntToInt32(v_0.AuxInt)\n+\t\t\tif v_1.Op != OpConst32 {\n+\t\t\t\tcontinue\n+\t\t\t}\n+\t\t\td := auxIntToInt32(v_1.AuxInt)\n+\t\t\tv.reset(OpMakeTuple)\n+\t\t\tv0 := b.NewValue0(v.Pos, OpConst32, typ.UInt32)\n+\t\t\tv0.AuxInt = int32ToAuxInt(bitsMulU32(c, d).hi)\n+\t\t\tv1 := b.NewValue0(v.Pos, OpConst32, typ.UInt32)\n+\t\t\tv1.AuxInt = int32ToAuxInt(bitsMulU32(c, d).lo)\n+\t\t\tv.AddArg2(v0, v1)\n+\t\t\treturn true\n+\t\t}\n+\t\tbreak\n+\t}\n+\treturn false\n+}\n func rewriteValuegeneric_OpMul32uover(v *Value) bool {\n \tv_1 := v.Args[1]\n \tv_0 := v.Args[0]\n \tb := v.Block\n+\ttyp := &b.Func.Config.Types\n+\t// match: (Mul32uover (Const32 [c]) (Const32 [d]))\n+\t// result: (MakeTuple (Const32 <typ.UInt32> [bitsMulU32(c, d).lo]) (ConstBool <typ.Bool> [bitsMulU32(c,d).hi != 0]))\n+\tfor {\n+\t\tfor _i0 := 0; _i0 <= 1; _i0, v_0, v_1 = _i0+1, v_1, v_0 {\n+\t\t\tif v_0.Op != OpConst32 {\n+\t\t\t\tcontinue\n+\t\t\t}\n+\t\t\tc := auxIntToInt32(v_0.AuxInt)\n+\t\t\tif v_1.Op != OpConst32 {\n+\t\t\t\tcontinue\n+\t\t\t}\n+\t\t\td := auxIntToInt32(v_1.AuxInt)\n+\t\t\tv.reset(OpMakeTuple)\n+\t\t\tv0 := b.NewValue0(v.Pos, OpConst32, typ.UInt32)\n+\t\t\tv0.AuxInt = int32ToAuxInt(bitsMulU32(c, d).lo)\n+\t\t\tv1 := b.NewValue0(v.Pos, OpConstBool, typ.Bool)\n+\t\t\tv1.AuxInt = boolToAuxInt(bitsMulU32(c, d).hi != 0)\n+\t\t\tv.AddArg2(v0, v1)\n+\t\t\treturn true\n+\t\t}\n+\t\tbreak\n+\t}\n \t// match: (Mul32uover <t> (Const32 [1]) x)\n \t// result: (MakeTuple x (ConstBool <t.FieldType(1)> [false]))\n \tfor {\n@@ -19082,10 +19138,62 @@ func rewriteValuegeneric_OpMul64F(v *Value) bool {\n \t}\n \treturn false\n }\n+func rewriteValuegeneric_OpMul64uhilo(v *Value) bool {\n+\tv_1 := v.Args[1]\n+\tv_0 := v.Args[0]\n+\tb := v.Block\n+\ttyp := &b.Func.Config.Types\n+\t// match: (Mul64uhilo (Const64 [c]) (Const64 [d]))\n+\t// result: (MakeTuple (Const64 <typ.UInt64> [bitsMulU64(c, d).hi]) (Const64 <typ.UInt64> [bitsMulU64(c,d).lo]))\n+\tfor {\n+\t\tfor _i0 := 0; _i0 <= 1; ",
+   "ms": 571,
+   "seq": 24,
+   "t": 15.484
+  },
+  {
+   "type": "tool_start",
+   "step": 7,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "95611c0eb4"
+   },
+   "seq": 25,
+   "t": 15.484
+  },
+  {
+   "type": "tool_result",
+   "step": 7,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "95611c0eb4"
+   },
+   "output": "commit 95611c0eb4436102ab0dad3a705acff5f5eb7aca\nAuthor: Prabhav Dogra <prabhavdogra1@gmail.com>\nDate:   Sun Apr 20 07:52:58 2025 +0000\n\n    sync: use atomic.Bool for Once.done\n    \n    Updated the use of atomic.Uint32 to atomic.Bool for sync package.\n    \n    Change-Id: Ib8da66fea86ef06e1427ac5118016b96fbcda6b1\n    GitHub-Last-Rev: d36e0f431fcde988f90badf86bbf04a18a411947\n    GitHub-Pull-Request: golang/go#73447\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/666895\n    Reviewed-by: Junyang Shao <shaojunyang@google.com>\n    Reviewed-by: Keith Randall <khr@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Auto-Submit: Keith Randall <khr@golang.org>\n    Reviewed-by: Keith Randall <khr@golang.org>\n    Reviewed-by: Jorropo <jorropo.pgm@gmail.com>\n---\n src/sync/once.go    | 8 ++++----\n test/inline_sync.go | 2 +-\n 2 files changed, 5 insertions(+), 5 deletions(-)\n\ndiff --git a/src/sync/once.go b/src/sync/once.go\nindex 90840b19b5..1573b28b28 100644\n--- a/src/sync/once.go\n+++ b/src/sync/once.go\n@@ -25,7 +25,7 @@ type Once struct {\n \t// The hot path is inlined at every call site.\n \t// Placing done first allows more compact instructions on some architectures (amd64/386),\n \t// and fewer instructions (to calculate offset) on other architectures.\n-\tdone atomic.Uint32\n+\tdone atomic.Bool\n \tm    Mutex\n }\n \n@@ -64,7 +64,7 @@ func (o *Once) Do(f func()) {\n \t// This is why the slow path falls back to a mutex, and why\n \t// the o.done.Store must be delayed until after f returns.\n \n-\tif o.done.Load() == 0 {\n+\tif !o.done.Load() {\n \t\t// Outlined slow-path to allow inlining of the fast-path.\n \t\to.doSlow(f)\n \t}\n@@ -73,8 +73,8 @@ func (o *Once) Do(f func()) {\n func (o *Once) doSlow(f func()) {\n \to.m.Lock()\n \tdefer o.m.Unlock()\n-\tif o.done.Load() == 0 {\n-\t\tdefer o.done.Store(1)\n+\tif !o.done.Load() {\n+\t\tdefer o.done.Store(true)\n \t\tf()\n \t}\n }\ndiff --git a/test/inline_sync.go b/test/inline_sync.go\nindex eaa2176d5f..8359aa3aa2 100644\n--- a/test/inline_sync.go\n+++ b/test/inline_sync.go\n@@ -37,7 +37,7 @@ var once *sync.Once\n \n func small7() { // ERROR \"can inline small7\"\n \t// the Do fast path should be inlined\n-\tonce.Do(small5) // ERROR \"inlining call to sync\\.\\(\\*Once\\)\\.Do\" \"inlining call to atomic\\.\\(\\*Uint32\\)\\.Load\"\n+\tonce.Do(small5) // ERROR \"inlining call to sync\\.\\(\\*Once\\)\\.Do\" \"inlining call to atomic\\.\\(\\*Bool\\)\\.Load\"\n }\n \n var rwmutex *sync.RWMutex\n",
+   "ms": 486,
+   "seq": 26,
+   "t": 15.97
+  },
+  {
+   "type": "tool_start",
+   "step": 8,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "8af32240c6"
+   },
+   "seq": 27,
+   "t": 15.97
+  },
+  {
+   "type": "tool_result",
+   "step": 8,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "8af32240c6"
+   },
+   "output": "commit 8af32240c6c8f21695cdcb3b6df8293d7f2d3bc7\nAuthor: Keith Randall <khr@golang.org>\nDate:   Wed Mar 19 10:17:22 2025 -0700\n\n    cmd/compile: don't evaluate side effects of range over array\n    \n    If the thing we're ranging over is an array or ptr to array, and\n    it doesn't have a function call or channel receive in it, then we\n    shouldn't evaluate it.\n    \n    Typecheck the ranged-over value as a constant in that case.\n    That makes the unified exporter replace the range expression\n    with a constant int.\n    \n    Change-Id: I0d4ea081de70d20cf6d1fa8d25ef6cb021975554\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/659317\n    Reviewed-by: Junyang Shao <shaojunyang@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Reviewed-by: Robert Griesemer <gri@google.com>\n---\n src/cmd/compile/internal/ssa/nilcheck.go |  4 ++--\n src/cmd/compile/internal/types2/range.go | 25 +++++++++++++++++++++++\n src/cmd/compile/internal/walk/range.go   | 35 +++++++++++++++++++++++++++-----\n src/go/types/range.go                    | 25 +++++++++++++++++++++++\n test/codegen/issue52635.go               | 12 +++++++++++\n 5 files changed, 94 insertions(+), 7 deletions(-)\n\ndiff --git a/src/cmd/compile/internal/ssa/nilcheck.go b/src/cmd/compile/internal/ssa/nilcheck.go\nindex c69cd8c32e..9d43ec1991 100644\n--- a/src/cmd/compile/internal/ssa/nilcheck.go\n+++ b/src/cmd/compile/internal/ssa/nilcheck.go\n@@ -217,12 +217,12 @@ func nilcheckelim2(f *Func) {\n \t\t\t\t\tf.Warnl(v.Pos, \"removed nil check\")\n \t\t\t\t}\n \t\t\t\t// For bug 33724, policy is that we might choose to bump an existing position\n-\t\t\t\t// off the faulting load/store in favor of the one from the nil check.\n+\t\t\t\t// off the faulting load in favor of the one from the nil check.\n \n \t\t\t\t// Iteration order means that first nilcheck in the chain wins, others\n \t\t\t\t// are bumped into the ordinary statement preservation algorithm.\n \t\t\t\tu := b.Values[unnecessary.get(v.Args[0].ID)]\n-\t\t\t\tif !u.Pos.SameFileAndLine(v.Pos) {\n+\t\t\t\tif !u.Type.IsMemory() && !u.Pos.SameFileAndLine(v.Pos) {\n \t\t\t\t\tif u.Pos.IsStmt() == src.PosIsStmt {\n \t\t\t\t\t\tpendingLines.add(u.Pos)\n \t\t\t\t\t}\ndiff --git a/src/cmd/compile/internal/types2/range.go b/src/cmd/compile/internal/types2/range.go\nindex 86626ceaa8..ecda53d14b 100644\n--- a/src/cmd/compile/internal/types2/range.go\n+++ b/src/cmd/compile/internal/types2/range.go\n@@ -8,6 +8,7 @@ package types2\n \n import (\n \t\"cmd/compile/internal/syntax\"\n+\t\"go/constant\"\n \t\"internal/buildcfg\"\n \t. \"internal/types/errors\"\n )\n@@ -23,8 +24,32 @@ import (\n func (check *Checker) rangeStmt(inner stmtContext, rangeStmt *syntax.ForStmt, noNewVarPos poser, sKey, sValue, sExtra, rangeVar syntax.Expr, isDef bool) {\n \t// check expression to iterate over\n \tvar x operand\n+\n+\t// From the spec:\n+\t//   The range expression x is evaluated before beginning the loop,\n+\t//   with one exception: if at most one iteration variable is present\n+\t//   and x or len(x) is constant, the range expression is not evaluated.\n+\t// So we have to be careful not to evaluate the arg in the\n+\t// described situation.\n+\n+\tcheck.hasCallOrRecv = false\n \tcheck.expr(nil, &x, rangeVar)\n \n+\tif isTypes2 && x.mode != invalid && sValue == nil && !check.hasCallOrRecv {\n+\t\tif t, ok := arrayPtrDeref(under(x.typ)).(*Array); ok {\n+\t\t\t// Override type of rangeVar to be a constant\n+\t\t\t// (and thus side-effects will not be computed\n+\t\t\t// by the backend).\n+\t\t\tcheck.record(&operand{\n+\t\t\t\tmode: constant_,\n+\t\t\t\texpr: rangeVar,\n+\t\t\t\ttyp:  Typ[Int],\n+\t\t\t\tval:  constant.MakeInt64(t.len),\n+\t\t\t\tid:   x.id,\n+\t\t\t})\n+\t\t}\n+\t}\n+\n \t// determine key/value types\n \tvar key, val Type\n \tif x.mode != invalid {\ndiff --git a/src/cmd/compile/internal/walk/range.go b/src/cmd/compile/internal/walk/range.go\nindex ede9f2182d..a1e5442a69 100644\n--- a/src/cmd/compile/internal/walk/range.go\n+++ b/src/cmd/compile/internal/walk/range.go\n@@ -5,6 +5,7 @@\n package walk\n \n import (\n+\t\"go/constant\"\n \t\"internal/buildcfg\"\n \t\"unicode/utf8\"\n \n@@ -80,6 +81,10 @@ func walkRange(nrange *ir.RangeStmt) ir.Node {\n \t\tbase.Fatalf(\"walkRange\")\n \n \tcase types.IsInt[k]:\n+\t\tif nn := arrayRangeClear(nrange, v1, v2, a); nn != nil {\n+\t\t\tbase.Pos = lno\n+\t\t\treturn nn\n+\t\t}\n \t\thv1 := typecheck.TempAt(base.Pos, ir.CurFunc, t)\n \t\thn := typecheck.TempAt(base.Pos, ir.CurFunc, t)\n \n@@ -519,13 +524,33 @@ func arrayRangeClear(loop *ir.RangeStmt, v1, v2, a ir.Node) ir.Node {\n \t}\n \tlhs := stmt.X.(*ir.IndexExpr)\n \tx := lhs.X\n-\tif a.Type().IsPtr() && a.Type().Elem().IsArray() {\n-\t\tif s, ok := x.(*ir.StarExpr); ok && s.Op() == ir.ODEREF {\n-\t\t\tx = s.X\n+\n+\t// Get constant number of iterations for int and array cases.\n+\tn := int64(-1)\n+\tif ir.IsConst(a, constant.Int) {\n+\t\tn = ir.Int64Val(a)\n+\t} else if a.Type().IsArray() {\n+\t\tn = a.Type().NumElem()\n+\t} else if a.Type().IsPtr() && a.Type().Elem().IsArray() {\n+\t\tn = a.Type().Elem().NumElem()\n+\t}\n+\n+\tif n >= 0 {\n+\t\t// Int/Array case.\n+\t\tif !x.Type().IsArray() {\n+\t\t\treturn nil\n+\t\t}\n+\t\tif x.Type().NumElem() != n {\n+\t\t\treturn nil\n+\t\t}\n+\t} else {\n+\t\t// Slice case.\n+\t\tif !ir.SameSafeExpr(x, a) {\n+\t\t\treturn nil\n \t\t}\n \t}\n \n-\tif !ir.SameSafeExpr(x, a) || !ir.SameSafeExpr(lhs.Index, v1) {\n+\tif !ir.SameSafeExpr(lhs.Index, v1) {\n \t\treturn nil\n \t}\n \n@@ -533,7 +558,7 @@ func arrayRangeClear(loop *ir.RangeStmt, v1, v2, a ir.Node) ir.Node {\n \t\treturn nil\n \t}\n \n-\treturn arrayClear(stmt.Pos(), a, loop)\n+\treturn arrayClear(stmt.Pos(), x, loop)\n }\n \n // arrayClear constructs a call to runtime.memclr for fast zeroing of slices and arrays.\ndiff --git a/src/go/types/range.go b/src/go/types/range.go\nindex 5c80463aba..91149c1426 100644\n--- a/src/go/types/range.go\n+++ b/src/go/types/range.go\n@@ -11,6 +11,7 @@ package types\n \n import (\n \t\"go/ast\"\n+\t\"go/constant\"\n \t\"internal/buildcfg\"\n \t. \"internal/types/errors\"\n )\n@@ -26,8 +27,32 @@ import (\n func (check *Checker) rangeStmt(inner stmtContext, rangeStmt *ast.RangeStmt, noNewVarPos positioner, sKey, sValue, sExtra, rangeVar ast.Expr, isDef bool) {\n \t// check expression",
+   "ms": 505,
+   "seq": 28,
+   "t": 16.476
+  },
+  {
+   "type": "tool_start",
+   "step": 9,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "336626bac4"
+   },
+   "seq": 29,
+   "t": 16.476
+  },
+  {
+   "type": "tool_result",
+   "step": 9,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "336626bac4"
+   },
+   "output": "commit 336626bac4c62b617127d41dccae17eed0350b0f\nAuthor: Keith Randall <khr@golang.org>\nDate:   Fri Mar 14 13:36:58 2025 -0700\n\n    cmd/compile: ensure we evaluate side effects of len() arg\n    \n    For any len() which requires the evaluation of its arg (according to the spec).\n    \n    Update #72844\n    \n    Change-Id: Id2b0bcc78073a6d5051abd000131dafdf65e7f26\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/658097\n    Reviewed-by: Cuong Manh Le <cuong.manhle.vn@gmail.com>\n    Reviewed-by: Dmitri Shuralyov <dmitshur@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Reviewed-by: Keith Randall <khr@google.com>\n---\n src/cmd/compile/internal/ssagen/ssa.go   | 25 +++++++++++++++++--------\n src/cmd/compile/internal/walk/builtin.go |  5 +++--\n test/fixedbugs/issue72844.go             |  4 ++--\n 3 files changed, 22 insertions(+), 12 deletions(-)\n\ndiff --git a/src/cmd/compile/internal/ssagen/ssa.go b/src/cmd/compile/internal/ssagen/ssa.go\nindex 80e91436bb..0b77a1334f 100644\n--- a/src/cmd/compile/internal/ssagen/ssa.go\n+++ b/src/cmd/compile/internal/ssagen/ssa.go\n@@ -3469,19 +3469,28 @@ func (s *state) exprCheckPtr(n ir.Node, checkPtrOK bool) *ssa.Value {\n \n \tcase ir.OLEN, ir.OCAP:\n \t\tn := n.(*ir.UnaryExpr)\n+\t\t// Note: all constant cases are handled by the frontend. If len or cap\n+\t\t// makes it here, we want the side effects of the argument. See issue 72844.\n+\t\ta := s.expr(n.X)\n+\t\tt := n.X.Type()\n \t\tswitch {\n-\t\tcase n.X.Type().IsSlice():\n+\t\tcase t.IsSlice():\n \t\t\top := ssa.OpSliceLen\n \t\t\tif n.Op() == ir.OCAP {\n \t\t\t\top = ssa.OpSliceCap\n \t\t\t}\n-\t\t\treturn s.newValue1(op, types.Types[types.TINT], s.expr(n.X))\n-\t\tcase n.X.Type().IsString(): // string; not reachable for OCAP\n-\t\t\treturn s.newValue1(ssa.OpStringLen, types.Types[types.TINT], s.expr(n.X))\n-\t\tcase n.X.Type().IsMap(), n.X.Type().IsChan():\n-\t\t\treturn s.referenceTypeBuiltin(n, s.expr(n.X))\n-\t\tdefault: // array\n-\t\t\treturn s.constInt(types.Types[types.TINT], n.X.Type().NumElem())\n+\t\t\treturn s.newValue1(op, types.Types[types.TINT], a)\n+\t\tcase t.IsString(): // string; not reachable for OCAP\n+\t\t\treturn s.newValue1(ssa.OpStringLen, types.Types[types.TINT], a)\n+\t\tcase t.IsMap(), t.IsChan():\n+\t\t\treturn s.referenceTypeBuiltin(n, a)\n+\t\tcase t.IsArray():\n+\t\t\treturn s.constInt(types.Types[types.TINT], t.NumElem())\n+\t\tcase t.IsPtr() && t.Elem().IsArray():\n+\t\t\treturn s.constInt(types.Types[types.TINT], t.Elem().NumElem())\n+\t\tdefault:\n+\t\t\ts.Fatalf(\"bad type in len/cap: %v\", t)\n+\t\t\treturn nil\n \t\t}\n \n \tcase ir.OSPTR:\ndiff --git a/src/cmd/compile/internal/walk/builtin.go b/src/cmd/compile/internal/walk/builtin.go\nindex 2e13daf879..99cf2d784d 100644\n--- a/src/cmd/compile/internal/walk/builtin.go\n+++ b/src/cmd/compile/internal/walk/builtin.go\n@@ -278,12 +278,13 @@ func walkLenCap(n *ir.UnaryExpr, init *ir.Nodes) ir.Node {\n \t// replace len(*[10]int) with 10.\n \t// delayed until now to preserve side effects.\n \tt := n.X.Type()\n-\n \tif t.IsPtr() {\n \t\tt = t.Elem()\n \t}\n \tif t.IsArray() {\n-\t\tsafeExpr(n.X, init)\n+\t\t// evaluate any side effects in n.X. See issue 72844.\n+\t\tappendWalkStmt(init, ir.NewAssignStmt(base.Pos, ir.BlankNode, n.X))\n+\n \t\tcon := ir.NewConstExpr(constant.MakeInt64(t.NumElem()), n)\n \t\tcon.SetTypecheck(1)\n \t\treturn con\ndiff --git a/test/fixedbugs/issue72844.go b/test/fixedbugs/issue72844.go\nindex 0322841ded..65f1d34275 100644\n--- a/test/fixedbugs/issue72844.go\n+++ b/test/fixedbugs/issue72844.go\n@@ -47,11 +47,11 @@ func testRange4() {\n }\n \n func main() {\n-\t//shouldPanic(testLen1)\n+\tshouldPanic(testLen1)\n \tshouldNotPanic(testLen2)\n \tshouldNotPanic(testLen3)\n \tshouldNotPanic(testLen4)\n-\t//shouldPanic(testRange1)\n+\tshouldPanic(testRange1)\n \tshouldNotPanic(testRange2)\n \tshouldNotPanic(testRange3)\n \tshouldNotPanic(testRange4)\n",
+   "ms": 498,
+   "seq": 30,
+   "t": 16.974
+  },
+  {
+   "type": "tool_start",
+   "step": 10,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "04a9b16f3d"
+   },
+   "seq": 31,
+   "t": 16.974
+  },
+  {
+   "type": "tool_result",
+   "step": 10,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "04a9b16f3d"
+   },
+   "output": "commit 04a9b16f3d69aa66f3aaab44dcd322e4a02a82aa\nAuthor: thepudds <thepudds1460@gmail.com>\nDate:   Wed Mar 12 14:45:17 2025 -0400\n\n    cmd/compile/internal/escape: avoid reading ir.Node during inner loop of walkOne\n    \n    Broadly speaking, escape analysis has two main phases. First, it\n    traverses the AST while building a data-flow graph of locations and\n    edges. Second, during \"solve\", it repeatedly walks the data-flow graph\n    while carefully propagating information about each location, including\n    whether a location's address reaches the heap.\n    \n    Once escape analysis is in the solve phase and repeatedly walking the\n    data-flow graph, almost all the information it needs is within the\n    location graph, with a notable exception being the ir.Class of an\n    ir.Name, which currently must be checked by following a pointer from\n    the location to its ir.Node.\n    \n    For typical graphs, that does not matter much, but if the graph becomes\n    large enough, cache misses in the inner solve loop start to matter more,\n    and the class is checked many times in the inner loop.\n    \n    We therefore store the class information on the location in the graph\n    to reduce how much memory we need to load in the inner loop.\n    \n    The package github.com/microsoft/typescript-go/internal/checker\n    has many locations, and compilation currently spends most of its time\n    in escape analysis.\n    \n    This CL gives roughly a 30% speedup for wall clock compilation time\n    for the checker package:\n    \n      go1.24.0:      91.79s\n      this CL:       64.98s\n    \n    Linux perf shows a healthy reduction for example in l2_request.miss and\n    dTLB-load-misses on an amd64 test VM.\n    \n    We could tweak things a bit more, though initial review feedback\n    has suggested it would be good to get this in as it stands.\n    \n    Subsequent CLs in this stack give larger improvements.\n    \n    Updates #72815\n    \n    Change-Id: I3117430dff684c99e6da1e0d7763869873379238\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/657295\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Reviewed-by: Keith Randall <khr@google.com>\n    Reviewed-by: Jake Bailey <jacob.b.bailey@gmail.com>\n    Reviewed-by: David Chase <drchase@google.com>\n---\n src/cmd/compile/internal/escape/graph.go | 7 +++++++\n src/cmd/compile/internal/escape/solve.go | 4 ++--\n 2 files changed, 9 insertions(+), 2 deletions(-)\n\ndiff --git a/src/cmd/compile/internal/escape/graph.go b/src/cmd/compile/internal/escape/graph.go\nindex 75e2546a7b..cd800bc4d6 100644\n--- a/src/cmd/compile/internal/escape/graph.go\n+++ b/src/cmd/compile/internal/escape/graph.go\n@@ -75,6 +75,8 @@ type location struct {\n \tcaptured   bool // has a closure captured this variable?\n \treassigned bool // has this variable been reassigned?\n \taddrtaken  bool // has this variable's address been taken?\n+\tparam      bool // is this variable a parameter (ONAME of class ir.PPARAM)?\n+\tparamOut   bool // is this variable an out parameter (ONAME of class ir.PPARAMOUT)?\n }\n \n type locAttr uint8\n@@ -281,6 +283,11 @@ func (e *escape) newLoc(n ir.Node, persists bool) *location {\n \t\tcurfn:     e.curfn,\n \t\tloopDepth: e.loopDepth,\n \t}\n+\tif loc.isName(ir.PPARAM) {\n+\t\tloc.param = true\n+\t} else if loc.isName(ir.PPARAMOUT) {\n+\t\tloc.paramOut = true\n+\t}\n \tif persists {\n \t\tloc.attrs |= attrPersists\n \t}\ndiff --git a/src/cmd/compile/internal/escape/solve.go b/src/cmd/compile/internal/escape/solve.go\nindex 2002f2fbe4..4b0db1884d 100644\n--- a/src/cmd/compile/internal/escape/solve.go\n+++ b/src/cmd/compile/internal/escape/solve.go\n@@ -126,7 +126,7 @@ func (b *batch) walkOne(root *location, walkgen uint32, enqueue func(*location))\n \t\t// corresponding result parameter, then record\n \t\t// that value flow for tagging the function\n \t\t// later.\n-\t\tif l.isName(ir.PPARAM) {\n+\t\tif l.param {\n \t\t\tif b.outlives(root, l) {\n \t\t\t\tif !l.hasAttr(attrEscapes) && (logopt.Enabled() || base.Flag.LowerM >= 2) {\n \t\t\t\t\tif base.Flag.LowerM >= 2 {\n@@ -270,7 +270,7 @@ func (b *batch) outlives(l, other *location) bool {\n \t// We don't know what callers do with returned values, so\n \t// pessimistically we need to assume they flow to the heap and\n \t// outlive everything too.\n-\tif l.isName(ir.PPARAMOUT) {\n+\tif l.paramOut {\n \t\t// Exception: Closures can return locations allocated outside of\n \t\t// them without forcing them to the heap, if we can statically\n \t\t// identify all call sites. For example:\n",
+   "ms": 531,
+   "seq": 32,
+   "t": 17.506
+  },
+  {
+   "type": "thinking_started",
+   "turn": 5,
+   "seq": 33,
+   "t": 17.506
   },
   {
    "type": "verdict",
@@ -548,15 +751,22 @@
     "root_cause": "352dd2d932 lets only one P poll the network at a time in findRunnable. On a many-core, network-heavy server like CockroachDB, other Ps can no longer pick up ready network work themselves, which fits a benchmark that suddenly fails.",
     "offending_sha": "352dd2d932c1c1c6dbc3e112fcdfface07d4fffb",
     "confidence": 0.72,
-    "reasoning": "The workload points at the scheduler's network path, and this is the only suspect that changes it. The runtime lock change is possible, but it would show up across benchmarks rather than in one network-bound one, so I'm less sure than usual and say so.",
+    "reasoning": "The workload points at the scheduler's network path, and of the ten suspects, all read, this is the only one that changes it. The runtime lock change is possible, but it would show up across benchmarks rather than in one network-bound one, so I'm less sure than usual and say so.",
     "evidence": [
      "352dd2d932 adds sched.pollingNet so only one P does non-blocking netpoll",
      "CockroachDB is network-bound and runs on many cores",
-     "7ce45a014c only changes a test helper"
+     "No other suspect changes the scheduler or network poller"
     ],
     "ruled_out": [
+     "8a85a2e70a: a fast path for empty map lookups; not scheduler or network code",
+     "7a177114df: lock implementation change; would not single out one network-bound benchmark",
      "7ce45a014c: affects runtime tests only",
-     "7a177114df: lock implementation change; would not single out one network-bound benchmark"
+     "83b53527fa: a switch instead of a map for net/http's default ports",
+     "7d0cb2a2ad: compiler constant folding for 128-bit multiplies",
+     "95611c0eb4: a type change inside sync.Once",
+     "8af32240c6: a compiler fix for range over arrays",
+     "336626bac4: a compiler fix for len() side effects",
+     "04a9b16f3d: an escape-analysis loop tweak"
     ],
     "runbook_ids": [],
     "remediation": [
@@ -567,14 +777,14 @@
     "needs_human": false,
     "source": "agent"
    },
-   "seq": 18,
-   "t": 12.546
+   "seq": 34,
+   "t": 19.506
   },
   {
    "type": "done",
    "model": "claude-sonnet-5 (SCRIPTED STAND-IN)",
-   "duration_s": 12.5,
-   "tool_calls": 4,
+   "duration_s": 19.5,
+   "tool_calls": 11,
    "usage": null,
    "cost_usd": null,
    "source": "agent",
@@ -621,14 +831,14 @@
      "type": "section",
      "text": {
       "type": "mrkdwn",
-      "text": "*Suspected root cause* \u2014 confidence \u25b0\u25b0\u25b0\u25b0\u25b1 72%\n352dd2d932 lets only one P poll the network at a time in findRunnable. On a many-core, network-heavy server like CockroachDB, other Ps can no longer pick up ready network work themselves, which fits a benchmark that suddenly fails.\n\n*Offending commit:* `352dd2d932`\nThe workload points at the scheduler's network path, and this is the only suspect that changes it. The runtime lock change is possible, but it would show up across benchmarks rather than in one network-bound one, so I'm less sure than usual and say so."
+      "text": "*Suspected root cause* \u2014 confidence \u25b0\u25b0\u25b0\u25b0\u25b1 72%\n352dd2d932 lets only one P poll the network at a time in findRunnable. On a many-core, network-heavy server like CockroachDB, other Ps can no longer pick up ready network work themselves, which fits a benchmark that suddenly fails.\n\n*Offending commit:* `352dd2d932`\nThe workload points at the scheduler's network path, and of the ten suspects, all read, this is the only one that changes it. The runtime lock change is possible, but it would show up across benchmarks rather than in one network-bound one, so I'm less sure than usual and say so."
      }
     },
     {
      "type": "section",
      "text": {
       "type": "mrkdwn",
-      "text": "*Evidence*\n\u2022 352dd2d932 adds sched.pollingNet so only one P does non-blocking netpoll\n\u2022 CockroachDB is network-bound and runs on many cores\n\u2022 7ce45a014c only changes a test helper"
+      "text": "*Evidence*\n\u2022 352dd2d932 adds sched.pollingNet so only one P does non-blocking netpoll\n\u2022 CockroachDB is network-bound and runs on many cores\n\u2022 No other suspect changes the scheduler or network poller"
      }
     },
     {
@@ -650,14 +860,14 @@
      "elements": [
       {
        "type": "mrkdwn",
-       "text": "4 tool calls \u00b7 12.5s to diagnosis \u00b7 12 commits correlated \u00b7 source: scripted stand-in"
+       "text": "11 tool calls \u00b7 19.5s to diagnosis \u00b7 10 commits correlated \u00b7 source: scripted stand-in"
       }
      ]
     }
    ],
-   "report_md": "# INC-20250422-74b0c5 \u2014 go: cockroachdb benchmark failing. Likely due to .\n\n**SEV2** \u00b7 **DIAGNOSED** \u00b7 fired 2025-04-22T21:49:52+00:00 \u00b7 diagnosed in 12.5s (4 tool calls)\n\n## Summary\n\n352dd2d932 lets only one P poll the network at a time in findRunnable. On a many-core, network-heavy server like CockroachDB, other Ps can no longer pick up ready network work themselves, which fits a benchmark that suddenly fails.\n\n**Offending commit:** `352dd2d932` \u00b7 **Confidence:** 72% (medium)\n\n## Impact\n\n| Metric | Value |\n| --- | --- |\n| Users affected | ~0 (0\u20130) |\n| Failed requests | 432,000 |\n| Duration | 720 min |\n| Error budget burned | 166.67% of the 30-day budget |\n| Blast radius | go |\n| Estimate confidence | low |\n\n_Method: no error-rate metric on the alert; assumed 10% from sev2; 100 rps x 720m sustained; reach 0 distinct users over that window (saturating toward 0/day, which is the hard ceiling); P(user hit) = 1-(1-delta)^20.0 = 87.8%; dependents contribute only their non-overlapping users, capped at 0_\n\n## Root-cause analysis\n\nThe workload points at the scheduler's network path, and this is the only suspect that changes it. The runtime lock change is possible, but it would show up across benchmarks rather than in one network-bound one, so I'm less sure than usual and say so.\n\n### Evidence\n\n- 352dd2d932 adds sched.pollingNet so only one P does non-blocking netpoll\n- CockroachDB is network-bound and runs on many cores\n- 7ce45a014c only changes a test helper\n\n### Candidates ruled out\n\n- 7ce45a014c: affects runtime tests only\n- 7a177114df: lock implementation change; would not single out one network-bound benchmark\n\n## Correlated commits\n\n| # | Commit | Authored | Author | Score | Subject |\n| --- | --- | --- | --- | --- | --- |\n| 1 | `7ce45a014c` | 2025-04-08 11:34 | Rhys Hiltner | 0.343 | runtime: fix test of when a mutex is contended |\n| 2 | `7a177114df` | 2025-03-14 12:38 | Rhys Hiltner | 0.3067 | runtime: commit to spinbitmutex GOEXPERIMENT |\n| 3 | `8a85a2e70a` | 2025-04-07 15:21 | Mateusz Poliwczak | 0.2918 | runtime, internal/runtime/maps: speed-up empty/zero map lookups |\n| 4 | `83b53527fa` | 2025-04-17 14:51 | 1911860538 | 0.2628 | net/http: replace map lookup with switch for scheme port |\n| 5 | `7d0cb2a2ad` | 2025-04-21 12:44 | Keith Randall | 0.2047 | cmd/compile: constant fold 128-bit multiplies |\n| 6 | `95611c0eb4` | 2025-04-20 07:52 | Prabhav Dogra | 0.1504 | sync: use atomic.Bool for Once.done |\n| 7 | `352dd2d932` \u2b05\ufe0e | 2024-02-14 17:54 | Ian Lance Taylor | 0.0846 | runtime: only poll network from one P at a time in findRunnable |\n| 8 | `8af32240c6` | 2025-03-19 10:17 | Keith Randall | 0.047 | cmd/compile: don't evaluate side effects of range over array |\n| 9 | `336626bac4` | 2025-03-14 13:36 | Keith Randall | 0.0399 | cmd/compile: ensure we evaluate side effects of len() arg |\n| 10 | `04a9b16f3d` | 2025-03-12 14:45 | thepudds | 0.0323 | cmd/compile/internal/escape: avoid reading ir.Node during inner loop o |\n\n## Remediation\n\n1. Revert 352dd2d932\n2. Benchmark netpoll contention on many-core machines before re-landing\n\n```bash\ngit revert --no-edit 352dd2d932\n```\n\n## Investigation trace\n\n| Step | Tool | Arguments | Result |\n| --- | --- | --- | --- |\n| 1 | `get_commit_diff` (588ms) | `{\"sha\": \"7ce45a014c\"}` | commit 7ce45a014c52375d6a3da577828c9f035a72857a Author: Rhys Hiltner <rhys.hiltn |\n| 2 | `get_commit_diff` (661ms) | `{\"sha\": \"352dd2d932\"}` | commit 352dd2d932c1c1c6dbc3e112fcdfface07d4fffb Author: Ian Lance Taylor <iant@g |\n| 3 | `get_commit_diff` (616ms) | `{\"sha\": \"7a177114df\"}` | commit 7a177114df3e26f4362378e907a869c4fbbf38b7 Author: Rhys Hiltner <rhys.hiltn |\n| 4 | `submit_diagnosis` (0ms) | `{\"offending_sha\": \"352dd2d932c1c1c6dbc3e112fcdfface07d4fffb\", \"runbook_ids\": [],` | verdict recorded |\n\n## Cost\n\ncache creation input tokens: 0 \u00b7 cache read input tokens: 0 \u00b7 input tokens: 0 \u00b7 output tokens: 0 \u00b7 requests: 4 \u00b7 uncached followups: 3\n\n---\n\n_Generated by IncidentPilot \u00b7 diagnosis source: agent_",
-   "seq": 19,
-   "t": 12.546
+   "report_md": "# INC-20250422-74b0c5 \u2014 go: cockroachdb benchmark failing. Likely due to .\n\n**SEV2** \u00b7 **DIAGNOSED** \u00b7 fired 2025-04-22T21:49:52+00:00 \u00b7 diagnosed in 19.5s (11 tool calls)\n\n## Summary\n\n352dd2d932 lets only one P poll the network at a time in findRunnable. On a many-core, network-heavy server like CockroachDB, other Ps can no longer pick up ready network work themselves, which fits a benchmark that suddenly fails.\n\n**Offending commit:** `352dd2d932` \u00b7 **Confidence:** 72% (medium)\n\n## Impact\n\n| Metric | Value |\n| --- | --- |\n| Users affected | ~0 (0\u20130) |\n| Failed requests | 432,000 |\n| Duration | 720 min |\n| Error budget burned | 166.67% of the 30-day budget |\n| Blast radius | go |\n| Estimate confidence | low |\n\n_Method: no error-rate metric on the alert; assumed 10% from sev2; 100 rps x 720m sustained; reach 0 distinct users over that window (saturating toward 0/day, which is the hard ceiling); P(user hit) = 1-(1-delta)^20.0 = 87.8%; dependents contribute only their non-overlapping users, capped at 0_\n\n## Root-cause analysis\n\nThe workload points at the scheduler's network path, and of the ten suspects, all read, this is the only one that changes it. The runtime lock change is possible, but it would show up across benchmarks rather than in one network-bound one, so I'm less sure than usual and say so.\n\n### Evidence\n\n- 352dd2d932 adds sched.pollingNet so only one P does non-blocking netpoll\n- CockroachDB is network-bound and runs on many cores\n- No other suspect changes the scheduler or network poller\n\n### Candidates ruled out\n\n- 8a85a2e70a: a fast path for empty map lookups; not scheduler or network code\n- 7a177114df: lock implementation change; would not single out one network-bound benchmark\n- 7ce45a014c: affects runtime tests only\n- 83b53527fa: a switch instead of a map for net/http's default ports\n- 7d0cb2a2ad: compiler constant folding for 128-bit multiplies\n- 95611c0eb4: a type change inside sync.Once\n- 8af32240c6: a compiler fix for range over arrays\n- 336626bac4: a compiler fix for len() side effects\n- 04a9b16f3d: an escape-analysis loop tweak\n\n## Correlated commits\n\n| # | Commit | Authored | Author | Score | Subject |\n| --- | --- | --- | --- | --- | --- |\n| 1 | `8a85a2e70a` | 2025-04-07 15:21 | Mateusz Poliwczak | 0.5257 | runtime, internal/runtime/maps: speed-up empty/zero map lookups |\n| 2 | `83b53527fa` | 2025-04-17 14:51 | 1911860538 | 0.0398 | net/http: replace map lookup with switch for scheme port |\n| 3 | `7a177114df` | 2025-03-14 12:38 | Rhys Hiltner | 0.0398 | runtime: commit to spinbitmutex GOEXPERIMENT |\n| 4 | `7ce45a014c` | 2025-04-08 11:34 | Rhys Hiltner | 0.0357 | runtime: fix test of when a mutex is contended |\n| 5 | `7d0cb2a2ad` | 2025-04-21 12:44 | Keith Randall | 0.0285 | cmd/compile: constant fold 128-bit multiplies |\n| 6 | `352dd2d932` \u2b05\ufe0e | 2024-02-14 17:54 | Ian Lance Taylor | 0.0254 | runtime: only poll network from one P at a time in findRunnable |\n| 7 | `336626bac4` | 2025-03-14 13:36 | Keith Randall | 0.0221 | cmd/compile: ensure we evaluate side effects of len() arg |\n| 8 | `8af32240c6` | 2025-03-19 10:17 | Keith Randall | 0.0214 | cmd/compile: don't evaluate side effects of range over array |\n| 9 | `04a9b16f3d` | 2025-03-12 14:45 | thepudds | 0.0194 | cmd/compile/internal/escape: avoid reading ir.Node during inner loop o |\n| 10 | `95611c0eb4` | 2025-04-20 07:52 | Prabhav Dogra | 0.018 | sync: use atomic.Bool for Once.done |\n\n## Remediation\n\n1. Revert 352dd2d932\n2. Benchmark netpoll contention on many-core machines before re-landing\n\n```bash\ngit revert --no-edit 352dd2d932\n```\n\n## Investigation trace\n\n| Step | Tool | Arguments | Result |\n| --- | --- | --- | --- |\n| 1 | `get_commit_diff` (538ms) | `{\"sha\": \"8a85a2e70a\"}` | commit 8a85a2e70a97773ac96e899df7411eda4f5da2cb Author: Mateusz Poliwczak <mpoli |\n| 2 | `get_commit_diff` (482ms) | `{\"sha\": \"352dd2d932\"}` | commit 352dd2d932c1c1c6dbc3e112fcdfface07d4fffb Author: Ian Lance Taylor <iant@g |\n| 3 | `get_commit_diff` (560ms) | `{\"sha\": \"7a177114df\"}` | commit 7a177114df3e26f4362378e907a869c4fbbf38b7 Author: Rhys Hiltner <rhys.hiltn |\n| 4 | `get_commit_diff` (490ms) | `{\"sha\": \"7ce45a014c\"}` | commit 7ce45a014c52375d6a3da577828c9f035a72857a Author: Rhys Hiltner <rhys.hiltn |\n| 5 | `get_commit_diff` (494ms) | `{\"sha\": \"83b53527fa\"}` | commit 83b53527fa738ac3364a5f7e4921f2e81f69584e Author: 1911860538 <alxps1911@gm |\n| 6 | `get_commit_diff` (571ms) | `{\"sha\": \"7d0cb2a2ad\"}` | commit 7d0cb2a2adec493b8ad9d79ef35354c8e20f0213 Author: Keith Randall <khr@golan |\n| 7 | `get_commit_diff` (486ms) | `{\"sha\": \"95611c0eb4\"}` | commit 95611c0eb4436102ab0dad3a705acff5f5eb7aca Author: Prabhav Dogra <prabhavdo |\n| 8 | `get_commit_diff` (505ms) | `{\"sha\": \"8af32240c6\"}` | commit 8af32240c6c8f21695cdcb3b6df8293d7f2d3bc7 Author: Keith Randall <khr@golan |\n| 9 | `get_commit_diff` (498ms) | `{\"sha\": \"336626bac4\"}` | commit 336626bac4c62b617127d41dccae17eed0350b0f Author: Keith Randall <khr@golan |\n| 10 | `get_commit_diff` (531ms) | `{\"sha\": \"04a9b16f3d\"}` | commit 04a9b16f3d69aa66f3aaab44dcd322e4a02a82aa Author: thepudds <thepudds1460@g |\n| 11 | `submit_diagnosis` (0ms) | `{\"offending_sha\": \"352dd2d932c1c1c6dbc3e112fcdfface07d4fffb\", \"runbook_ids\": [],` | verdict recorded |\n\n## Cost\n\ncache creation input tokens: 0 \u00b7 cache read input tokens: 0 \u00b7 input tokens: 0 \u00b7 output tokens: 0 \u00b7 requests: 5 \u00b7 uncached followups: 4\n\n---\n\n_Generated by IncidentPilot \u00b7 diagnosis source: agent_",
+   "seq": 35,
+   "t": 19.507
   }
  ]
 }

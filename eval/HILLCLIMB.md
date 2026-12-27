@@ -169,7 +169,8 @@ changed — and the label is asserted before it is written. checkout-api and web
 none: they depend on so much that no such window exists, and an indefensible label is worse
 than a missing one.
 
-The correlation ranker blames an innocent commit on all eight, which is the point.
+The static ranker blames an innocent commit on all eight. The adaptive one declines to on seven,
+so the agent now has a stronger control to beat here.
 
 **3. Harder synthetic cases.**
 Multi-commit causes (two changes that are only broken together), causes older than the
@@ -185,6 +186,10 @@ landed on the main line rather than when they were written. The synthetic scores
 unchanged by it, but what the agent can see during a replay did change, so the hill-climb
 fingerprint now includes the protocol version and refuses to compare new variants against
 the protocol-1 baseline. Start a new campaign before running any variant.
+
+**Protocol v3 (2026-12-27).** The ranker that writes the agent's shortlist is now the adaptive
+one, so the agent starts from different evidence. The fingerprint includes which ranker is on. The
+published 20/20 (Sonnet 5) and 18/20 (Opus 5) were measured with `INCIDENTPILOT_RANKER=static`.
 
 ### Tier 2 — Agent changes, pre-registered and ready to run
 
@@ -212,11 +217,11 @@ Full hypotheses are in `eval/variants.py`.
 
 ### Tier 4 — Realism gaps this benchmark can't measure at all
 
-- **Deploy time, not author time.** Recency is currently scored from when a commit was
-  *written*. Incidents correlate with when it was *deployed*. A commit authored Monday and
-  shipped Thursday is scored as three days old. This is the largest gap between the
-  benchmark and a real production environment.
-- **A metrics and logs tool.** Real responders check dashboards before reading diffs.
-- **Responder feedback.** A 👍/👎 on the Slack brief turns every real incident into a
-  labelled example. Long term, this is the only source of ground truth that reflects the
-  real distribution of incidents, and it's the natural endpoint of everything above.
+- **Deploy time, not merge time.** Commits are dated by when they landed on the main line.
+  Incidents correlate with when they were *deployed*. A commit merged Monday and shipped
+  Thursday is scored as three days old. This is the largest gap between the benchmark and a
+  real production environment.
+- **A metrics and logs tool.** Real responders check dashboards before reading diffs. The service
+  now watches metrics itself (`detect.py`), but the agent still can't query them.
+- **Responder feedback.** *The endpoint exists* (`POST /incidents/{id}/feedback`) and adjusts the
+  ranker within bounds. Nobody has used it on a real incident, so whether it helps is unmeasured.

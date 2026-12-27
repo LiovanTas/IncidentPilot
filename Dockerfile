@@ -22,6 +22,7 @@ COPY --from=build /install /usr/local
 WORKDIR /app
 COPY runbooks ./runbooks
 COPY data/topology.json ./data/topology.json
+COPY data/queries.example.json ./data/queries.json
 
 RUN useradd --create-home --uid 10001 pilot \
     && mkdir -p /app/out /app/state \
@@ -38,6 +39,8 @@ ENV PYTHONUNBUFFERED=1 \
     INCIDENTPILOT_RUNBOOKS=/app/runbooks \
     INCIDENTPILOT_TOPOLOGY=/app/data/topology.json \
     INCIDENTPILOT_INDEX=/app/state/runbooks.db \
+    INCIDENTPILOT_STATE=/app/state/incidents.json \
+    INCIDENTPILOT_QUERIES=/app/data/queries.json \
     INCIDENTPILOT_OUT=/app/out
 
 USER pilot

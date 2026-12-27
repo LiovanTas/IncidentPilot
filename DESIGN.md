@@ -265,6 +265,14 @@ Timestamped steps on flap-black: a small-flap clock, then a condensed caps actio
 ### Verdict
 Probable cause flap and headline sentence, reasoning prose, amber-bulleted evidence, rollback command in a code well; a 280px side column with a large confidence flap and the known-answer box (amber stroke for MATCH, red for a miss, inline SVG mark). A run footer gives time, tool calls, model and whether it was recorded or live.
 
+### Page links
+Two links under the brand, Investigate and Watch: condensed caps 15px, steel light, the current page letter-white with a 2px amber underline (the same marker as the selected result tab).
+
+### Services board (watch page)
+A table of small flaps on flap-black: service name in condensed caps 16px, four readings of five cells each, and an eight-cell status (NORMAL unlit grey, AFFECTED red, SOURCE amber with a lamp and the identified row tint). Readings spin through digits only. Healthy rows take turns updating, about one in six per simulated minute; a row in trouble updates every second. A reading never loses a digit to the cell count: past five characters it switches to K.
+
+The suspects board here swaps the status column for a four-cell chance, and "No commit did this" takes its place in the ranking as a row with blank number and hash. The one primary button changes with the state: Break it, Fix it, Start again. What the presenter did is logged as YOU in letter-white, apart from what the system worked out. The page never scrolls by itself.
+
 ### Slack brief (deliberate exception)
 A white Block Kit preview card (6px radius, Segoe UI, Slack's own greys and link blue) that sits outside the board world on purpose: it shows what would be posted, and it is never posted from the demo.
 

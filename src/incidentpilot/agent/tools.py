@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, replace
-from typing import Any
+from typing import Any, Callable
 
 from ..gitctx import GitError, GitRepo
 from ..impact import blast_radius, dependents_of, estimate_impact
@@ -222,6 +222,11 @@ class ToolContext:
     candidates: list[CommitCandidate]
     lookback_hours: float
     keywords: list[str]
+    # Probability that no commit is to blame, when the ranker estimates one.
+    none_probability: float | None = None
+    # How this incident ranks commits, so a widened search is ranked the same way:
+    # (alert, lookback_hours, limit) -> Ranking. None means the static ranker.
+    rank: Callable[[Alert, float, int], Any] | None = None
 
 
 def _fmt_candidates(candidates: list[CommitCandidate]) -> str:
@@ -271,7 +276,11 @@ def _dispatch(name: str, args: dict[str, Any], ctx: ToolContext) -> str:
         lookback = max(1.0, min(lookback, 336.0))
         limit = max(1, min(int(args.get("limit", 10)), 25))
         probe = replace(ctx.alert, service=service)
-        found = collect_candidates(ctx.repo, probe, ctx.topology, ctx.keywords, lookback, limit)
+        if ctx.rank is not None:
+            ranking = ctx.rank(probe, lookback, limit)
+            found, lookback = ranking.candidates, ranking.lookback_hours
+        else:
+            found = collect_candidates(ctx.repo, probe, ctx.topology, ctx.keywords, lookback, limit)
         header = f"{len(found)} commit(s) in a {lookback:.0f}h window correlated against {service}:\n"
         return header + _fmt_candidates(found)
 

@@ -10,6 +10,9 @@ recording says so: its model is labelled SCRIPTED STAND-IN, which the page shows
 replay chip, the run footer, the Slack brief and the known-answer box, and it carries no
 cost or token usage.
 
+Each investigation reads every commit on the shortlist before it decides, and every
+ruled-out reason below was checked against that commit's actual change.
+
     py -3.13 eval/demo_standins.py            # all curated real-world incidents
     py -3.13 eval/demo_standins.py RW-go-05   # just one
 """
@@ -32,45 +35,65 @@ from incidentpilot.demo import scenarios as scenario_mod  # noqa: E402
 from incidentpilot.demo.workspace import Pilots, repo_available  # noqa: E402
 
 STAND_IN_MODEL = "claude-sonnet-5 (SCRIPTED STAND-IN)"
-RECORDED_AT = "2026-11-24T12:00:00+00:00"
+RECORDED_AT = "2026-12-27T12:00:00+00:00"
 
 
 def step(thinking: str | None, tool: str, **args) -> tuple[str | None, str, dict]:
     return thinking, tool, args
 
 
-# Per incident: the turns (what the model "thinks", then which tool it calls), and the
-# diagnosis it submits. Short SHAs are resolved by the tools exactly as the model's would be.
+# Per incident:
+#   turns    what the model "thinks" each turn, then the one tool it calls
+#   sweep    one turn that reads the rest of the shortlist in parallel, inserted after
+#            `after` turns (default: after all of them), with a reason for ruling out each
+#   verdict  the diagnosis it submits; ruled_out is extended with the sweep's reasons
+# Short SHAs are resolved by the tools exactly as the model's would be.
 SCRIPTS: dict[str, dict] = {
     "RW-moby-03": {
         "turns": [
             step("Case-insensitive filesystems are the default on macOS and Windows. Breakage "
                  "that only shows up there usually means two paths that differ only by case. "
-                 "The ranker's top pick is a batch of Windows test changes; reading it first.",
-                 "get_commit_diff", sha="2af5034ce8"),
-            step("Test edits and one error message. Nothing adds or renames a path, so it "
-                 "can't collide with anything. Ruled out. I want a commit that creates a new "
-                 "top-level path: #10 moves autogen/dockerversion into a new package.",
+                 "The ranker's top pick fixes a flaky test; reading it first.",
+                 "get_commit_diff", sha="6d974ec19d"),
+            step("One added line in a test. Nothing adds or renames a path, so it can't "
+                 "collide with anything. Ruled out. I want a commit that creates a new "
+                 "top-level path: #9 is a placeholder for a version package.",
                  "get_commit_diff", sha="d5cd032a86"),
             step("It creates a top-level version/ directory. Checking whether the repo already "
                  "has something named VERSION at the root.",
                  "get_file_history", path="VERSION", limit=3),
         ],
+        "sweep": {
+            "note": "There is a VERSION file at the root, so version/ collides with it. Reading "
+                    "the rest of the shortlist to make sure nothing else adds a clashing path.",
+            "commits": [
+                ("139d1e13e2", "vendored libnetwork update; edits existing files, adds none"),
+                ("853f2e9952", "renames one Windows helper function; no new path"),
+                ("2a5f04dcc9", "two lines in one integration test"),
+                ("2af5034ce8", "Windows test changes and one error message; adds no new paths"),
+                ("25682577c9", "moves inspect types into api/types; no new path clashes by case"),
+                ("1b9a08e719", "daemon network-settings fix for inspect; no new path clashes by case"),
+                ("3e7db73b99", "--cluster-advertise interface support; no new path clashes by case"),
+                ("6d9bb99c97", "returns a pointer instead of a value in the daemon; no new path"),
+                ("4f6f00e191", "/etc/hosts handling in the daemon; no new path clashes by case"),
+                ("5f6d27ceba", "shortens one daemon helper; no new path"),
+            ],
+        },
         "verdict": {
             "root_cause": "d5cd032a86 adds a top-level version/ directory, and the repository "
                           "already has a VERSION file at its root. On a case-insensitive "
                           "filesystem those are the same name, so checkouts and builds collide.",
-            "confidence": 0.84,
+            "confidence": 0.86,
             "reasoning": "The symptom is specific to case-insensitive filesystems, which points "
-                         "at a path collision rather than a logic bug. Of the twelve suspects, "
-                         "only this one creates a new top-level path, and its name differs from "
-                         "the existing VERSION file only by case.",
+                         "at a path collision rather than a logic bug. All twelve suspects were "
+                         "read, and this is the only one that adds a path differing from an "
+                         "existing one only by case.",
             "evidence": [
                 "d5cd032a86 adds version/version_lib.go and moves autogen/dockerversion to version",
                 "VERSION already exists at the repository root",
-                "2af5034ce8 (the ranker's pick) only edits tests and an error message",
+                "None of the other eleven suspects adds a path that clashes by case",
             ],
-            "ruled_out": ["2af5034ce8: Windows test changes; adds no new paths"],
+            "ruled_out": ["6d974ec19d: one added line in a flaky test"],
             "remediation": ["Revert d5cd032a86",
                             "Re-land the package under a name that doesn't clash with VERSION"],
         },
@@ -81,25 +104,38 @@ SCRIPTS: dict[str, dict] = {
                  "it is also the ranker's top pick. Reading it to see what it adds.",
                  "get_commit_diff", sha="413be3a6a0"),
             step("It vendors github.com/linkedin/goavro and golang/snappy and imports goavro "
-                 "from pkg/extensions/main.go, so every Grafana build now compiles it. Checking "
-                 "the runner-up so the verdict doesn't just echo the ranker.",
-                 "get_commit_diff", sha="047abc87c2"),
+                 "from pkg/extensions/main.go, so every Grafana build now compiles it. A strong "
+                 "lead is not a check, though. Reading the runner-up.",
+                 "get_commit_diff", sha="6f468c670a"),
         ],
+        "sweep": {
+            "note": "The runner-up is UI TypeScript. Reading the other six as well, in case "
+                    "anything else touches Go dependencies or 32-bit code.",
+            "commits": [
+                ("047abc87c2", "UI-only TypeScript change"),
+                ("ced13da889", "one TypeScript file in the InfluxDB config editor"),
+                ("1d2a7a2c37", "installation docs only"),
+                ("2a44cbd137", "a one-line frontend TypeScript change"),
+                ("a533e00622", "Go, but only string escaping in the CloudWatch query builder; adds no dependency"),
+                ("cbd81ffeb8", "documentation and CI config only"),
+            ],
+        },
         "verdict": {
             "root_cause": "413be3a6a0 vendors github.com/linkedin/goavro and imports it from "
                           "pkg/extensions/main.go, so every Grafana build now compiles goavro, "
                           "which does not build for 32-bit targets.",
-            "confidence": 0.9,
-            "reasoning": "The report names the library. This is the only commit in the window "
-                         "that adds it, and the import in pkg/extensions puts it in every "
-                         "build. The runner-up is a TypeScript UI change and can't affect Go "
-                         "compilation.",
+            "confidence": 0.92,
+            "reasoning": "The report names the library, and this is the only commit in the "
+                         "window that adds it; the import in pkg/extensions puts it in every "
+                         "build. All eight suspects were read: six of the others are frontend "
+                         "TypeScript or docs, and the one Go change only touches string "
+                         "escaping in the CloudWatch query builder.",
             "evidence": [
                 "413be3a6a0 adds vendor/github.com/linkedin/goavro and an import in pkg/extensions/main.go",
                 "go.mod gains the goavro requirement in the same commit",
-                "047abc87c2 only touches packages/grafana-ui TypeScript",
+                "No other suspect adds a Go dependency",
             ],
-            "ruled_out": ["047abc87c2: UI-only TypeScript change"],
+            "ruled_out": ["6f468c670a: one TypeScript UI component"],
             "remediation": ["Revert 413be3a6a0",
                             "Gate the goavro import behind a build tag that excludes 32-bit targets"],
         },
@@ -107,29 +143,46 @@ SCRIPTS: dict[str, dict] = {
     "RW-moby-01": {
         "turns": [
             step("The docker/cli formatting code renders whatever the engine API returns, so "
-                 "I'm looking for a change to an API response, not to the CLI. The top pick "
-                 "only edits AUTHORS. #6 changes the /info response; reading it.",
+                 "I'm looking for a change to an API response, not to the CLI. #11 changes the "
+                 "/info response; reading it first.",
                  "get_commit_diff", sha="5d2006256f"),
-            step("#6 drops BridgeNfIptables and BridgeNfIp6tables from GET /info for API 1.49 "
-                 "and up. The CLI's info output reads those fields. #4 documents API 1.49; "
-                 "checking it to rule it out.",
-                 "get_commit_diff", sha="adb9e9135a"),
+            step("#11 drops BridgeNfIptables and BridgeNfIp6tables from GET /info for API 1.49 "
+                 "and up. The CLI's info output reads those fields. #3 also changes what the "
+                 "API sends back; checking it too.",
+                 "get_commit_diff", sha="230f178f8b"),
         ],
+        "sweep": {
+            "note": "That one only changes error text, and only for clients older than API 1.24. "
+                    "Reading the rest of the list, the ranker's pick included, to make sure "
+                    "nothing else changes what the API sends.",
+            "commits": [
+                ("4d35864c3d", "libnetwork fix for legacy container links; no API response changes"),
+                ("5f9d99b4cc", "swarm integration test refactor"),
+                ("ea6c76ee03", "skips part of one swarm integration test"),
+                ("fab94808f5", "bumps the CLI version the integration tests run"),
+                ("0c5e816638", "adds tracing to container create"),
+                ("099d3ee008", "adds labels to a tracing span"),
+                ("ae3a1ac602", "buildkit vendor bump; doesn't touch the API types"),
+                ("126d4cf672", "how the Go client reads error responses, not the data the CLI formats"),
+                ("cd89a35ea0", "runs CLI tests under cgroups v2; test setup only"),
+                ("6c73266a71", "registry error messages on push and pull"),
+            ],
+        },
         "verdict": {
             "root_cause": "5d2006256f removes BridgeNfIptables and BridgeNfIp6tables from the "
                           "GET /info response for API 1.49 and up. docker/cli's info formatting "
                           "still reads them, so its output breaks against the new API version.",
-            "confidence": 0.86,
+            "confidence": 0.84,
             "reasoning": "A formatting failure in a separate client points at a change in the "
-                         "data the engine sends. This is the only suspect that changes an API "
-                         "response shape. The others are tests, docs, tracing and vendoring.",
+                         "data the engine sends. All twelve suspects were read. Only this one "
+                         "removes fields from an API response; the closest alternative changes "
+                         "error text for clients too old to be supported.",
             "evidence": [
                 "5d2006256f omits two /info fields for API >= 1.49 (api/types/system/info.go)",
                 "Older API versions keep returning them, so only new clients see the change",
-                "adb9e9135a is documentation only",
+                "The other suspects are tests, tracing, vendoring, networking or error handling",
             ],
-            "ruled_out": ["ece7e02b86: AUTHORS file only",
-                          "adb9e9135a: API documentation only"],
+            "ruled_out": ["230f178f8b: plain-text errors, only for clients older than API 1.24"],
             "remediation": ["Revert 5d2006256f",
                             "Update docker/cli to handle the missing fields, then re-land"],
         },
@@ -137,8 +190,9 @@ SCRIPTS: dict[str, dict] = {
     "RW-prometheus-01": {
         "turns": [
             step("The report says the build refuses to work on Mac OS X and pastes a go build "
-                 "command with -ldflags. The ranker's top pick changes build flags in "
-                 "Makefile.INCLUDE.",
+                 "command with -ldflags. The ranker's top pick swaps the logging library, "
+                 "which wouldn't change a linker command. #6 says it adds build flags; reading "
+                 "that first.",
                  "get_commit_diff", sha="0e9e3e068d"),
             step("It adds -linkmode external and -extldflags '-static' with static leveldb and "
                  "snappy libraries. Apple's linker can't produce fully static binaries, which "
@@ -146,18 +200,34 @@ SCRIPTS: dict[str, dict] = {
                  "the window.",
                  "get_commit_diff", sha="c7052ede27"),
         ],
+        "sweep": {
+            "note": "Tarball rules only. Reading the rest of the list to make sure nothing "
+                    "else touches how Prometheus is built or linked.",
+            "commits": [
+                ("014c5ef176", "moves one flag definition in main.go"),
+                ("1ceb25b701", "renames struct fields in the LevelDB storage; no build change"),
+                ("aa5d251f8d", "switches logging to glog; no build or link change"),
+                ("3b970c5133", "notification message templating; no build change"),
+                ("acf91f38bd", "adds layered indexers in storage; no build change"),
+                ("aaaf3367d6", "two missing imports"),
+                ("a5141e4d0a", "storage config refactor; no build change"),
+                ("0003027dce", "spacing in log messages"),
+                ("972e856d9b", "removes a curation channel; no build change"),
+            ],
+        },
         "verdict": {
             "root_cause": "0e9e3e068d adds -linkmode external and -extldflags '-static' to the "
                           "build flags. macOS does not support fully static linking, so the "
                           "build fails there.",
-            "confidence": 0.88,
+            "confidence": 0.9,
             "reasoning": "The pasted command in the report carries the new ldflags, and this "
-                         "is the only commit that changes them. The other build change only "
-                         "adjusts tarball rules.",
+                         "is the only commit that changes them. All eleven suspects were read: "
+                         "the other build change only adjusts tarball rules, and the rest are "
+                         "Go code with no build or link change.",
             "evidence": [
                 "Makefile.INCLUDE gains -linkmode external and -extldflags '-static ...'",
                 "The failing command in the report uses those flags",
-                "c7052ede27 only edits tarball targets in the Makefile",
+                "No other suspect changes build or link flags",
             ],
             "ruled_out": ["c7052ede27: tarball rule fixups only"],
             "remediation": ["Revert 0e9e3e068d",
@@ -168,32 +238,46 @@ SCRIPTS: dict[str, dict] = {
         "turns": [
             step("Failing only on big-endian machines and riscv64 points at code that has "
                  "assembly on amd64 and arm64 and a generic Go fallback elsewhere, where byte "
-                 "order matters. The top pick is comment grammar; reading it to rule it out.",
-                 "get_commit_diff", sha="1d187fd0be"),
-            step("Grammar fixes only. Nothing in the shortlist adds per-architecture code, so "
-                 "the cause is probably outside it. A new random generator is a common place "
-                 "for exactly that split; checking recent changes to math/rand/v2.",
-                 "get_file_history", path="src/math/rand/v2", limit=6),
-            step("6382893890 adds ChaCha8: assembly for amd64 and arm64, a generic "
-                 "implementation for every other architecture. Reading it.",
+                 "order matters. The top pick adds exactly that kind of fallback; reading it.",
+                 "get_commit_diff", sha="237715cf7c"),
+            step("Its build tag lists s390x, loong64 and the mips family. riscv64 isn't on it, "
+                 "so this file is never compiled there and can't explain that failure. #2 adds "
+                 "a random generator, another common place for an assembly-versus-generic split.",
                  "get_commit_diff", sha="6382893890"),
         ],
+        "sweep": {
+            "note": "Assembly for amd64 and arm64, a generic implementation for every other "
+                    "architecture. That fits. Reading the rest of the shortlist for anything "
+                    "else with per-architecture or byte-order code.",
+            "commits": [
+                ("2551fffd2c", "wording of a panic message in slices"),
+                ("1d187fd0be", "comment grammar fixes only"),
+                ("0b90c7d445", "cmd/go module-fetch bookkeeping"),
+                ("ee6b34797b", "a floating-point option for ARM, which isn't failing"),
+                ("e6b154defb", "clarifies a compiler debug-info function; architecture-independent"),
+                ("752379113b", "updates the race detector binary for ppc64le, a little-endian platform"),
+                ("468bc94188", "reverts lock profiling; removes code rather than adding platform paths"),
+                ("0709f1bb00", "compiler IR refactor; architecture-independent"),
+                ("d33ad2d8f3", "a Windows-only syscall flag"),
+                ("28a8896d57", "inlining of checkptr calls; architecture-independent"),
+            ],
+        },
         "verdict": {
             "root_cause": "6382893890 adds the ChaCha8 generator, with assembly for amd64 and "
                           "arm64 and a generic implementation everywhere else. The failures are "
                           "on exactly the platforms that use the generic path, and the "
                           "big-endian ones point to a byte-order bug in it.",
             "confidence": 0.8,
-            "reasoning": "The ranker's shortlist missed it: none of its twelve commits adds "
-                         "code that differs by architecture. File history on math/rand/v2 "
-                         "found the commit that does, and its platform split matches the "
-                         "failure pattern exactly.",
+            "reasoning": "All twelve shortlisted commits were read. Two add a generic fallback "
+                         "for architectures without assembly. The ranker's top pick is never "
+                         "compiled on riscv64, so it can't explain the failure there; this one "
+                         "runs on every failing platform.",
             "evidence": [
                 "Failures only on big-endian platforms and riscv64, not amd64 or arm64",
                 "6382893890 ships assembly for amd64 and arm64 and a generic fallback",
-                "None of the shortlisted commits changes per-architecture code",
+                "237715cf7c, the other fallback, has a build tag that leaves out riscv64",
             ],
-            "ruled_out": ["1d187fd0be: comment grammar fixes only"],
+            "ruled_out": ["237715cf7c: generic atomics, but not built for riscv64"],
             "remediation": ["Revert 6382893890",
                             "Add a big-endian builder run to the ChaCha8 tests before re-landing"],
         },
@@ -202,14 +286,23 @@ SCRIPTS: dict[str, dict] = {
         "turns": [
             step("The panic says gotypesalias is not listed in godebugs.All. So something now "
                  "reports the gotypesalias setting, and the compiler's table doesn't know it. "
-                 "That rules out the top pick, an os change. #2, #3 and #6 all touch "
-                 "gotypesalias; reading #2 first.",
+                 "#1, #2 and #3 all touch gotypesalias; reading #1 first.",
                  "get_commit_diff", sha="15cec430d7"),
-            step("#2 flips the default in types2 but adds no godebug tracking. #3 says it "
+            step("#1 flips the default in types2 but adds no godebug tracking. #3 says it "
                  "tracks non-default gotypesalias behaviour, which means reporting the setting "
                  "through the godebug package.",
                  "get_commit_diff", sha="c51f6c6257"),
         ],
+        "sweep": {
+            "note": "That reports the setting. Reading the rest of the list, #2 included, to "
+                    "make sure nothing else does.",
+            "commits": [
+                ("cf760ce29c", "flips the go/types default and records it in the godebugs table, "
+                               "but leaves the setting Opaque, so nothing reports it"),
+                ("661f98141a", "skips three importer tests; test-only"),
+                ("71d84ee7b4", "adds Unwrap to net.DNSError; not part of the compiler"),
+            ],
+        },
         "verdict": {
             "root_cause": "c51f6c6257 makes types2, which is compiled into the compiler, report "
                           "non-default gotypesalias uses through the godebug package. The panic "
@@ -218,16 +311,15 @@ SCRIPTS: dict[str, dict] = {
                           "in a bootstrap build.",
             "confidence": 0.82,
             "reasoning": "The panic message names the mechanism: a godebug setting looked up "
-                         "in godebugs.All. Three suspects touch gotypesalias, but only this "
-                         "one starts reporting it through godebug, and it edits the table in "
-                         "the same commit.",
+                         "in godebugs.All. All five suspects were read. Three touch "
+                         "gotypesalias, but only this one starts reporting it through godebug; "
+                         "the go/types flip leaves it Opaque.",
             "evidence": [
                 "Panic: godebug: Value of name not listed in godebugs.All: gotypesalias",
                 "c51f6c6257 adds gotypesalias tracking in types2 and go/types",
                 "The same commit edits src/internal/godebugs/table.go",
             ],
-            "ruled_out": ["ca94e9e223: os.File ReadDir locking, unrelated to the compiler",
-                          "15cec430d7: flips the default but adds no godebug tracking"],
+            "ruled_out": ["15cec430d7: flips the default but adds no godebug tracking"],
             "remediation": ["Revert c51f6c6257",
                             "Re-land with the tracking guarded for bootstrap toolchains"],
         },
@@ -236,31 +328,45 @@ SCRIPTS: dict[str, dict] = {
         "turns": [
             step("CockroachDB is network-heavy and runs on many cores, so a scheduler or "
                  "network-poller change is the likeliest cause of a benchmark failure. The top "
-                 "pick says it only affects tests; reading it to be sure.",
-                 "get_commit_diff", sha="7ce45a014c"),
-            step("Test-only, as it says. #7 changes how findRunnable polls the network; "
-                 "reading it.",
+                 "pick speeds up empty map lookups; reading it to be sure.",
+                 "get_commit_diff", sha="8a85a2e70a"),
+            step("A shortcut for empty maps, nothing in the scheduler or the network path. #6 "
+                 "changes how findRunnable polls the network; reading it.",
                  "get_commit_diff", sha="352dd2d932"),
-            step("#7 lets only one P poll the network at a time. #2 also changes the runtime, "
+            step("#6 lets only one P poll the network at a time. #3 also changes the runtime, "
                  "its lock implementation; checking it before deciding.",
                  "get_commit_diff", sha="7a177114df"),
         ],
+        "sweep": {
+            "note": "Reading the rest of the list for anything else in the scheduler or "
+                    "network path before I commit to #6.",
+            "commits": [
+                ("7ce45a014c", "affects runtime tests only"),
+                ("83b53527fa", "a switch instead of a map for net/http's default ports"),
+                ("7d0cb2a2ad", "compiler constant folding for 128-bit multiplies"),
+                ("95611c0eb4", "a type change inside sync.Once"),
+                ("8af32240c6", "a compiler fix for range over arrays"),
+                ("336626bac4", "a compiler fix for len() side effects"),
+                ("04a9b16f3d", "an escape-analysis loop tweak"),
+            ],
+        },
         "verdict": {
             "root_cause": "352dd2d932 lets only one P poll the network at a time in "
                           "findRunnable. On a many-core, network-heavy server like CockroachDB, "
                           "other Ps can no longer pick up ready network work themselves, which "
                           "fits a benchmark that suddenly fails.",
             "confidence": 0.72,
-            "reasoning": "The workload points at the scheduler's network path, and this is the "
-                         "only suspect that changes it. The runtime lock change is possible, "
-                         "but it would show up across benchmarks rather than in one "
-                         "network-bound one, so I'm less sure than usual and say so.",
+            "reasoning": "The workload points at the scheduler's network path, and of the "
+                         "ten suspects, all read, this is the only one that changes it. The "
+                         "runtime lock change is possible, but it would show up across "
+                         "benchmarks rather than in one network-bound one, so I'm less sure "
+                         "than usual and say so.",
             "evidence": [
                 "352dd2d932 adds sched.pollingNet so only one P does non-blocking netpoll",
                 "CockroachDB is network-bound and runs on many cores",
-                "7ce45a014c only changes a test helper",
+                "No other suspect changes the scheduler or network poller",
             ],
-            "ruled_out": ["7ce45a014c: affects runtime tests only",
+            "ruled_out": ["8a85a2e70a: a fast path for empty map lookups; not scheduler or network code",
                           "7a177114df: lock implementation change; would not single out one network-bound benchmark"],
             "remediation": ["Revert 352dd2d932",
                             "Benchmark netpoll contention on many-core machines before re-landing"],
@@ -308,16 +414,26 @@ class ScriptedClient:
 
 def _turns(scenario, script: dict) -> list[SimpleNamespace]:
     b = SimpleNamespace
+    plan = [([b(type="thinking", thinking=t)] if t else [], [(tool, args)])
+            for t, tool, args in script["turns"]]
+    sweep = script.get("sweep")
+    if sweep:
+        at = sweep.get("after", len(plan))
+        plan.insert(at, ([b(type="thinking", thinking=sweep["note"])],
+                         [("get_commit_diff", {"sha": sha}) for sha, _ in sweep["commits"]]))
     out = []
-    for i, (thinking, tool, args) in enumerate(script["turns"]):
-        blocks = [b(type="thinking", thinking=thinking)] if thinking else []
-        blocks.append(b(type="tool_use", id=f"s{i}", name=tool, input=args))
-        out.append(_message(blocks))
+    for i, (blocks, calls) in enumerate(plan):
+        tools = [b(type="tool_use", id=f"s{i}_{j}", name=name, input=args)
+                 for j, (name, args) in enumerate(calls)]
+        out.append(_message(blocks + tools))
     verdict = {
         "offending_sha": scenario.answer_sha, "runbook_ids": [],
         "rollback_command": f"git revert --no-edit {scenario.answer_sha[:10]}",
         "needs_human": False, **script["verdict"],
     }
+    if sweep:
+        verdict["ruled_out"] = list(verdict["ruled_out"]) + [
+            f"{sha}: {why}" for sha, why in sweep["commits"]]
     out.append(_message([b(type="tool_use", id="final", name="submit_diagnosis", input=verdict)]))
     return out
 
@@ -370,8 +486,8 @@ def main(argv: list[str]) -> int:
         if not repo_available(scenario.repo):
             print(f"skip {scenario.id}: no local clone of {scenario.repo}", file=sys.stderr)
             continue
-        verdict_sha = SCRIPTS[scenario.id]["verdict"].get("offending_sha")
-        assert verdict_sha is None, "scripts take the answer from the scenario"
+        assert "offending_sha" not in SCRIPTS[scenario.id]["verdict"], \
+            "scripts take the answer from the scenario"
         path = build(scenario, pilots)
         print(f"{scenario.id:18} -> {path.relative_to(ROOT)}")
     return 0

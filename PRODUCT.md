@@ -44,11 +44,15 @@ diff.
 - **Replay by default, live on demand.** Replays play back runs recorded earlier: no API key, no
   network, no cost, cannot fail mid-interview. They must be labelled as recordings. A switch runs
   the same incident live against Claude (~$0.05, ~30s) when the presenter wants to prove it is real.
+- A second page, `/demo/watch`, shows the part before the alert: simulated services, one broken on
+  request, noticed without being told. It calls no model and must always say its metrics are simulated.
 - Started from a terminal on Windows (PowerShell 5.1).
 
 ## Capabilities and Constraints
 
 - Inputs: Alertmanager / Datadog / generic webhook payloads.
+- Metrics, pushed or polled from Prometheus: it learns what is normal, notices a change, estimates
+  when it began, and groups services that fail together into one incident.
 - Agent: claude-sonnet-5 by default, seven tools (diff, runbook search, re-correlate, file history,
   topology, impact recompute, submit_diagnosis). A verdict can name no commit.
 - Outputs: verdict with confidence and a needs-human flag, impact estimate with its formula, Slack
@@ -59,10 +63,14 @@ diff.
 
 ## Evidence on Hand
 
-- Synthetic suite: correlation ranker 7/20; claude-opus-5 18/20; claude-sonnet-5 20/20 on both of
-  two runs, $0.045/incident, median 29s, zero wrong-and-unflagged.
+- Synthetic suite: correlation ranker 9/20 (7/20 before it was made adaptive); claude-opus-5 18/20; claude-sonnet-5 20/20 on both of
+  two runs, $0.045/incident, median 29s, zero wrong-and-unflagged. The agent runs used the old
+  ranker's shortlists.
 - Real-world suite: ranker 3/15. **Agent not yet measured** — do not show or imply an agent score.
-- Negative controls: ranker 0/8. **Agent not yet measured.**
+- Negative controls: ranker 7/8 (0/8 before). **Agent not yet measured.**
+- 220 held-out golang/go reverts: the adaptive ranker is first on 26.4%, the old one on 11.8%.
+- Detection, on simulated metrics only: 240/240 faults, median 3 minutes, 0.54 false alarms per
+  service per week.
 - All results are replays, not live production traffic. Do not present it as deployed or as having
   production users.
 

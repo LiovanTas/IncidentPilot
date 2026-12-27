@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "scenario": "RW-go-05",
- "recorded_at": "2026-11-24T12:00:00+00:00",
+ "recorded_at": "2026-12-27T12:00:00+00:00",
  "model": "claude-sonnet-5 (SCRIPTED STAND-IN)",
  "stand_in": true,
  "events": [
@@ -59,11 +59,127 @@
    "lookback_hours": 72.0,
    "candidates": [
     {
+     "sha": "237715cf7c4c2aabf6d3c04473488c1b2477f8ea",
+     "author": "Mauri de Souza Meneguzzo",
+     "authored_at": "2023-11-18T17:52:22Z",
+     "subject": "runtime/internal/atomic: add generic implementation for And/Or",
+     "body": "Without having all the architectures implementing the And/Or operators\nmerged I can't proceed with the public sync/atomic apis. This CL adds a\ngeneric implementation that should work for all the remaining arches,\nwhile waiting for the native assembly implementations in CL 531835,\nCL 531678, CL 531895.\n\nI regret the oversight of not pushing this earlier.\n\nFor #61395\n\nChange-Id: Ib2d67f359fe324b4743eb79e9c8e52e8f6f5476c\nGitHub-Last-Rev: d350927ba1c51d1f708be2f2904f826fdb79b8cd\nGitHub-Pull-Request: golang/go#64214\nReviewed-on: https://go-review.googlesource.com/c/go/+/543175\nReviewed-by: Cherry Mui <cherryyz@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nTryBot-Result: Gopher Robot <gobot@golang.org>\nReviewed-by: David Chase <drchase@google.com>\nRun-TryBot: Cherry Mui <cherryyz@google.com>",
+     "files": [
+      "src/runtime/internal/atomic/atomic_andor_generic.go",
+      "src/runtime/internal/atomic/atomic_andor_test.go"
+     ],
+     "insertions": 67,
+     "deletions": 3,
+     "services": [],
+     "score": 0.4232,
+     "signals": {
+      "recency": 0.0919,
+      "ownership": 0.0,
+      "keyword": 0.8285,
+      "risk": 0.201
+     },
+     "rationale": [
+      "landed 15.6h before onset",
+      "shares uncommon words with the alert: generic (in 2 of 27), implement (in 2 of 27)"
+     ],
+     "landed_at": "2023-11-20T02:02:59Z",
+     "features": {
+      "timing": -4.6066,
+      "words": 1.7633,
+      "area": -0.8544,
+      "size": 1.0986,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
+     "short_sha": "237715cf7c",
+     "churn": 70
+    },
+    {
+     "sha": "6382893890b82bbc0439eade5b132d9d1b3fb3a7",
+     "author": "Russ Cox",
+     "authored_at": "2023-08-06T03:18:31Z",
+     "subject": "math/rand/v2: add ChaCha8",
+     "body": "ChaCha8 provides a cryptographically strong generator\nalongside PCG, so that people who want stronger randomness\nhave access to that. On systems with 128-bit vector math\nassembly (amd64 and arm64), ChaCha8 runs at about the same\nspeed as PCG (25% slower on amd64, 2% faster on arm64).\n\nObviously all the claimed benchmark variation other than the\nnew ChaCha8 benchmark is a lie.\n\ngoos: linux\ngoarch: amd64\npkg: math/rand/v2\ncpu: AMD Ryzen 9 7950X 16-Core Processor\n                        \u2502 afa459a2f0.amd64 \u2502          bbb48afeb7.amd64           \u2502\n                        \u2502      sec/op      \u2502    sec/op     vs base               \u2502\nPCG_DXSM-32                    1.488n \u00b1 2%    1.492n \u00b1 2%       ~ (p=0.309 n=20)\nChaCha8-32                                    1.861n \u00b1 2%\nSourceUint64-32                1.450n \u00b1 3%    1.590n \u00b1 2%  +9.69% (p=0.000 n=20)\nGlobalInt64-32                 2.067n \u00b1 2%    2.061n \u00b1 1%       ~ (p=0.952 n=20)\nGlobalInt64Parallel-32        0.1044n \u00b1 2%   0.1041n \u00b1 1%       ~ (p=0.498 n=20)\nGlobalUint64-32                2.085n \u00b1 0%    2.256n \u00b1 2%  +8.23% (p=0.000 n=20)\nGlobalUint64Parallel-32       0.1008n \u00b1 1%   0.1018n \u00b1 1%       ~ (p=0.041 n=20)\nInt64-32                       1.779n \u00b1 1%    1.779n \u00b1 1%       ~ (p=0.410 n=20)\nUint64-32                      1.854n \u00b1 2%    1.882n \u00b1 1%       ~ (p=0.044 n=20)\nGlobalIntN1000-32              3.140n \u00b1 3%    3.115n \u00b1 3%       ~ (p=0.673 n=20)\nIntN1000-32                    2.496n \u00b1 1%    2.509n \u00b1 1%       ~ (p=0.171 n=20)\nInt64N1000-32                  2.510n \u00b1 2%    2.493n \u00b1 1%       ~ (p=0.804 n=20)\nInt64N1e8-32                   2.471n \u00b1 2%    2.521n \u00b1 1%  +1.98% (p=0.003 n=20)\nInt64N1e9-32                   2.488n \u00b1 2%    2.506n \u00b1 1%       ~ (p=0.663 n=20)\nInt64N2e9-32                   2.478n \u00b1 2%    2.482n \u00b1 2%       ~ (p=0.533 n=20)\nInt64N1e18-32                  3.088n \u00b1 1%    3.216n \u00b1 1%  +4.15% (p=0.000 n=20)\nInt64N2e18-32                  3.493n \u00b1 1%    3.635n \u00b1 2%  +4.05% (p=0.000 n=20)\nInt64N4e18-32                  5.060n \u00b1 2%    5.122n \u00b1 1%  +1.22% (p=0.000 n=20)\nInt32N1000-32                  2.620n \u00b1 1%    2.672n \u00b1 1%  +2.00% (p=0.002 n=20)\nInt32N1e8-32                   2.652n \u00b1 0%    2.646n \u00b1 1%       ~ (p=0.743 n=20)\nInt32N1e9-32                   2.644n \u00b1 1%    2.660n \u00b1 2%       ~ (p=0.163 n=20)\nInt32N2e9-32                   2.619n \u00b1 2%    2.652n \u00b1 1%       ~ (p=0.132 n=20)\nFloat32-32                     2.261n \u00b1 1%    2.267n \u00b1 1%       ~ (p=0.516 n=20)\nFloat64-32                     2.241n \u00b1 2%    2.276n \u00b1 1%       ~ (p=0.080 n=20)\nExpFloat64-32                  3.716n \u00b1 1%    3.779n \u00b1 1%  +1.68% (p=0.007 n=20)\nNormFloat64-32                 3.718n \u00b1 1%    3.747n \u00b1 1%       ~ (p=0.011 n=20)\nPerm3-32                       34.11n \u00b1 2%    34.23n \u00b1 2%       ~ (p=0.779 n=20)\nPerm30-32                      200.6n \u00b1 0%    202.3n \u00b1 2%       ~ (p=0.055 n=20)\nPerm30ViaShuffle-32            109.7n \u00b1 1%    115.5n \u00b1 2%  +5.34% (p=0.000 n=20)\nShuffleOverhead-32             107.2n \u00b1 1%    113.3n \u00b1 1%  +5.74% (p=0.000 n=20)\nConcurrent-32                  2.108n \u00b1 6%    2.107n \u00b1 1%       ~ (p=0.448 n=20)\n\ngoos: darwin\ngoarch: arm64\npkg: math/rand/v2\ncpu: Apple M1\n                       \u2502 afa459a2f0.arm64 \u2502          bbb48afeb7.arm64           \u2502\n                       \u2502      sec/op      \u2502    sec/op     vs base               \u2502\nPCG_DXSM-8                    2.531n \u00b1 0%    2.529n \u00b1 0%       ~ (p=0.586 n=20)\nChaCha8-8                                    2.480n \u00b1 0%\nSourceUint64-8                2.531n \u00b1 0%    2.534n \u00b1 0%       ~ (p=0.227 n=20)\nGlobalInt64-8                 2.177n \u00b1 1%    2.173n \u00b1 1%       ~ (p=0.733 n=20)\nGlobalInt64Parallel-8        0.4319n \u00b1 0%   0.4304n \u00b1 0%  -0.32% (p=0.003 n=20)\nGlobalUint64-8                2.185n \u00b1 1%    2.185n \u00b1 0%       ~ (p=0.541 n=20)\nGlobalUint64Parallel-8       0.4295n \u00b1 1%   0.4294n \u00b1 0%       ~ (p=0.203 n=20)\nInt64-8                       4.104n \u00b1 0%    4.107n \u00b1 0%       ~ (p=0.193 n=20)\nUint64-8                      4.080n \u00b1 0%    4.081n \u00b1 0%       ~ (p=0.053 n=20)\nGlobalIntN1000-8              2.814n \u00b1 1%    2.814n \u00b1 0%       ~ (p=0.879 n=20)\nIntN1000-8                    4.140n \u00b1 0%    4.141n \u00b1 0%       ~ (p=0.428 n=20)\nInt64N1000-8                  4.139n \u00b1 0%    4.140n \u00b1 0%       ~ (p=0.114 n=20)\nInt64N1e8-8                   4.140n \u00b1 0%    4.140n \u00b1 0%       ~ (p=0.898 n=20)\nInt64N1e9-8                   4.139n \u00b1 0%    4.140n \u00b1 0%       ~ (p=0.593 n=20)\nInt64N2e9-8                   4.140n \u00b1 0%    4.139n \u00b1 0%       ~ (p=0.158 n=20)\nInt64N1e18-8                  5.273n \u00b1 0%    5.274n \u00b1 0%       ~ (p=0.308 n=20)\nInt64N2e18-8                  6.059n \u00b1 0%    6.058n \u00b1 0%       ~ (p=0.053 n=20)\nInt64N4e18-8                  8.803n \u00b1 0%    8.800n \u00b1 0%       ~ (p=0.673 n=20)\nInt32N1000-8                  4.131n \u00b1 0%    4.131n \u00b1 0%       ~ (p=0.342 n=20)\nInt32N1e8-8                   4.131n \u00b1 0%    4.131n \u00b1 0%       ~ (p=0.091 n=20)\nInt32N1e9-8                   4.131n \u00b1 0%    4.131n \u00b1 0%       ~ (p=0.273 n=20)\nInt32N2e9-8                   4.131n \u00b1 0%    4.131n \u00b1 0%       ~ (p=0.425 n=20)\nFloat32-8                     4.110n \u00b1 0%    4.112n \u00b1 0%       ~ (p=0.203 n=20)\nFloat64-8                     4.104n \u00b1 0%    4.106n \u00b1 0%       ~ (p=0.409 n=20)\nExpFloat64-8                  5.338n \u00b1 0%    5.339n \u00b1 0%       ~ (p=0.037 n=20)\nNormFloat64-8                 5.731n \u00b1 0%    5.733n \u00b1 0%       ~ (p=0.692 n=20)\nPerm3-8                       26.62n \u00b1 0%    26.65n \u00b1 0%  +0.09% (p=0.000 n=20)\nPerm30-8                      194.6n \u00b1 2%    194.9n \u00b1 0%       ~ (p=0.141 n=20)\nPerm30ViaShuffle-8            156.4n \u00b1 0%    156.5n \u00b1 0%  +0.06% (p=0.000 n=20)\nShuffleOverhead-8             125.8n \u00b1 0%    125.0n \u00b1 0%  -0.64% (p=0.000 n=20)\nConcurrent-8                  2.654n \u00b1 6%    2.441n \u00b1 6%  -8.06% (p=0.009 n=20)\n\ngoos: linux\ngoarch: 386\npkg: math/rand/v2\ncpu: AMD Ryzen 9 7950X 16-Core Processor\n                        \u2502 afa459a2f0.386 \u2502            bbb48afeb7.386            \u2502\n                        \u2502     sec/op     \u2502    sec/op      vs base               \u2502\nPCG_DXSM-32                  7.793n \u00b1 2%    7.647n \u00b1  1%       ~ (p=0.021 n=20)\nChaCha8-32                                  11.48n \u00b1  2%\nSourceUint64-32              7.680n \u00b1 1%    7.714n \u00b1  1%       ~ (p=0.713 n=20)\nGlobalInt64-32               3.474n \u00b1 3%    3.491n \u00b1 28%       ~ (p=0.337 n=20)\nGlobalInt64Parallel-32      0.3253n \u00b1 0%   0.3194n \u00b1  0%  -1.81% (p=0.000 n=20)\nGlobalUint64-32              3.433n \u00b1 2%    3.610n \u00b1  2%  +5.14% (p=0.000 n=20)\nGlobalUint64Parallel-32     0.3156n \u00b1 0%   0.3164n \u00b1  0%       ~ (p=0.073 n=20)\nInt64-32                     7.707n \u00b1 1%    7.824n \u00b1  0%  +1.52% (p=0.005 n=20)\nUint64-32                    7.714n \u00b1 1%    7.732n \u00b1  2%       ~ (p=0.441 n=20)\nGlobalIntN1000-32            6.236n \u00b1 1%    6.176n \u00b1  2%       ~ (p=0.499 n=20)\nIntN1000-32                  10.41n \u00b1 1%    10.31n \u00b1  2%       ~ (p=0.782 n=20)\nInt64N1000-32                10.97n \u00b1 2%    11.22n \u00b1  2%  +2.19% (p=0.002 n=20)\nInt64N1e8-32                 10.98n \u00b1 1%    11.07n \u00b1  1%       ~ (p=0.056 n=20)\nInt64N1e9-32                 10.95n \u00b1 0%    11.15n \u00b1  2%       ~ (p=0.016 n=20)\nInt64N2e9-32                 11.11n \u00b1 1%    11.00n \u00b1  1%       ~ (p=0.654 n=20)\nInt64N1e18-32                15.18n \u00b1 2%    14.97n \u00b1  2%       ~ (p=0.387 n=20)\nInt64N2e18-32                15.61n \u00b1 1%    15.91n \u00b1  1%  +1.92% (p=0.003 n=20)\nInt64N4e18-32                19.23n \u00b1 2%    18.98n \u00b1  1%       ~ (p=1.000 n=20)\nInt32N1000-32                10.35n \u00b1 1%    10.31n \u00b1  2%       ~ (p=0.081 n=20)\nInt32N1e8-32                 10.33n \u00b1 1%    10.38n \u00b1  1%       ~ (p=0.335 n=20)\nInt32N1e9-32                 10.35n \u00b1 1%    10.37n \u00b1  1%       ~ (p=0.497 n=20)\nInt32N2e9-32                 10.35n \u00b1 1%    10.41n \u00b1  1%       ~ (p=0.605 n=20)\nFloat32-32                   13.57n \u00b1 1%    13.78n \u00b1  2%       ~ (p=0.047 n=20)\nFloat64-32                   22.95n \u00b1 4%    23.43n \u00b1  3%       ~ (p=0.218 n=20)\nExpFloat64-32                15.23n \u00b1 2%    15.46n \u00b1  1%       ~ (p=0.095 n=20)\nNormFloat64-32               13.78n \u00b1 1%    13.73n \u00b1  2%       ~ (p=0.031 n=20)\nPerm3-32                     46.62n \u00b1 2%    47.46n \u00b1  2%  +1.82% (p=0.004 n=20)\nPerm30-32                    400.7n \u00b1 1%    403.5n \u00b1  1%       ~ (p=0.098 n=20)\nPerm30ViaShuffle-32          350.5n \u00b1 1%    348.1n \u00b1  2%       ~ (p=0.703 n=20)\nShuffleOverhead-32           326.0n \u00b1 2%    326.2n \u00b1  2%       ~ (p=0.440 n=20)\nConcurrent-32                3.290n \u00b1 0%    3.297n \u00b1  4%       ~ (p=0.189 n=20)\n\nFor #61716.\n\nChange-Id: Id2a7e1c1db0beb81f563faaefba65fe292497269\nReviewed-on: https://go-review.googlesource.com/c/go/+/516859\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nReviewed-by: Filippo Valsorda <filippo@golang.org>\nReviewed-by: Heschi Kreinick <heschi@google.com>",
+     "files": [
+      "api/next/61716.txt",
+      "src/go/build/deps_test.go",
+      "src/internal/chacha8rand/chacha8.go",
+      "src/internal/chacha8rand/chacha8_amd64.s",
+      "src/internal/chacha8rand/chacha8_arm64.s",
+      "src/internal/chacha8rand/chacha8_generic.go",
+      "src/internal/chacha8rand/chacha8_stub.s",
+      "src/internal/chacha8rand/export_test.go",
+      "src/internal/chacha8rand/rand_test.go",
+      "src/math/rand/v2/chacha8.go",
+      "src/math/rand/v2/chacha8_test.go"
+     ],
+     "insertions": 1479,
+     "deletions": 3,
+     "services": [],
+     "score": 0.0657,
+     "signals": {
+      "recency": 0.0727,
+      "ownership": 0.0,
+      "keyword": 0.6284,
+      "risk": 0.289
+     },
+     "rationale": [
+      "landed 19.6h before onset",
+      "shares uncommon words with the alert: generic (in 2 of 27)"
+     ],
+     "landed_at": "2023-11-19T22:05:54Z",
+     "features": {
+      "timing": -4.8414,
+      "words": 0.99,
+      "area": -0.6027,
+      "size": 2.4849,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
+     "short_sha": "6382893890",
+     "churn": 1482
+    },
+    {
+     "sha": "2551fffd2c06cf0655ebbbd11d9b1e70a5b2e9cb",
+     "author": "go101",
+     "authored_at": "2023-11-16T15:34:32Z",
+     "subject": "slices: improve Insert panic message for index out of range",
+     "body": "The panic message of the current implementation for index out of range is not ideal.\nThis PR tries to improve it.\n\nFixes #63913 and #64152\n\nChange-Id: Ibcf6c9c0f555c8b8bf46b7d6f20f0ccc5698acd4\nGitHub-Last-Rev: 1bbec230f4b0ec547d21c8d38dd46007bd282855\nGitHub-Pull-Request: golang/go#64163\nReviewed-on: https://go-review.googlesource.com/c/go/+/542455\nReviewed-by: David Chase <drchase@google.com>\nReviewed-by: Keith Randall <khr@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nReviewed-by: Keith Randall <khr@golang.org>\nAuto-Submit: Keith Randall <khr@golang.org>",
+     "files": [
+      "src/slices/slices.go"
+     ],
+     "insertions": 3,
+     "deletions": 4,
+     "services": [],
+     "score": 0.0276,
+     "signals": {
+      "recency": 0.0548,
+      "ownership": 0.0,
+      "keyword": 0.5471,
+      "risk": 0.1936
+     },
+     "rationale": [
+      "landed 24.5h before onset",
+      "shares uncommon words with the alert: implement (in 2 of 27)"
+     ],
+     "landed_at": "2023-11-19T17:06:47Z",
+     "features": {
+      "timing": -5.124,
+      "words": 0.7921,
+      "area": -0.8755,
+      "size": 0.6931,
+      "inert": 0.0,
+      "pattern": 0.65
+     },
+     "short_sha": "2551fffd2c",
+     "churn": 7
+    },
+    {
      "sha": "1d187fd0be9cb7b79e5a4d4f389685856fe8e065",
      "author": "Ville Skytt\u00e4",
      "authored_at": "2023-11-18T11:58:34Z",
      "subject": "src: a/an grammar fixes",
-     "body": "Change-Id: I179b50ae8e73677d4d408b83424afbbfe6aa17a1",
+     "body": "Change-Id: I179b50ae8e73677d4d408b83424afbbfe6aa17a1\nGitHub-Last-Rev: 2e2d9c1e45556155d02db4df381b99f2d1bc5c0e\nGitHub-Pull-Request: golang/go#63478\nReviewed-on: https://go-review.googlesource.com/c/go/+/534015\nAuto-Submit: Dmitri Shuralyov <dmitshur@golang.org>\nReviewed-by: Dmitri Shuralyov <dmitshur@google.com>\nReviewed-by: Dmitri Shuralyov <dmitshur@golang.org>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nReviewed-by: Michael Knyszek <mknyszek@google.com>",
      "files": [
       "src/cmd/compile/internal/devirtualize/devirtualize.go",
       "src/cmd/compile/internal/escape/graph.go",
@@ -89,120 +205,74 @@
      "insertions": 20,
      "deletions": 20,
      "services": [],
-     "score": 0.3711,
+     "score": 0.0275,
      "signals": {
-      "recency": 0.807,
+      "recency": 0.8344,
       "ownership": 0.0,
       "keyword": 0.0,
-      "risk": 0.8602
+      "risk": 0.4465
      },
      "rationale": [
-      "landed 103m before onset",
-      "risk class: concurrency"
+      "landed 103m before onset"
      ],
      "landed_at": "2023-11-20T15:56:08Z",
+     "features": {
+      "timing": -2.4003,
+      "words": 0.0,
+      "area": -0.1529,
+      "size": 3.0445,
+      "inert": 0.0,
+      "pattern": 0.7
+     },
      "short_sha": "1d187fd0be",
      "churn": 40
     },
     {
-     "sha": "d33ad2d8f357d83dfdc14c3358e3956aac76a9b0",
-     "author": "Jes Cok",
-     "authored_at": "2023-11-15T13:08:23Z",
-     "subject": "syscall: support O_SYNC flag for os.OpenFile on windows",
-     "body": "os.OpenFile on windows did not use the O_SYNC flag. This meant",
+     "sha": "0b90c7d4453bb21ec3ad4d6c5a3eebf398a89e77",
+     "author": "Bryan C. Mills",
+     "authored_at": "2023-11-16T22:03:06Z",
+     "subject": "cmd/go: use a nil *Origin to represent \"uncheckable\"",
+     "body": "Previously, we used the presence of individual origin fields\nto decide whether an Origin could be checked for staleness,\nwith a nil Origin representing \u201cuse whatever you have\u201d.\n\nHowever, that turns out to be fairly bug-prone: if we forget\nto populate an Origin somewhere, we end up with an incomplete\ncheck instead of a non-reusable origin (see #61415, #61423).\n\nAs of CL 543155, the reusability check for a given query\nnow depends on what is needed by the query more than what\nis populated in the origin. With that in place, we can simplify\nthe handling of the Origin struct by using a nil pointer\nto represent inconsistent or unavailable origin data, and\notherwise always reporting whatever origin information we have\nregardless of whether we expect it to be reused.\n\nUpdates #61415.\nUpdates #61423.\n\nChange-Id: I97c51063d6c2afa394a05bf304a80c72c08f82cf\nCq-Include-Trybots: luci.golang.try:gotip-linux-amd64-longtest,gotip-windows-amd64-longtest\nReviewed-on: https://go-review.googlesource.com/c/go/+/543216\nAuto-Submit: Bryan Mills <bcmills@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nReviewed-by: Michael Matloob <matloob@golang.org>",
      "files": [
-      "src/syscall/syscall_windows.go"
+      "src/cmd/go/internal/modfetch/codehost/codehost.go",
+      "src/cmd/go/internal/modfetch/coderepo.go",
+      "src/cmd/go/internal/modload/build.go",
+      "src/cmd/go/internal/modload/list.go",
+      "src/cmd/go/internal/modload/query.go",
+      "src/cmd/go/testdata/script/mod_list_issue61423.txt"
      ],
-     "insertions": 4,
-     "deletions": 0,
+     "insertions": 52,
+     "deletions": 54,
      "services": [],
-     "score": 0.3626,
+     "score": 0.0268,
      "signals": {
-      "recency": 0.8287,
+      "recency": 0.0194,
       "ownership": 0.0,
-      "keyword": 0.0,
-      "risk": 0.7602
+      "keyword": 0.5941,
+      "risk": 0.2916
      },
      "rationale": [
-      "landed 90m before onset",
-      "risk class: config"
+      "landed 66.9h before onset",
+      "shares uncommon words with the alert: bug (in 1 of 27)"
      ],
-     "landed_at": "2023-11-20T16:08:51Z",
-     "short_sha": "d33ad2d8f3",
-     "churn": 4
-    },
-    {
-     "sha": "468bc941886ae83b8d16af5deaaf12ea5cabb05b",
-     "author": "Matthew Dempsky",
-     "authored_at": "2023-11-20T06:27:20Z",
-     "subject": "Revert \"runtime: profile contended lock calls\"",
-     "body": "This reverts commit go.dev/cl/528657.",
-     "files": [
-      "src/runtime/debug.go",
-      "src/runtime/export_test.go",
-      "src/runtime/extern.go",
-      "src/runtime/lock_futex.go",
-      "src/runtime/lock_sema.go",
-      "src/runtime/metrics.go",
-      "src/runtime/metrics_test.go",
-      "src/runtime/mprof.go",
-      "src/runtime/proc.go",
-      "src/runtime/runtime1.go",
-      "src/runtime/runtime2.go"
-     ],
-     "insertions": 23,
-     "deletions": 627,
-     "services": [],
-     "score": 0.3604,
-     "signals": {
-      "recency": 0.5835,
-      "ownership": 0.0,
-      "keyword": 0.1818,
-      "risk": 0.9813
+     "landed_at": "2023-11-17T22:43:50Z",
+     "features": {
+      "timing": -6.1604,
+      "words": 0.9015,
+      "area": -0.5955,
+      "size": 1.9459,
+      "inert": 0.0,
+      "pattern": 0.65
      },
-     "rationale": [
-      "landed 4.3h before onset",
-      "alert terms present in commit: bug",
-      "risk class: concurrency, revert; large diff (650 lines)"
-     ],
-     "landed_at": "2023-11-20T13:20:29Z",
-     "short_sha": "468bc94188",
-     "churn": 650
-    },
-    {
-     "sha": "752379113b7c3e2170f790ec8b26d590defc71d1",
-     "author": "Cherry Mui",
-     "authored_at": "2023-11-19T15:24:22Z",
-     "subject": "runtime/race: update race syso for PPC64LE",
-     "body": "Following CL 543035, this CL updates race syso for Linux/PPC64LE.",
-     "files": [
-      "src/runtime/race/README",
-      "src/runtime/race/race_linux_ppc64le.syso"
-     ],
-     "insertions": 1,
-     "deletions": 1,
-     "services": [],
-     "score": 0.3339,
-     "signals": {
-      "recency": 0.7478,
-      "ownership": 0.0,
-      "keyword": 0.0,
-      "risk": 0.7301
-     },
-     "rationale": [
-      "landed 2.3h before onset",
-      "risk class: concurrency"
-     ],
-     "landed_at": "2023-11-20T15:19:32Z",
-     "short_sha": "752379113b",
-     "churn": 2
+     "short_sha": "0b90c7d445",
+     "churn": 106
     },
     {
      "sha": "ee6b34797b66b957fdf9b7211ee3f0b80ac57758",
      "author": "Ludi Rehak",
      "authored_at": "2023-07-30T01:25:42Z",
      "subject": "all: add floating point option for ARM targets",
-     "body": "This change introduces new options to set the floating point",
+     "body": "This change introduces new options to set the floating point\nmode on ARM targets. The GOARM version number can optionally be\nfollowed by ',hardfloat' or ',softfloat' to select whether to\nuse hardware instructions or software emulation for floating\npoint computations, respectively. For example,\nGOARM=7,softfloat.\n\nPreviously, software floating point support was limited to\nGOARM=5. With these options, software floating point is now\nextended to all ARM versions, including GOARM=6 and 7. This\nchange also extends hardware floating point to GOARM=5.\n\nGOARM=5 defaults to softfloat and GOARM=6 and 7 default to\nhardfloat.\n\nFor #61588\n\nChange-Id: I23dc86fbd0733b262004a2ed001e1032cf371e94\nReviewed-on: https://go-review.googlesource.com/c/go/+/514907\nRun-TryBot: Michael Knyszek <mknyszek@google.com>\nReviewed-by: Michael Knyszek <mknyszek@google.com>\nReviewed-by: Keith Randall <khr@golang.org>\nTryBot-Result: Gopher Robot <gobot@golang.org>\nReviewed-by: Keith Randall <khr@google.com>\nAuto-Submit: Michael Knyszek <mknyszek@google.com>",
      "files": [
       "src/cmd/asm/internal/asm/endtoend_test.go",
       "src/cmd/compile/internal/arm/galign.go",
@@ -228,18 +298,25 @@
      "insertions": 209,
      "deletions": 149,
      "services": [],
-     "score": 0.3264,
+     "score": 0.0259,
      "signals": {
-      "recency": 0.9603,
+      "recency": 1.0,
       "ownership": 0.0,
       "keyword": 0.0,
-      "risk": 0.2554
+      "risk": 0.5096
      },
      "rationale": [
-      "landed 19m before onset",
-      "large diff (358 lines)"
+      "landed 19m before onset"
      ],
      "landed_at": "2023-11-20T17:19:36Z",
+     "features": {
+      "timing": -2.2193,
+      "words": 0.0,
+      "area": 0.0274,
+      "size": 3.0445,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
      "short_sha": "ee6b34797b",
      "churn": 358
     },
@@ -248,7 +325,7 @@
      "author": "Andrei Matei",
      "authored_at": "2023-06-05T23:14:01Z",
      "subject": "ssa: clarify semantics of ID-to-PC translation function",
-     "body": "Make it clear that the `block` argument is not always used, and stop",
+     "body": "Make it clear that the `block` argument is not always used, and stop\npassing it in a case where it didn't really make sense - at the end of a\nfunction.\n\nChange-Id: I2fa86bed6ceb53a1b1cbfda5c3392e7e9da9579d\nReviewed-on: https://go-review.googlesource.com/c/go/+/502115\nTryBot-Result: Gopher Robot <gobot@golang.org>\nReviewed-by: Than McIntosh <thanm@google.com>\nRun-TryBot: David Chase <drchase@google.com>\nReviewed-by: David Chase <drchase@google.com>",
      "files": [
       "src/cmd/compile/internal/ssa/debug.go",
       "src/cmd/compile/internal/ssagen/ssa.go"
@@ -256,111 +333,70 @@
      "insertions": 8,
      "deletions": 5,
      "services": [],
-     "score": 0.3101,
+     "score": 0.0186,
      "signals": {
-      "recency": 0.8507,
+      "recency": 0.9697,
       "ownership": 0.0,
-      "keyword": 0.1818,
-      "risk": 0.1114
+      "keyword": 0.0,
+      "risk": 0.6151
      },
      "rationale": [
       "landed 78m before onset",
-      "alert terms present in commit: bug"
+      "src/cmd/compile gets undone 1.4x as often as average here"
      ],
      "landed_at": "2023-11-20T16:21:26Z",
+     "features": {
+      "timing": -2.2501,
+      "words": 0.0,
+      "area": 0.3288,
+      "size": 1.0986,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
      "short_sha": "e6b154defb",
      "churn": 13
     },
     {
-     "sha": "28a8896d57f315b241b77eff26d9302cfe88c13b",
-     "author": "Matthew Dempsky",
-     "authored_at": "2023-11-20T05:00:17Z",
-     "subject": "cmd/compile/internal/inline: allow inlining of checkptr arguments",
-     "body": "The early return here is meant to suppress inlining of the function",
+     "sha": "752379113b7c3e2170f790ec8b26d590defc71d1",
+     "author": "Cherry Mui",
+     "authored_at": "2023-11-19T15:24:22Z",
+     "subject": "runtime/race: update race syso for PPC64LE",
+     "body": "Following CL 543035, this CL updates race syso for Linux/PPC64LE.\nNow we have update all of them (except OpenBSD).\n\nFor #61395.\nFixes #62624.\n\nChange-Id: I9e1d758355114a50ff206e5d78dc4ea8a06367d8\nReviewed-on: https://go-review.googlesource.com/c/go/+/543397\nRun-TryBot: Cherry Mui <cherryyz@google.com>\nReviewed-by: Than McIntosh <thanm@google.com>\nReviewed-by: Mauri de Souza Meneguzzo <mauri870@gmail.com>\nTryBot-Result: Gopher Robot <gobot@golang.org>",
      "files": [
-      "src/cmd/compile/internal/inline/inl.go",
-      "test/fixedbugs/{issue35073.go => issue35073a.go}",
-      "test/fixedbugs/issue35073b.go"
+      "src/runtime/race/README",
+      "src/runtime/race/race_linux_ppc64le.syso"
      ],
-     "insertions": 24,
+     "insertions": 1,
      "deletions": 1,
      "services": [],
-     "score": 0.2804,
+     "score": 0.0161,
      "signals": {
-      "recency": 0.7374,
-      "ownership": 0.0,
-      "keyword": 0.1818,
-      "risk": 0.1398
-     },
-     "rationale": [
-      "landed 2.4h before onset",
-      "alert terms present in commit: bug"
-     ],
-     "landed_at": "2023-11-20T15:12:49Z",
-     "short_sha": "28a8896d57",
-     "churn": 25
-    },
-    {
-     "sha": "0709f1bb00287371da61a1fc94f6e2a086aa0f29",
-     "author": "Matthew Dempsky",
-     "authored_at": "2023-11-20T04:18:50Z",
-     "subject": "cmd/compile/internal/ir: add CallExpr.GoDefer",
-     "body": "The devirtualizer and inliner both want to recognize call expressions",
-     "files": [
-      "src/cmd/compile/internal/devirtualize/devirtualize.go",
-      "src/cmd/compile/internal/inline/inl.go",
-      "src/cmd/compile/internal/ir/expr.go",
-      "src/cmd/compile/internal/typecheck/stmt.go"
-     ],
-     "insertions": 38,
-     "deletions": 47,
-     "services": [],
-     "score": 0.2493,
-     "signals": {
-      "recency": 0.7344,
+      "recency": 0.6453,
       "ownership": 0.0,
       "keyword": 0.0,
-      "risk": 0.1929
+      "risk": 0.3466
      },
      "rationale": [
-      "landed 2.5h before onset"
+      "landed 2.3h before onset"
      ],
-     "landed_at": "2023-11-20T15:10:54Z",
-     "short_sha": "0709f1bb00",
-     "churn": 85
+     "landed_at": "2023-11-20T15:19:32Z",
+     "features": {
+      "timing": -2.6574,
+      "words": 0.0,
+      "area": -0.4383,
+      "size": 1.0986,
+      "inert": 0.0,
+      "pattern": 0.7
+     },
+     "short_sha": "752379113b",
+     "churn": 2
     },
     {
-     "sha": "95712fe70bb8d6f3c00662acdff79db3da067026",
+     "sha": "468bc941886ae83b8d16af5deaaf12ea5cabb05b",
      "author": "Matthew Dempsky",
-     "authored_at": "2023-11-20T06:01:07Z",
-     "subject": "cmd/compile/internal/inline: remove useless code",
-     "body": "There doesn't appear to be any need for this code. EditChildren won't",
-     "files": [
-      "src/cmd/compile/internal/inline/inl.go"
-     ],
-     "insertions": 0,
-     "deletions": 5,
-     "services": [],
-     "score": 0.2321,
-     "signals": {
-      "recency": 0.7387,
-      "ownership": 0.0,
-      "keyword": 0.0,
-      "risk": 0.0699
-     },
-     "rationale": [
-      "landed 2.4h before onset"
-     ],
-     "landed_at": "2023-11-20T15:13:42Z",
-     "short_sha": "95712fe70b",
-     "churn": 5
-    },
-    {
-     "sha": "0b31a46f1fd89b1ede02be9fae920dca6172ffaf",
-     "author": "Rhys Hiltner",
-     "authored_at": "2023-09-12T22:44:48Z",
-     "subject": "runtime: profile contended lock calls",
-     "body": "Add runtime-internal locks to the mutex contention profile.",
+     "authored_at": "2023-11-20T06:27:20Z",
+     "subject": "Revert \"runtime: profile contended lock calls\"",
+     "body": "This reverts commit go.dev/cl/528657.\n\nReason for revert: broke a lot of builders.\n\nChange-Id: I70c33062020e997c4df67b3eaa2e886cf0da961e\nReviewed-on: https://go-review.googlesource.com/c/go/+/543660\nReviewed-by: Than McIntosh <thanm@google.com>\nAuto-Submit: Matthew Dempsky <mdempsky@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>",
      "files": [
       "src/runtime/debug.go",
       "src/runtime/export_test.go",
@@ -374,96 +410,158 @@
       "src/runtime/runtime1.go",
       "src/runtime/runtime2.go"
      ],
-     "insertions": 627,
-     "deletions": 23,
+     "insertions": 23,
+     "deletions": 627,
      "services": [],
-     "score": 0.1854,
+     "score": 0.0158,
      "signals": {
-      "recency": 0.0002,
+      "recency": 0.3082,
       "ownership": 0.0,
-      "keyword": 0.1818,
-      "risk": 0.9813
+      "keyword": 0.0,
+      "risk": 0.7434
      },
      "rationale": [
-      "landed 66.6h before onset",
-      "alert terms present in commit: bug",
-      "risk class: concurrency; large diff (650 lines)"
+      "landed 4.3h before onset",
+      "src/runtime gets undone 2.0x as often as average here"
      ],
-     "landed_at": "2023-11-17T23:04:58Z",
-     "short_sha": "0b31a46f1f",
+     "landed_at": "2023-11-20T13:20:29Z",
+     "features": {
+      "timing": -3.3962,
+      "words": 0.0,
+      "area": 0.6954,
+      "size": 2.4849,
+      "inert": 0.0,
+      "pattern": 0.7
+     },
+     "short_sha": "468bc94188",
      "churn": 650
     },
     {
-     "sha": "0b90c7d4453bb21ec3ad4d6c5a3eebf398a89e77",
-     "author": "Bryan C. Mills",
-     "authored_at": "2023-11-16T22:03:06Z",
-     "subject": "cmd/go: use a nil *Origin to represent \"uncheckable\"",
-     "body": "Previously, we used the presence of individual origin fields",
+     "sha": "0709f1bb00287371da61a1fc94f6e2a086aa0f29",
+     "author": "Matthew Dempsky",
+     "authored_at": "2023-11-20T04:18:50Z",
+     "subject": "cmd/compile/internal/ir: add CallExpr.GoDefer",
+     "body": "The devirtualizer and inliner both want to recognize call expressions\nthat are part of a go or defer statement. This CL refactors them to\nuse a single CallExpr.GoDefer flag, which gets set during\nnormalization of go/defer statements during typecheck.\n\nWhile here, drop some OCALLMETH assertions. Typecheck has been\nresponsible for desugaring them into OCALLFUNC for a while now, and\nssagen will check this again for us later anyway.\n\nChange-Id: I3fc370f4417431aae97239313da6fe523f512a2e\nReviewed-on: https://go-review.googlesource.com/c/go/+/543657\nReviewed-by: Than McIntosh <thanm@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nAuto-Submit: Matthew Dempsky <mdempsky@google.com>",
      "files": [
-      "src/cmd/go/internal/modfetch/codehost/codehost.go",
-      "src/cmd/go/internal/modfetch/coderepo.go",
-      "src/cmd/go/internal/modload/build.go",
-      "src/cmd/go/internal/modload/list.go",
-      "src/cmd/go/internal/modload/query.go",
-      "src/cmd/go/testdata/script/mod_list_issue61423.txt"
+      "src/cmd/compile/internal/devirtualize/devirtualize.go",
+      "src/cmd/compile/internal/inline/inl.go",
+      "src/cmd/compile/internal/ir/expr.go",
+      "src/cmd/compile/internal/typecheck/stmt.go"
      ],
-     "insertions": 52,
-     "deletions": 54,
+     "insertions": 38,
+     "deletions": 47,
      "services": [],
-     "score": 0.1661,
+     "score": 0.0157,
      "signals": {
-      "recency": 0.0002,
+      "recency": 0.6077,
       "ownership": 0.0,
-      "keyword": 0.1818,
-      "risk": 0.8525
+      "keyword": 0.0,
+      "risk": 0.6151
      },
      "rationale": [
-      "landed 66.9h before onset",
-      "alert terms present in commit: repo",
-      "risk class: query"
+      "landed 2.5h before onset",
+      "src/cmd/compile gets undone 1.4x as often as average here"
      ],
-     "landed_at": "2023-11-17T22:43:50Z",
-     "short_sha": "0b90c7d445",
-     "churn": 106
+     "landed_at": "2023-11-20T15:10:54Z",
+     "features": {
+      "timing": -2.7174,
+      "words": 0.0,
+      "area": 0.3288,
+      "size": 1.6094,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
+     "short_sha": "0709f1bb00",
+     "churn": 85
     },
     {
-     "sha": "2551fffd2c06cf0655ebbbd11d9b1e70a5b2e9cb",
-     "author": "go101",
-     "authored_at": "2023-11-16T15:34:32Z",
-     "subject": "slices: improve Insert panic message for index out of range",
-     "body": "The panic message of the current implementation for index out of range is not ideal.",
+     "sha": "d33ad2d8f357d83dfdc14c3358e3956aac76a9b0",
+     "author": "Jes Cok",
+     "authored_at": "2023-11-15T13:08:23Z",
+     "subject": "syscall: support O_SYNC flag for os.OpenFile on windows",
+     "body": "os.OpenFile on windows did not use the O_SYNC flag. This meant\nthat even if the user set O_SYNC, os.OpenFile would ignore it.\n\nThis change adds a new flag FILE_FLAG_WRITE_THROUGH, which is\nthe equivalent of O_SYNC flag on Linux and is documented in\nhttps://docs.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilea\n\nFixes #35358\n\nChange-Id: Ib338caed5bb2f215723bfe30a2551a83998d92c9\nGitHub-Last-Rev: 82c6275cb49602d7903b2bff7d60b7c772a5d91a\nGitHub-Pull-Request: golang/go#64027\nReviewed-on: https://go-review.googlesource.com/c/go/+/541015\nReviewed-by: Than McIntosh <thanm@google.com>\nReviewed-by: Emmanuel Odeke <emmanuel@orijtech.com>\nRun-TryBot: Jes Cok <xigua67damn@gmail.com>\nTryBot-Result: Gopher Robot <gobot@golang.org>\nReviewed-by: David Chase <drchase@google.com>\nReviewed-by: Quim Muntal <quimmuntal@gmail.com>",
      "files": [
-      "src/slices/slices.go"
+      "src/syscall/syscall_windows.go"
      ],
-     "insertions": 3,
-     "deletions": 4,
+     "insertions": 4,
+     "deletions": 0,
      "services": [],
-     "score": 0.1623,
+     "score": 0.0151,
      "signals": {
-      "recency": 0.0466,
+      "recency": 0.9064,
       "ownership": 0.0,
-      "keyword": 0.1818,
-      "risk": 0.7345
+      "keyword": 0.0,
+      "risk": 0.0
      },
      "rationale": [
-      "landed 24.5h before onset",
-      "alert terms present in commit: implementation",
-      "risk class: query"
+      "landed 90m before onset"
      ],
-     "landed_at": "2023-11-19T17:06:47Z",
-     "short_sha": "2551fffd2c",
-     "churn": 7
+     "landed_at": "2023-11-20T16:08:51Z",
+     "features": {
+      "timing": -2.3176,
+      "words": 0.0,
+      "area": -1.8405,
+      "size": 0.6931,
+      "inert": 0.0,
+      "pattern": 0.7
+     },
+     "short_sha": "d33ad2d8f3",
+     "churn": 4
+    },
+    {
+     "sha": "28a8896d57f315b241b77eff26d9302cfe88c13b",
+     "author": "Matthew Dempsky",
+     "authored_at": "2023-11-20T05:00:17Z",
+     "subject": "cmd/compile/internal/inline: allow inlining of checkptr arguments",
+     "body": "The early return here is meant to suppress inlining of the function\ncall itself. However, it also suppresses recursing to visit the call\narguments, which are safe to inline.\n\nChange-Id: I75887574c00931cb622277d04a822bc84c29bfa2\nReviewed-on: https://go-review.googlesource.com/c/go/+/543658\nAuto-Submit: Matthew Dempsky <mdempsky@google.com>\nReviewed-by: Than McIntosh <thanm@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>",
+     "files": [
+      "src/cmd/compile/internal/inline/inl.go",
+      "test/fixedbugs/issue35073a.go",
+      "test/fixedbugs/issue35073b.go"
+     ],
+     "insertions": 24,
+     "deletions": 1,
+     "services": [],
+     "score": 0.0146,
+     "signals": {
+      "recency": 0.6158,
+      "ownership": 0.0,
+      "keyword": 0.0,
+      "risk": 0.4991
+     },
+     "rationale": [
+      "landed 2.4h before onset"
+     ],
+     "landed_at": "2023-11-20T15:12:49Z",
+     "features": {
+      "timing": -2.7042,
+      "words": 0.0,
+      "area": -0.0025,
+      "size": 1.3863,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
+     "short_sha": "28a8896d57",
+     "churn": 25
     }
    ],
-   "ranker_pick": "1d187fd0be9cb7b79e5a4d4f389685856fe8e065",
+   "considered": 27,
+   "none_probability": 0.2569,
+   "basis": {
+    "timing": "reported, so timing counts for less",
+    "history_commits": 3666,
+    "history_undone": 55,
+    "weights": "shipped"
+   },
+   "ranker_pick": "237715cf7c4c2aabf6d3c04473488c1b2477f8ea",
    "seq": 2,
-   "t": 1.02
+   "t": 2.047
   },
   {
    "type": "runbooks",
    "runbooks": [],
    "seq": 3,
-   "t": 1.02
+   "t": 2.047
   },
   {
    "type": "impact",
@@ -481,120 +579,316 @@
     "confidence": "low"
    },
    "seq": 4,
-   "t": 1.02
+   "t": 2.047
   },
   {
    "type": "thinking_started",
    "turn": 1,
    "seq": 5,
-   "t": 1.02
+   "t": 2.047
   },
   {
    "type": "reasoning",
    "turn": 1,
-   "text": "Failing only on big-endian machines and riscv64 points at code that has assembly on amd64 and arm64 and a generic Go fallback elsewhere, where byte order matters. The top pick is comment grammar; reading it to rule it out.",
+   "text": "Failing only on big-endian machines and riscv64 points at code that has assembly on amd64 and arm64 and a generic Go fallback elsewhere, where byte order matters. The top pick adds exactly that kind of fallback; reading it.",
    "seq": 6,
-   "t": 4.03
+   "t": 5.062
   },
   {
    "type": "tool_start",
    "step": 1,
    "name": "get_commit_diff",
    "args": {
-    "sha": "1d187fd0be"
+    "sha": "237715cf7c"
    },
    "seq": 7,
-   "t": 4.03
+   "t": 5.062
   },
   {
    "type": "tool_result",
    "step": 1,
    "name": "get_commit_diff",
    "args": {
-    "sha": "1d187fd0be"
+    "sha": "237715cf7c"
    },
-   "output": "commit 1d187fd0be9cb7b79e5a4d4f389685856fe8e065\nAuthor: Ville Skytt\u00e4 <ville.skytta@iki.fi>\nDate:   Sat Nov 18 11:58:34 2023 +0000\n\n    src: a/an grammar fixes\n    \n    Change-Id: I179b50ae8e73677d4d408b83424afbbfe6aa17a1\n    GitHub-Last-Rev: 2e2d9c1e45556155d02db4df381b99f2d1bc5c0e\n    GitHub-Pull-Request: golang/go#63478\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/534015\n    Auto-Submit: Dmitri Shuralyov <dmitshur@golang.org>\n    Reviewed-by: Dmitri Shuralyov <dmitshur@google.com>\n    Reviewed-by: Dmitri Shuralyov <dmitshur@golang.org>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Reviewed-by: Michael Knyszek <mknyszek@google.com>\n---\n src/cmd/compile/internal/devirtualize/devirtualize.go | 2 +-\n src/cmd/compile/internal/escape/graph.go              | 2 +-\n src/cmd/compile/internal/ir/expr.go                   | 2 +-\n src/cmd/compile/internal/ssa/magic.go                 | 2 +-\n src/cmd/compile/internal/types2/builtins.go           | 2 +-\n src/cmd/compile/internal/walk/closure.go              | 2 +-\n src/cmd/internal/obj/loong64/obj.go                   | 2 +-\n src/cmd/link/internal/loader/loader.go                | 2 +-\n src/go/types/builtins.go                              | 2 +-\n src/net/conf.go                                       | 2 +-\n src/net/fd_fake.go                                    | 2 +-\n src/net/http/transport.go                             | 2 +-\n src/os/os_windows_test.go                             | 2 +-\n src/reflect/all_test.go                               | 2 +-\n src/runtime/iface.go                                  | 2 +-\n src/runtime/metrics_test.go                           | 2 +-\n src/runtime/mgcpacer.go                               | 2 +-\n src/runtime/race.go                                   | 2 +-\n src/strings/strings.go                                | 2 +-\n src/sync/map_test.go                                  | 2 +-\n 20 files changed, 20 insertions(+), 20 deletions(-)\n\ndiff --git a/src/cmd/compile/internal/devirtualize/devirtualize.go b/src/cmd/compile/internal/devirtualize/devirtualize.go\nindex b5e55c6d48..9e26f66a1c 100644\n--- a/src/cmd/compile/internal/devirtualize/devirtualize.go\n+++ b/src/cmd/compile/internal/devirtualize/devirtualize.go\n@@ -70,7 +70,7 @@ func staticCall(call *ir.CallExpr) {\n \t\treturn\n \t}\n \n-\t// If typ *has* a shape type, then it's an shaped, instantiated\n+\t// If typ *has* a shape type, then it's a shaped, instantiated\n \t// type like T[go.shape.int], and its methods (may) have an extra\n \t// dictionary parameter. We could devirtualize this call if we\n \t// could derive an appropriate dictionary argument.\ndiff --git a/src/cmd/compile/internal/escape/graph.go b/src/cmd/compile/internal/escape/graph.go\nindex f3baa67223..75e2546a7b 100644\n--- a/src/cmd/compile/internal/escape/graph.go\n+++ b/src/cmd/compile/internal/escape/graph.go\n@@ -38,7 +38,7 @@ import (\n //        e.value(k, n.Left)\n //    }\n \n-// An location represents an abstract location that stores a Go\n+// A location represents an abstract location that stores a Go\n // variable.\n type location struct {\n \tn         ir.Node  // represented variable or expression, if any\ndiff --git a/src/cmd/compile/internal/ir/expr.go b/src/cmd/compile/internal/ir/expr.go\nindex 1bf9a15ae0..1bcd648282 100644\n--- a/src/cmd/compile/internal/ir/expr.go\n+++ b/src/cmd/compile/internal/ir/expr.go\n@@ -350,7 +350,7 @@ func NewKeyExpr(pos src.XPos, key, value Node) *KeyExpr {\n \treturn n\n }\n \n-// A StructKeyExpr is an Field: Value composite literal key.\n+// A StructKeyExpr is a Field: Value composite literal key.\n type StructKeyExpr struct {\n \tminiExpr\n \tField *types.Field\ndiff --git a/src/cmd/compile/internal/ssa/magic.go b/src/cmd/compile/internal/ssa/magic.go\nindex df4b568134..235b0e5e5c 100644\n--- a/src/cmd/compile/internal/ssa/magic.go\n+++ b/src/cmd/compile/internal/ssa/magic.go\n@@ -170,7 +170,7 @@ func smagicOK(n uint, c int64) bool {\n \treturn c&(c-1) != 0\n }\n \n-// smagicOKn reports whether we should strength reduce an signed n-bit divide by c.\n+// smagicOKn reports whether we should strength reduce a signed n-bit divide by c.\n func smagicOK8(c int8) bool   { return smagicOK(8, int64(c)) }\n func smagicOK16(c int16) bool { return smagicOK(16, int64(c)) }\n func smagicOK32(c int32) bool { return smagicOK(32, int64(c)) }\ndiff --git a/src/cmd/compile/internal/types2/builtins.go b/src/cmd/compile/internal/types2/builtins.go\nindex 01b8e46304..575a1daed2 100644\n--- a/src/cmd/compile/internal/types2/builtins.go\n+++ b/src/cmd/compile/internal/types2/builtins.go\n@@ -954,7 +954,7 @@ func hasVarSize(t Type, seen map[*Named]bool) (varSized bool) {\n }\n \n // applyTypeFunc applies f to x. If x is a type parameter,\n-// the result is a type parameter constrained by an new\n+// the result is a type parameter constrained by a new\n // interface bound. The type bounds for that interface\n // are computed by applying f to each of the type bounds\n // of x. If any of these applications of f return nil,\ndiff --git a/src/cmd/compile/internal/walk/closure.go b/src/cmd/compile/internal/walk/closure.go\nindex 6fc2317afb..38c6c03dc4 100644\n--- a/src/cmd/compile/internal/walk/closure.go\n+++ b/src/cmd/compile/internal/walk/closure.go\n@@ -144,7 +144,7 @@ func walkClosure(clo *ir.ClosureExpr, init *ir.Nodes) ir.Node {\n \treturn walkExpr(cfn, init)\n }\n \n-// closureArgs returns a slice of expressions that an be used to\n+// closureArgs returns a slice of expressions that can be used to\n // initialize the given closure's free variables. These correspond\n // one-to-one with the variables in clo.Func.ClosureVars, and will be\n // either an ONAME node (if the variable is captured by value) or an\ndiff --git a/src/cmd/internal/obj/loong64/obj.go b/src/cmd/internal/obj/loong64/obj.go\nindex 1eedd46c69..d15d0dfd4c 100644\n--- a/src/cmd/internal/obj/loong64/obj.go\n+++ b/src/cmd/internal/obj/loong64/obj.go\n@@ -290,7 +290,7 @@ func preprocess(ctxt *obj.Link, cursym *obj.LSym, newprog obj.Pro",
-   "ms": 855,
+   "output": "commit 237715cf7c4c2aabf6d3c04473488c1b2477f8ea\nAuthor: Mauri de Souza Meneguzzo <mauri870@gmail.com>\nDate:   Sat Nov 18 17:52:22 2023 +0000\n\n    runtime/internal/atomic: add generic implementation for And/Or\n    \n    Without having all the architectures implementing the And/Or operators\n    merged I can't proceed with the public sync/atomic apis. This CL adds a\n    generic implementation that should work for all the remaining arches,\n    while waiting for the native assembly implementations in CL 531835,\n    CL 531678, CL 531895.\n    \n    I regret the oversight of not pushing this earlier.\n    \n    For #61395\n    \n    Change-Id: Ib2d67f359fe324b4743eb79e9c8e52e8f6f5476c\n    GitHub-Last-Rev: d350927ba1c51d1f708be2f2904f826fdb79b8cd\n    GitHub-Pull-Request: golang/go#64214\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/543175\n    Reviewed-by: Cherry Mui <cherryyz@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    TryBot-Result: Gopher Robot <gobot@golang.org>\n    Reviewed-by: David Chase <drchase@google.com>\n    Run-TryBot: Cherry Mui <cherryyz@google.com>\n---\n .../internal/atomic/atomic_andor_generic.go        | 67 ++++++++++++++++++++++\n src/runtime/internal/atomic/atomic_andor_test.go   |  3 -\n 2 files changed, 67 insertions(+), 3 deletions(-)\n\ndiff --git a/src/runtime/internal/atomic/atomic_andor_generic.go b/src/runtime/internal/atomic/atomic_andor_generic.go\nnew file mode 100644\nindex 0000000000..c790e062c5\n--- /dev/null\n+++ b/src/runtime/internal/atomic/atomic_andor_generic.go\n@@ -0,0 +1,67 @@\n+// Copyright 2023 The Go Authors. All rights reserved.\n+// Use of this source code is governed by a BSD-style\n+// license that can be found in the LICENSE file.\n+\n+//go:build s390x || loong64 || mips || mipsle || mips64 || mips64le\n+\n+package atomic\n+\n+//go:nosplit\n+func And32(ptr *uint32, val uint32) uint32 {\n+\tfor {\n+\t\told := *ptr\n+\t\tif Cas(ptr, old, old&val) {\n+\t\t\treturn old\n+\t\t}\n+\t}\n+}\n+\n+//go:nosplit\n+func Or32(ptr *uint32, val uint32) uint32 {\n+\tfor {\n+\t\told := *ptr\n+\t\tif Cas(ptr, old, old|val) {\n+\t\t\treturn old\n+\t\t}\n+\t}\n+}\n+\n+//go:nosplit\n+func And64(ptr *uint64, val uint64) uint64 {\n+\tfor {\n+\t\told := *ptr\n+\t\tif Cas64(ptr, old, old&val) {\n+\t\t\treturn old\n+\t\t}\n+\t}\n+}\n+\n+//go:nosplit\n+func Or64(ptr *uint64, val uint64) uint64 {\n+\tfor {\n+\t\told := *ptr\n+\t\tif Cas64(ptr, old, old|val) {\n+\t\t\treturn old\n+\t\t}\n+\t}\n+}\n+\n+//go:nosplit\n+func Anduintptr(ptr *uintptr, val uintptr) uintptr {\n+\tfor {\n+\t\told := *ptr\n+\t\tif Casuintptr(ptr, old, old&val) {\n+\t\t\treturn old\n+\t\t}\n+\t}\n+}\n+\n+//go:nosplit\n+func Oruintptr(ptr *uintptr, val uintptr) uintptr {\n+\tfor {\n+\t\told := *ptr\n+\t\tif Casuintptr(ptr, old, old|val) {\n+\t\t\treturn old\n+\t\t}\n+\t}\n+}\ndiff --git a/src/runtime/internal/atomic/atomic_andor_test.go b/src/runtime/internal/atomic/atomic_andor_test.go\nindex 9dd8b60ae4..a2f3b6f3a9 100644\n--- a/src/runtime/internal/atomic/atomic_andor_test.go\n+++ b/src/runtime/internal/atomic/atomic_andor_test.go\n@@ -1,6 +1,3 @@\n-//go:build 386 || amd64 || arm || arm64 || ppc64 || ppc64le || riscv64 || wasm\n-\n-//\n // Copyright 2023 The Go Authors. All rights reserved.\n // Use of this source code is governed by a BSD-style\n // license that can be found in the LICENSE file.\n",
+   "ms": 511,
    "seq": 8,
-   "t": 4.885
+   "t": 5.573
   },
   {
    "type": "thinking_started",
    "turn": 2,
    "seq": 9,
-   "t": 4.885
+   "t": 5.574
   },
   {
    "type": "reasoning",
    "turn": 2,
-   "text": "Grammar fixes only. Nothing in the shortlist adds per-architecture code, so the cause is probably outside it. A new random generator is a common place for exactly that split; checking recent changes to math/rand/v2.",
+   "text": "Its build tag lists s390x, loong64 and the mips family. riscv64 isn't on it, so this file is never compiled there and can't explain that failure. #2 adds a random generator, another common place for an assembly-versus-generic split.",
    "seq": 10,
-   "t": 7.863
+   "t": 8.629
   },
   {
    "type": "tool_start",
    "step": 2,
-   "name": "get_file_history",
-   "args": {
-    "path": "src/math/rand/v2",
-    "limit": 6
-   },
-   "seq": 11,
-   "t": 7.863
-  },
-  {
-   "type": "tool_result",
-   "step": 2,
-   "name": "get_file_history",
-   "args": {
-    "path": "src/math/rand/v2",
-    "limit": 6
-   },
-   "output": "6382893890 2023-08-05T23:18:31-04:00 Russ Cox math/rand/v2: add ChaCha8\n8abde68f19 2023-06-06T13:50:26-04:00 Russ Cox math/rand/v2: delete Mitchell/Reeds source\n8631fcbf31 2023-06-06T13:50:08-04:00 Russ Cox math/rand/v2: add PCG-DXSM\nf2e2637227 2023-06-06T10:51:09-04:00 Russ Cox math/rand/v2: simplify Perm\n488e2a56b9 2023-08-05T09:24:57-04:00 Branden Brown math/rand/v2: remove bias in ExpFloat64 and NormFloat64\necda959b99 2023-06-06T10:49:19-04:00 Russ Cox math/rand/v2: optimize Float32, Float64",
-   "ms": 391,
-   "seq": 12,
-   "t": 8.254
-  },
-  {
-   "type": "thinking_started",
-   "turn": 3,
-   "seq": 13,
-   "t": 8.254
-  },
-  {
-   "type": "reasoning",
-   "turn": 3,
-   "text": "6382893890 adds ChaCha8: assembly for amd64 and arm64, a generic implementation for every other architecture. Reading it.",
-   "seq": 14,
-   "t": 10.804
-  },
-  {
-   "type": "tool_start",
-   "step": 3,
    "name": "get_commit_diff",
    "args": {
     "sha": "6382893890"
    },
-   "seq": 15,
-   "t": 10.804
+   "seq": 11,
+   "t": 8.629
   },
   {
    "type": "tool_result",
-   "step": 3,
+   "step": 2,
    "name": "get_commit_diff",
    "args": {
     "sha": "6382893890"
    },
    "output": "commit 6382893890b82bbc0439eade5b132d9d1b3fb3a7\nAuthor: Russ Cox <rsc@golang.org>\nDate:   Sat Aug 5 23:18:31 2023 -0400\n\n    math/rand/v2: add ChaCha8\n    \n    ChaCha8 provides a cryptographically strong generator\n    alongside PCG, so that people who want stronger randomness\n    have access to that. On systems with 128-bit vector math\n    assembly (amd64 and arm64), ChaCha8 runs at about the same\n    speed as PCG (25% slower on amd64, 2% faster on arm64).\n    \n    Obviously all the claimed benchmark variation other than the\n    new ChaCha8 benchmark is a lie.\n    \n    goos: linux\n    goarch: amd64\n    pkg: math/rand/v2\n    cpu: AMD Ryzen 9 7950X 16-Core Processor\n                            \u2502 afa459a2f0.amd64 \u2502          bbb48afeb7.amd64           \u2502\n                            \u2502      sec/op      \u2502    sec/op     vs base               \u2502\n    PCG_DXSM-32                    1.488n \u00b1 2%    1.492n \u00b1 2%       ~ (p=0.309 n=20)\n    ChaCha8-32                                    1.861n \u00b1 2%\n    SourceUint64-32                1.450n \u00b1 3%    1.590n \u00b1 2%  +9.69% (p=0.000 n=20)\n    GlobalInt64-32                 2.067n \u00b1 2%    2.061n \u00b1 1%       ~ (p=0.952 n=20)\n    GlobalInt64Parallel-32        0.1044n \u00b1 2%   0.1041n \u00b1 1%       ~ (p=0.498 n=20)\n    GlobalUint64-32                2.085n \u00b1 0%    2.256n \u00b1 2%  +8.23% (p=0.000 n=20)\n    GlobalUint64Parallel-32       0.1008n \u00b1 1%   0.1018n \u00b1 1%       ~ (p=0.041 n=20)\n    Int64-32                       1.779n \u00b1 1%    1.779n \u00b1 1%       ~ (p=0.410 n=20)\n    Uint64-32                      1.854n \u00b1 2%    1.882n \u00b1 1%       ~ (p=0.044 n=20)\n    GlobalIntN1000-32              3.140n \u00b1 3%    3.115n \u00b1 3%       ~ (p=0.673 n=20)\n    IntN1000-32                    2.496n \u00b1 1%    2.509n \u00b1 1%       ~ (p=0.171 n=20)\n    Int64N1000-32                  2.510n \u00b1 2%    2.493n \u00b1 1%       ~ (p=0.804 n=20)\n    Int64N1e8-32                   2.471n \u00b1 2%    2.521n \u00b1 1%  +1.98% (p=0.003 n=20)\n    Int64N1e9-32                   2.488n \u00b1 2%    2.506n \u00b1 1%       ~ (p=0.663 n=20)\n    Int64N2e9-32                   2.478n \u00b1 2%    2.482n \u00b1 2%       ~ (p=0.533 n=20)\n    Int64N1e18-32                  3.088n \u00b1 1%    3.216n \u00b1 1%  +4.15% (p=0.000 n=20)\n    Int64N2e18-32                  3.493n \u00b1 1%    3.635n \u00b1 2%  +4.05% (p=0.000 n=20)\n    Int64N4e18-32                  5.060n \u00b1 2%    5.122n \u00b1 1%  +1.22% (p=0.000 n=20)\n    Int32N1000-32                  2.620n \u00b1 1%    2.672n \u00b1 1%  +2.00% (p=0.002 n=20)\n    Int32N1e8-32                   2.652n \u00b1 0%    2.646n \u00b1 1%       ~ (p=0.743 n=20)\n    Int32N1e9-32                   2.644n \u00b1 1%    2.660n \u00b1 2%       ~ (p=0.163 n=20)\n    Int32N2e9-32                   2.619n \u00b1 2%    2.652n \u00b1 1%       ~ (p=0.132 n=20)\n    Float32-32                     2.261n \u00b1 1%    2.267n \u00b1 1%       ~ (p=0.516 n=20)\n    Float64-32                     2.241n \u00b1 2%    2.276n \u00b1 1%       ~ (p=0.080 n=20)\n    ExpFloat64-32                  3.716n \u00b1 1%    3.779n \u00b1 1%  +1.68% (p=0.007 n=20)\n    NormFloat64-32                 3.718n \u00b1 1%    3.747n \u00b1 1%       ~ (p=0.011 n=20)\n    Perm3-32                       34.11n \u00b1 2%    34.23n \u00b1 2%       ~ (p=0.779 n=20)\n    Perm30-32                      200.6n \u00b1 0%    202.3n \u00b1 2%       ~ (p=0.055 n=20)\n    Perm30ViaShuffle-32            109.7n \u00b1 1%    115.5n \u00b1 2%  +5.34% (p=0.000 n=20)\n    ShuffleOverhead-32             107.2n \u00b1 1%    113.3n \u00b1 1%  +5.74% (p=0.000 n=20)\n    Concurrent-32                  2.108n \u00b1 6%    2.107n \u00b1 1%       ~ (p=0.448 n=20)\n    \n    goos: darwin\n    goarch: arm64\n    pkg: math/rand/v2\n    cpu: Apple M1\n                           \u2502 afa459a2f0.arm64 \u2502          bbb48afeb7.arm64           \u2502\n                           \u2502      sec/op      \u2502    sec/op     vs base               \u2502\n    PCG_DXSM-8                    2.531n \u00b1 0%    2.529n \u00b1 0%       ~ (p=0.586 n=20)\n    ChaCha8-8                                    2.480n \u00b1 0%\n    SourceUint64-8                2.531n \u00b1 0%    2.534n \u00b1 0%       ~ (p=0.227 n=20)\n    GlobalInt64-8                 2.177n \u00b1 1%    2.173n \u00b1 1%       ~ (p=0.733 n=20)\n    GlobalInt64Parallel-8        0.4319n \u00b1 0%   0.4304n \u00b1 0%  -0.32% (p=0.003 n=20)\n    GlobalUint64-8                2.185n \u00b1 1%    2.185n \u00b1 0%       ~ (p=0.541 n=20)\n    GlobalUint64Parallel-8       0.4295n \u00b1 1%   0.4294n \u00b1 0%       ~ (p=0.203 n=20)\n    Int64-8                       4.104n \u00b1 0%    4.107n \u00b1 0%       ~ (p=0.193 n=20)\n    Uint64-8                      4.080n \u00b1 0%    4.081n \u00b1 0%       ~ (p=0.053 n=20)\n    GlobalIntN1000-8              2.814n \u00b1 1%    2.814n \u00b1 0%       ~ (p=0.879 n=20)\n    IntN1000-8                    4.140n \u00b1 0%    4.141n \u00b1 0%       ~ (p=0.428 n=20)\n    Int64N1000-8                  4.139n \u00b1 0%    4.140n \u00b1 0%       ~ (p=0.114 n=20)\n    Int64N1e8-8                   4.140n \u00b1 0%    4.140n \u00b1 0%       ~ (p=0.898 n=20)\n    Int64N1e9-8                   4.139n \u00b1 0%    4.140n \u00b1 0%       ~ (p=0.593 n=20)\n    Int64N2e9-8                   4.140n \u00b1 0%    4.139n \u00b1 0%       ~ (p=0.158 n=20)\n    Int64N1e18-8                  5.273n \u00b1 0%    5.274n \u00b1 0%       ~ (p=0.308 n=20)\n    Int64N2e18-8                  6.059n \u00b1 0%    6.058n \u00b1 0%       ~ (p=0.053 n=20)\n    Int64N4e18-8                  8.803n \u00b1 0%    8.800n \u00b1 0%       ~ (p=0.673 n=20)\n    Int32N1000-8                  4.131n \u00b1 0%    4.131n \u00b1 0%       ~ (p=0.342 n=20)\n    Int32N1e8-8                   4.131n \u00b1 0%    4.131n \u00b1 0%       ~ (p=0.091 n=20)\n    Int32N1e9-8                   4.131n \u00b1 0%    4.131n \u00b1 0%       ~ (p=0.273 n=20)\n    Int32N2e9-8                   4.131n \u00b1 0%    4.131n \u00b1 0%       ~ (p=0.425 n=20)\n    Float32-8                     4.110n \u00b1 0%    4.112n \u00b1 0%       ~ (p=0.203 n=20)\n    Float64-8                     4.104n \u00b1 0%    4.106n \u00b1 0%       ~ (p=0.409 n=20)\n    ExpFloat64-8                  5.338n \u00b1 0%    5.339n \u00b1 0%       ~ (p=0.037 n=20)\n    NormFloat64-8                 5.731n \u00b1 0%    5.733n \u00b1 0%       ~ (p=0.692 n=20)\n    Perm3-8                       26.62n \u00b1 0%    26.65n \u00b1 0%  +0.09% (p=0.000 n=20)\n    Perm30-8                      194.6n \u00b1 2",
-   "ms": 774,
+   "ms": 499,
+   "seq": 12,
+   "t": 9.128
+  },
+  {
+   "type": "thinking_started",
+   "turn": 3,
+   "seq": 13,
+   "t": 9.128
+  },
+  {
+   "type": "reasoning",
+   "turn": 3,
+   "text": "Assembly for amd64 and arm64, a generic implementation for every other architecture. That fits. Reading the rest of the shortlist for anything else with per-architecture or byte-order code.",
+   "seq": 14,
+   "t": 11.988
+  },
+  {
+   "type": "tool_start",
+   "step": 3,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "2551fffd2c"
+   },
+   "seq": 15,
+   "t": 11.988
+  },
+  {
+   "type": "tool_result",
+   "step": 3,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "2551fffd2c"
+   },
+   "output": "commit 2551fffd2c06cf0655ebbbd11d9b1e70a5b2e9cb\nAuthor: go101 <tapir.liu@gmail.com>\nDate:   Thu Nov 16 15:34:32 2023 +0000\n\n    slices: improve Insert panic message for index out of range\n    \n    The panic message of the current implementation for index out of range is not ideal.\n    This PR tries to improve it.\n    \n    Fixes #63913 and #64152\n    \n    Change-Id: Ibcf6c9c0f555c8b8bf46b7d6f20f0ccc5698acd4\n    GitHub-Last-Rev: 1bbec230f4b0ec547d21c8d38dd46007bd282855\n    GitHub-Pull-Request: golang/go#64163\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/542455\n    Reviewed-by: David Chase <drchase@google.com>\n    Reviewed-by: Keith Randall <khr@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Reviewed-by: Keith Randall <khr@golang.org>\n    Auto-Submit: Keith Randall <khr@golang.org>\n---\n src/slices/slices.go | 7 +++----\n 1 file changed, 3 insertions(+), 4 deletions(-)\n\ndiff --git a/src/slices/slices.go b/src/slices/slices.go\nindex 38b0fc14ad..b0f048a656 100644\n--- a/src/slices/slices.go\n+++ b/src/slices/slices.go\n@@ -130,14 +130,13 @@ func ContainsFunc[S ~[]E, E any](s S, f func(E) bool) bool {\n // Insert panics if i is out of range.\n // This function is O(len(s) + len(v)).\n func Insert[S ~[]E, E any](s S, i int, v ...E) S {\n-\tn := len(s)\n+\t_ = s[i:] // bounds check\n+\n \tm := len(v)\n \tif m == 0 {\n-\t\t// Panic if i is not in the range [0:n] inclusive.\n-\t\t// See issue 63913.\n-\t\t_ = s[:n:n][i:]\n \t\treturn s\n \t}\n+\tn := len(s)\n \tif i == n {\n \t\treturn append(s, v...)\n \t}\n",
+   "ms": 495,
    "seq": 16,
-   "t": 11.579
+   "t": 12.484
+  },
+  {
+   "type": "tool_start",
+   "step": 4,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "1d187fd0be"
+   },
+   "seq": 17,
+   "t": 12.484
+  },
+  {
+   "type": "tool_result",
+   "step": 4,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "1d187fd0be"
+   },
+   "output": "commit 1d187fd0be9cb7b79e5a4d4f389685856fe8e065\nAuthor: Ville Skytt\u00e4 <ville.skytta@iki.fi>\nDate:   Sat Nov 18 11:58:34 2023 +0000\n\n    src: a/an grammar fixes\n    \n    Change-Id: I179b50ae8e73677d4d408b83424afbbfe6aa17a1\n    GitHub-Last-Rev: 2e2d9c1e45556155d02db4df381b99f2d1bc5c0e\n    GitHub-Pull-Request: golang/go#63478\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/534015\n    Auto-Submit: Dmitri Shuralyov <dmitshur@golang.org>\n    Reviewed-by: Dmitri Shuralyov <dmitshur@google.com>\n    Reviewed-by: Dmitri Shuralyov <dmitshur@golang.org>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Reviewed-by: Michael Knyszek <mknyszek@google.com>\n---\n src/cmd/compile/internal/devirtualize/devirtualize.go | 2 +-\n src/cmd/compile/internal/escape/graph.go              | 2 +-\n src/cmd/compile/internal/ir/expr.go                   | 2 +-\n src/cmd/compile/internal/ssa/magic.go                 | 2 +-\n src/cmd/compile/internal/types2/builtins.go           | 2 +-\n src/cmd/compile/internal/walk/closure.go              | 2 +-\n src/cmd/internal/obj/loong64/obj.go                   | 2 +-\n src/cmd/link/internal/loader/loader.go                | 2 +-\n src/go/types/builtins.go                              | 2 +-\n src/net/conf.go                                       | 2 +-\n src/net/fd_fake.go                                    | 2 +-\n src/net/http/transport.go                             | 2 +-\n src/os/os_windows_test.go                             | 2 +-\n src/reflect/all_test.go                               | 2 +-\n src/runtime/iface.go                                  | 2 +-\n src/runtime/metrics_test.go                           | 2 +-\n src/runtime/mgcpacer.go                               | 2 +-\n src/runtime/race.go                                   | 2 +-\n src/strings/strings.go                                | 2 +-\n src/sync/map_test.go                                  | 2 +-\n 20 files changed, 20 insertions(+), 20 deletions(-)\n\ndiff --git a/src/cmd/compile/internal/devirtualize/devirtualize.go b/src/cmd/compile/internal/devirtualize/devirtualize.go\nindex b5e55c6d48..9e26f66a1c 100644\n--- a/src/cmd/compile/internal/devirtualize/devirtualize.go\n+++ b/src/cmd/compile/internal/devirtualize/devirtualize.go\n@@ -70,7 +70,7 @@ func staticCall(call *ir.CallExpr) {\n \t\treturn\n \t}\n \n-\t// If typ *has* a shape type, then it's an shaped, instantiated\n+\t// If typ *has* a shape type, then it's a shaped, instantiated\n \t// type like T[go.shape.int], and its methods (may) have an extra\n \t// dictionary parameter. We could devirtualize this call if we\n \t// could derive an appropriate dictionary argument.\ndiff --git a/src/cmd/compile/internal/escape/graph.go b/src/cmd/compile/internal/escape/graph.go\nindex f3baa67223..75e2546a7b 100644\n--- a/src/cmd/compile/internal/escape/graph.go\n+++ b/src/cmd/compile/internal/escape/graph.go\n@@ -38,7 +38,7 @@ import (\n //        e.value(k, n.Left)\n //    }\n \n-// An location represents an abstract location that stores a Go\n+// A location represents an abstract location that stores a Go\n // variable.\n type location struct {\n \tn         ir.Node  // represented variable or expression, if any\ndiff --git a/src/cmd/compile/internal/ir/expr.go b/src/cmd/compile/internal/ir/expr.go\nindex 1bf9a15ae0..1bcd648282 100644\n--- a/src/cmd/compile/internal/ir/expr.go\n+++ b/src/cmd/compile/internal/ir/expr.go\n@@ -350,7 +350,7 @@ func NewKeyExpr(pos src.XPos, key, value Node) *KeyExpr {\n \treturn n\n }\n \n-// A StructKeyExpr is an Field: Value composite literal key.\n+// A StructKeyExpr is a Field: Value composite literal key.\n type StructKeyExpr struct {\n \tminiExpr\n \tField *types.Field\ndiff --git a/src/cmd/compile/internal/ssa/magic.go b/src/cmd/compile/internal/ssa/magic.go\nindex df4b568134..235b0e5e5c 100644\n--- a/src/cmd/compile/internal/ssa/magic.go\n+++ b/src/cmd/compile/internal/ssa/magic.go\n@@ -170,7 +170,7 @@ func smagicOK(n uint, c int64) bool {\n \treturn c&(c-1) != 0\n }\n \n-// smagicOKn reports whether we should strength reduce an signed n-bit divide by c.\n+// smagicOKn reports whether we should strength reduce a signed n-bit divide by c.\n func smagicOK8(c int8) bool   { return smagicOK(8, int64(c)) }\n func smagicOK16(c int16) bool { return smagicOK(16, int64(c)) }\n func smagicOK32(c int32) bool { return smagicOK(32, int64(c)) }\ndiff --git a/src/cmd/compile/internal/types2/builtins.go b/src/cmd/compile/internal/types2/builtins.go\nindex 01b8e46304..575a1daed2 100644\n--- a/src/cmd/compile/internal/types2/builtins.go\n+++ b/src/cmd/compile/internal/types2/builtins.go\n@@ -954,7 +954,7 @@ func hasVarSize(t Type, seen map[*Named]bool) (varSized bool) {\n }\n \n // applyTypeFunc applies f to x. If x is a type parameter,\n-// the result is a type parameter constrained by an new\n+// the result is a type parameter constrained by a new\n // interface bound. The type bounds for that interface\n // are computed by applying f to each of the type bounds\n // of x. If any of these applications of f return nil,\ndiff --git a/src/cmd/compile/internal/walk/closure.go b/src/cmd/compile/internal/walk/closure.go\nindex 6fc2317afb..38c6c03dc4 100644\n--- a/src/cmd/compile/internal/walk/closure.go\n+++ b/src/cmd/compile/internal/walk/closure.go\n@@ -144,7 +144,7 @@ func walkClosure(clo *ir.ClosureExpr, init *ir.Nodes) ir.Node {\n \treturn walkExpr(cfn, init)\n }\n \n-// closureArgs returns a slice of expressions that an be used to\n+// closureArgs returns a slice of expressions that can be used to\n // initialize the given closure's free variables. These correspond\n // one-to-one with the variables in clo.Func.ClosureVars, and will be\n // either an ONAME node (if the variable is captured by value) or an\ndiff --git a/src/cmd/internal/obj/loong64/obj.go b/src/cmd/internal/obj/loong64/obj.go\nindex 1eedd46c69..d15d0dfd4c 100644\n--- a/src/cmd/internal/obj/loong64/obj.go\n+++ b/src/cmd/internal/obj/loong64/obj.go\n@@ -290,7 +290,7 @@ func preprocess(ctxt *obj.Link, cursym *obj.LSym, newprog obj.Pro",
+   "ms": 542,
+   "seq": 18,
+   "t": 13.027
+  },
+  {
+   "type": "tool_start",
+   "step": 5,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "0b90c7d445"
+   },
+   "seq": 19,
+   "t": 13.027
+  },
+  {
+   "type": "tool_result",
+   "step": 5,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "0b90c7d445"
+   },
+   "output": "commit 0b90c7d4453bb21ec3ad4d6c5a3eebf398a89e77\nAuthor: Bryan C. Mills <bcmills@google.com>\nDate:   Thu Nov 16 17:03:06 2023 -0500\n\n    cmd/go: use a nil *Origin to represent \"uncheckable\"\n    \n    Previously, we used the presence of individual origin fields\n    to decide whether an Origin could be checked for staleness,\n    with a nil Origin representing \u201cuse whatever you have\u201d.\n    \n    However, that turns out to be fairly bug-prone: if we forget\n    to populate an Origin somewhere, we end up with an incomplete\n    check instead of a non-reusable origin (see #61415, #61423).\n    \n    As of CL 543155, the reusability check for a given query\n    now depends on what is needed by the query more than what\n    is populated in the origin. With that in place, we can simplify\n    the handling of the Origin struct by using a nil pointer\n    to represent inconsistent or unavailable origin data, and\n    otherwise always reporting whatever origin information we have\n    regardless of whether we expect it to be reused.\n    \n    Updates #61415.\n    Updates #61423.\n    \n    Change-Id: I97c51063d6c2afa394a05bf304a80c72c08f82cf\n    Cq-Include-Trybots: luci.golang.try:gotip-linux-amd64-longtest,gotip-windows-amd64-longtest\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/543216\n    Auto-Submit: Bryan Mills <bcmills@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Reviewed-by: Michael Matloob <matloob@golang.org>\n---\n src/cmd/go/internal/modfetch/codehost/codehost.go  | 15 -----\n src/cmd/go/internal/modfetch/coderepo.go           |  2 +-\n src/cmd/go/internal/modload/build.go               | 64 +++++++++++-----------\n src/cmd/go/internal/modload/list.go                |  3 +-\n src/cmd/go/internal/modload/query.go               |  9 ++-\n src/cmd/go/testdata/script/mod_list_issue61423.txt | 13 ++++-\n 6 files changed, 52 insertions(+), 54 deletions(-)\n\ndiff --git a/src/cmd/go/internal/modfetch/codehost/codehost.go b/src/cmd/go/internal/modfetch/codehost/codehost.go\nindex 6ef9d298d4..69a3c57e26 100644\n--- a/src/cmd/go/internal/modfetch/codehost/codehost.go\n+++ b/src/cmd/go/internal/modfetch/codehost/codehost.go\n@@ -122,21 +122,6 @@ type Origin struct {\n \tRepoSum string `json:\",omitempty\"`\n }\n \n-// Checkable reports whether the Origin contains anything that can be checked.\n-// If not, the Origin is purely informational and should fail a CheckReuse call.\n-func (o *Origin) Checkable() bool {\n-\treturn o != nil && (o.TagSum != \"\" || o.Ref != \"\" || o.Hash != \"\" || o.RepoSum != \"\")\n-}\n-\n-// ClearCheckable clears the Origin enough to make Checkable return false.\n-func (o *Origin) ClearCheckable() {\n-\to.TagSum = \"\"\n-\to.TagPrefix = \"\"\n-\to.Ref = \"\"\n-\to.Hash = \"\"\n-\to.RepoSum = \"\"\n-}\n-\n // A Tags describes the available tags in a code repository.\n type Tags struct {\n \tOrigin *Origin\ndiff --git a/src/cmd/go/internal/modfetch/coderepo.go b/src/cmd/go/internal/modfetch/coderepo.go\nindex 4f10f1f5dd..7d83ac6971 100644\n--- a/src/cmd/go/internal/modfetch/coderepo.go\n+++ b/src/cmd/go/internal/modfetch/coderepo.go\n@@ -362,7 +362,7 @@ func (r *codeRepo) convert(ctx context.Context, info *codehost.RevInfo, statVers\n \t\t\t}\n \t\t\ttags, tagsErr := r.code.Tags(ctx, prefix)\n \t\t\tif tagsErr != nil {\n-\t\t\t\torigin.ClearCheckable()\n+\t\t\t\trevInfo.Origin = nil\n \t\t\t\tif err == nil {\n \t\t\t\t\terr = tagsErr\n \t\t\t\t}\ndiff --git a/src/cmd/go/internal/modload/build.go b/src/cmd/go/internal/modload/build.go\nindex 4244a767a7..5cf1487c3e 100644\n--- a/src/cmd/go/internal/modload/build.go\n+++ b/src/cmd/go/internal/modload/build.go\n@@ -161,53 +161,53 @@ func addUpdate(ctx context.Context, m *modinfo.ModulePublic) {\n \t}\n }\n \n-// mergeOrigin merges two origins,\n+// mergeOrigin returns the union of data from two origins,\n // returning either a new origin or one of its unmodified arguments.\n-// If the two origins conflict, mergeOrigin returns a non-specific one\n-// that will not pass CheckReuse.\n-// If m1 or m2 is nil, the other is returned unmodified.\n-// But if m1 or m2 is non-nil and uncheckable, the result is also uncheckable,\n-// to preserve uncheckability.\n+// If the two origins conflict including if either is nil,\n+// mergeOrigin returns nil.\n func mergeOrigin(m1, m2 *codehost.Origin) *codehost.Origin {\n-\tif m1 == nil {\n-\t\treturn m2\n-\t}\n-\tif m2 == nil {\n-\t\treturn m1\n-\t}\n-\tif !m1.Checkable() {\n-\t\treturn m1\n-\t}\n-\tif !m2.Checkable() {\n-\t\treturn m2\n+\tif m1 == nil || m2 == nil {\n+\t\treturn nil\n \t}\n \n-\tmerged := new(codehost.Origin)\n-\t*merged = *m1 // Clone to avoid overwriting fields in cached results.\n+\tif m2.VCS != m1.VCS ||\n+\t\tm2.URL != m1.URL ||\n+\t\tm2.Subdir != m1.Subdir {\n+\t\treturn nil\n+\t}\n \n+\tmerged := *m1\n+\tif m2.Hash != \"\" {\n+\t\tif m1.Hash != \"\" && m1.Hash != m2.Hash {\n+\t\t\treturn nil\n+\t\t}\n+\t\tmerged.Hash = m2.Hash\n+\t}\n \tif m2.TagSum != \"\" {\n \t\tif m1.TagSum != \"\" && (m1.TagSum != m2.TagSum || m1.TagPrefix != m2.TagPrefix) {\n-\t\t\tmerged.ClearCheckable()\n-\t\t\treturn merged\n+\t\t\treturn nil\n \t\t}\n \t\tmerged.TagSum = m2.TagSum\n \t\tmerged.TagPrefix = m2.TagPrefix\n \t}\n-\tif m2.Hash != \"\" {\n-\t\tif m1.Hash != \"\" && m1.Hash != m2.Hash {\n-\t\t\tmerged.ClearCheckable()\n-\t\t\treturn merged\n-\t\t}\n-\t\tmerged.Hash = m2.Hash\n-\t}\n \tif m2.Ref != \"\" {\n \t\tif m1.Ref != \"\" && m1.Ref != m2.Ref {\n-\t\t\tmerged.ClearCheckable()\n-\t\t\treturn merged\n+\t\t\treturn nil\n \t\t}\n \t\tmerged.Ref = m2.Ref\n \t}\n-\treturn merged\n+\n+\tswitch {\n+\tcase merged == *m1:\n+\t\treturn m1\n+\tcase merged == *m2:\n+\t\treturn m2\n+\tdefault:\n+\t\t// Clone the result to avoid an alloc for merged\n+\t\t// if the result is equal to one of the arguments.\n+\t\tclone := merged\n+\t\treturn &clone\n+\t}\n }\n \n // addVersions fills in m.Versions with the list of known versions.\n@@ -331,7 +331,7 @@ func moduleInfo(ctx context.Context, rs *Requirements, m module.Version, mode Li\n \t\tmod := module.Version{Path: m.Path, Version: m.Version}\n \n \t\tif m.Version != \"\" {\n-\t\t\tif old := reuse[mod]; old != nil && old.Origin.Checkable() {\n+\t\t\tif old := reuse[mod]; old != nil {\n \t\t\t\tif err := checkReuse(ctx, mod, old.",
+   "ms": 598,
+   "seq": 20,
+   "t": 13.625
+  },
+  {
+   "type": "tool_start",
+   "step": 6,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "ee6b34797b"
+   },
+   "seq": 21,
+   "t": 13.625
+  },
+  {
+   "type": "tool_result",
+   "step": 6,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "ee6b34797b"
+   },
+   "output": "commit ee6b34797b66b957fdf9b7211ee3f0b80ac57758\nAuthor: Ludi Rehak <ludi317@gmail.com>\nDate:   Sat Jul 29 18:25:42 2023 -0700\n\n    all: add floating point option for ARM targets\n    \n    This change introduces new options to set the floating point\n    mode on ARM targets. The GOARM version number can optionally be\n    followed by ',hardfloat' or ',softfloat' to select whether to\n    use hardware instructions or software emulation for floating\n    point computations, respectively. For example,\n    GOARM=7,softfloat.\n    \n    Previously, software floating point support was limited to\n    GOARM=5. With these options, software floating point is now\n    extended to all ARM versions, including GOARM=6 and 7. This\n    change also extends hardware floating point to GOARM=5.\n    \n    GOARM=5 defaults to softfloat and GOARM=6 and 7 default to\n    hardfloat.\n    \n    For #61588\n    \n    Change-Id: I23dc86fbd0733b262004a2ed001e1032cf371e94\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/514907\n    Run-TryBot: Michael Knyszek <mknyszek@google.com>\n    Reviewed-by: Michael Knyszek <mknyszek@google.com>\n    Reviewed-by: Keith Randall <khr@golang.org>\n    TryBot-Result: Gopher Robot <gobot@golang.org>\n    Reviewed-by: Keith Randall <khr@google.com>\n    Auto-Submit: Michael Knyszek <mknyszek@google.com>\n---\n src/cmd/asm/internal/asm/endtoend_test.go   |   4 +-\n src/cmd/compile/internal/arm/galign.go      |   2 +-\n src/cmd/compile/internal/arm/ssa.go         |   4 +-\n src/cmd/compile/internal/ssa/_gen/ARM.rules |  58 ++++++-------\n src/cmd/compile/internal/ssa/rewriteARM.go  | 124 ++++++++++++++--------------\n src/cmd/go/alldocs.go                       |   2 +\n src/cmd/go/internal/help/helpdoc.go         |   2 +\n src/cmd/internal/obj/arm/asm5.go            |  10 +--\n src/cmd/internal/obj/arm/obj5.go            |   2 +-\n src/cmd/internal/testdir/testdir_test.go    |   2 +-\n src/cmd/link/internal/ld/lib.go             |  12 ++-\n src/internal/buildcfg/cfg.go                |  57 +++++++++++--\n src/math/rand/rand_test.go                  |   3 +-\n src/runtime/asm_arm.s                       |  22 ++---\n src/runtime/cgo/asm_arm.s                   |  14 ++--\n src/runtime/mkpreempt.go                    |   4 +-\n src/runtime/os_freebsd_arm.go               |  10 ++-\n src/runtime/os_linux_arm.go                 |  10 ++-\n src/runtime/preempt_arm.s                   |  12 +--\n src/runtime/runtime2.go                     |   4 +-\n 20 files changed, 209 insertions(+), 149 deletions(-)\n\ndiff --git a/src/cmd/asm/internal/asm/endtoend_test.go b/src/cmd/asm/internal/asm/endtoend_test.go\nindex a2de63685c..592d7b4b76 100644\n--- a/src/cmd/asm/internal/asm/endtoend_test.go\n+++ b/src/cmd/asm/internal/asm/endtoend_test.go\n@@ -372,10 +372,10 @@ func Test386EndToEnd(t *testing.T) {\n }\n \n func TestARMEndToEnd(t *testing.T) {\n-\tdefer func(old int) { buildcfg.GOARM = old }(buildcfg.GOARM)\n+\tdefer func(old int) { buildcfg.GOARM.Version = old }(buildcfg.GOARM.Version)\n \tfor _, goarm := range []int{5, 6, 7} {\n \t\tt.Logf(\"GOARM=%d\", goarm)\n-\t\tbuildcfg.GOARM = goarm\n+\t\tbuildcfg.GOARM.Version = goarm\n \t\ttestEndToEnd(t, \"arm\", \"arm\")\n \t\tif goarm == 6 {\n \t\t\ttestEndToEnd(t, \"arm\", \"armv6\")\ndiff --git a/src/cmd/compile/internal/arm/galign.go b/src/cmd/compile/internal/arm/galign.go\nindex 23e52bacbf..43d811832e 100644\n--- a/src/cmd/compile/internal/arm/galign.go\n+++ b/src/cmd/compile/internal/arm/galign.go\n@@ -15,7 +15,7 @@ func Init(arch *ssagen.ArchInfo) {\n \tarch.LinkArch = &arm.Linkarm\n \tarch.REGSP = arm.REGSP\n \tarch.MAXWIDTH = (1 << 32) - 1\n-\tarch.SoftFloat = buildcfg.GOARM == 5\n+\tarch.SoftFloat = buildcfg.GOARM.SoftFloat\n \tarch.ZeroRange = zerorange\n \tarch.Ginsnop = ginsnop\n \ndiff --git a/src/cmd/compile/internal/arm/ssa.go b/src/cmd/compile/internal/arm/ssa.go\nindex 7fcbb4d024..638ed3ed4e 100644\n--- a/src/cmd/compile/internal/arm/ssa.go\n+++ b/src/cmd/compile/internal/arm/ssa.go\n@@ -289,7 +289,7 @@ func ssaGenValue(s *ssagen.State, v *ssa.Value) {\n \tcase ssa.OpARMANDconst, ssa.OpARMBICconst:\n \t\t// try to optimize ANDconst and BICconst to BFC, which saves bytes and ticks\n \t\t// BFC is only available on ARMv7, and its result and source are in the same register\n-\t\tif buildcfg.GOARM == 7 && v.Reg() == v.Args[0].Reg() {\n+\t\tif buildcfg.GOARM.Version == 7 && v.Reg() == v.Args[0].Reg() {\n \t\t\tvar val uint32\n \t\t\tif v.Op == ssa.OpARMANDconst {\n \t\t\t\tval = ^uint32(v.AuxInt)\n@@ -646,7 +646,7 @@ func ssaGenValue(s *ssagen.State, v *ssa.Value) {\n \t\t\tdefault:\n \t\t\t}\n \t\t}\n-\t\tif buildcfg.GOARM >= 6 {\n+\t\tif buildcfg.GOARM.Version >= 6 {\n \t\t\t// generate more efficient \"MOVB/MOVBU/MOVH/MOVHU Reg@>0, Reg\" on ARMv6 & ARMv7\n \t\t\tgenshift(s, v, v.Op.Asm(), 0, v.Args[0].Reg(), v.Reg(), arm.SHIFT_RR, 0)\n \t\t\treturn\ndiff --git a/src/cmd/compile/internal/ssa/_gen/ARM.rules b/src/cmd/compile/internal/ssa/_gen/ARM.rules\nindex a60afb000a..ed0ed80afa 100644\n--- a/src/cmd/compile/internal/ssa/_gen/ARM.rules\n+++ b/src/cmd/compile/internal/ssa/_gen/ARM.rules\n@@ -66,17 +66,17 @@\n \n // count trailing zero for ARMv5 and ARMv6\n // 32 - CLZ(x&-x - 1)\n-(Ctz32 <t> x) && buildcfg.GOARM<=6 =>\n+(Ctz32 <t> x) && buildcfg.GOARM.Version<=6 =>\n \t(RSBconst [32] (CLZ <t> (SUBconst <t> (AND <t> x (RSBconst <t> [0] x)) [1])))\n-(Ctz16 <t> x) && buildcfg.GOARM<=6 =>\n+(Ctz16 <t> x) && buildcfg.GOARM.Version<=6 =>\n \t(RSBconst [32] (CLZ <t> (SUBconst <typ.UInt32> (AND <typ.UInt32> (ORconst <typ.UInt32> [0x10000] x) (RSBconst <typ.UInt32> [0] (ORconst <typ.UInt32> [0x10000] x))) [1])))\n-(Ctz8 <t> x) && buildcfg.GOARM<=6 =>\n+(Ctz8 <t> x) && buildcfg.GOARM.Version<=6 =>\n \t(RSBconst [32] (CLZ <t> (SUBconst <typ.UInt32> (AND <typ.UInt32> (ORconst <typ.UInt32> [0x100] x) (RSBconst <typ.UInt32> [0] (ORconst <typ.UInt32> [0x100] x))) [1])))\n \n // count trailing zero for ARMv7\n-(Ctz32 <t> x) && buildcfg.GOARM==7 => (CLZ <t> (RBIT <t> x))\n-(Ctz16 <t> x) && buildcfg.GOARM==7 => (CLZ <t> (RBIT <typ.UInt32> (ORconst <typ.UInt32> [0x10000] x)))\n-(Ctz8 <t> x) && buildcfg.GOARM==7 => (CLZ <t> (RBIT <typ",
+   "ms": 552,
+   "seq": 22,
+   "t": 14.178
+  },
+  {
+   "type": "tool_start",
+   "step": 7,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "e6b154defb"
+   },
+   "seq": 23,
+   "t": 14.178
+  },
+  {
+   "type": "tool_result",
+   "step": 7,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "e6b154defb"
+   },
+   "output": "commit e6b154defba046609b6a36313298cfc207945df7\nAuthor: Andrei Matei <andreimatei1@gmail.com>\nDate:   Mon Jun 5 19:14:01 2023 -0400\n\n    ssa: clarify semantics of ID-to-PC translation function\n    \n    Make it clear that the `block` argument is not always used, and stop\n    passing it in a case where it didn't really make sense - at the end of a\n    function.\n    \n    Change-Id: I2fa86bed6ceb53a1b1cbfda5c3392e7e9da9579d\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/502115\n    TryBot-Result: Gopher Robot <gobot@golang.org>\n    Reviewed-by: Than McIntosh <thanm@google.com>\n    Run-TryBot: David Chase <drchase@google.com>\n    Reviewed-by: David Chase <drchase@google.com>\n---\n src/cmd/compile/internal/ssa/debug.go  | 7 +++++--\n src/cmd/compile/internal/ssagen/ssa.go | 6 +++---\n 2 files changed, 8 insertions(+), 5 deletions(-)\n\ndiff --git a/src/cmd/compile/internal/ssa/debug.go b/src/cmd/compile/internal/ssa/debug.go\nindex 7e0e1f34a8..05a72787f3 100644\n--- a/src/cmd/compile/internal/ssa/debug.go\n+++ b/src/cmd/compile/internal/ssa/debug.go\n@@ -42,7 +42,10 @@ type FuncDebug struct {\n \tOptDcl []*ir.Name\n \n \t// Filled in by the user. Translates Block and Value ID to PC.\n-\tGetPC func(ID, ID) int64\n+\t//\n+\t// NOTE: block is only used if value is BlockStart.ID or BlockEnd.ID.\n+\t// Otherwise, it is ignored.\n+\tGetPC func(block, value ID) int64\n }\n \n type BlockDebug struct {\n@@ -1368,7 +1371,7 @@ func (state *debugState) buildLocationLists(blockLocs []*BlockDebug) {\n \n \t// Flush any leftover entries live at the end of the last block.\n \tfor varID := range state.lists {\n-\t\tstate.writePendingEntry(VarID(varID), state.f.Blocks[len(state.f.Blocks)-1].ID, FuncEnd.ID)\n+\t\tstate.writePendingEntry(VarID(varID), -1, FuncEnd.ID)\n \t\tlist := state.lists[varID]\n \t\tif state.loggingLevel > 0 {\n \t\t\tif len(list) == 0 {\ndiff --git a/src/cmd/compile/internal/ssagen/ssa.go b/src/cmd/compile/internal/ssagen/ssa.go\nindex 8d1e30e1e6..45bf0e6dc4 100644\n--- a/src/cmd/compile/internal/ssagen/ssa.go\n+++ b/src/cmd/compile/internal/ssagen/ssa.go\n@@ -7578,9 +7578,9 @@ func genssa(f *ssa.Func, pp *objw.Progs) {\n \t\tfor i, b := range f.Blocks {\n \t\t\tidToIdx[b.ID] = i\n \t\t}\n-\t\t// Note that at this moment, Prog.Pc is a sequence number; it's\n-\t\t// not a real PC until after assembly, so this mapping has to\n-\t\t// be done later.\n+\t\t// Register a callback that will be used later to fill in PCs into location\n+\t\t// lists. At the moment, Prog.Pc is a sequence number; it's not a real PC\n+\t\t// until after assembly, so the translation needs to be deferred.\n \t\tdebugInfo.GetPC = func(b, v ssa.ID) int64 {\n \t\t\tswitch v {\n \t\t\tcase ssa.BlockStart.ID:\n",
+   "ms": 533,
+   "seq": 24,
+   "t": 14.711
+  },
+  {
+   "type": "tool_start",
+   "step": 8,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "752379113b"
+   },
+   "seq": 25,
+   "t": 14.711
+  },
+  {
+   "type": "tool_result",
+   "step": 8,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "752379113b"
+   },
+   "output": "commit 752379113b7c3e2170f790ec8b26d590defc71d1\nAuthor: Cherry Mui <cherryyz@google.com>\nDate:   Sun Nov 19 10:24:22 2023 -0500\n\n    runtime/race: update race syso for PPC64LE\n    \n    Following CL 543035, this CL updates race syso for Linux/PPC64LE.\n    Now we have update all of them (except OpenBSD).\n    \n    For #61395.\n    Fixes #62624.\n    \n    Change-Id: I9e1d758355114a50ff206e5d78dc4ea8a06367d8\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/543397\n    Run-TryBot: Cherry Mui <cherryyz@google.com>\n    Reviewed-by: Than McIntosh <thanm@google.com>\n    Reviewed-by: Mauri de Souza Meneguzzo <mauri870@gmail.com>\n    TryBot-Result: Gopher Robot <gobot@golang.org>\n---\n src/runtime/race/README                  |   2 +-\n src/runtime/race/race_linux_ppc64le.syso | Bin 669736 -> 727720 bytes\n 2 files changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/src/runtime/race/README b/src/runtime/race/README\nindex 75484f71eb..47c51ca9c1 100644\n--- a/src/runtime/race/README\n+++ b/src/runtime/race/README\n@@ -13,5 +13,5 @@ internal/amd64v1/race_windows.syso built with LLVM 51bfeff0e4b0757ff773da6882f4d\n internal/amd64v3/race_linux.syso built with LLVM 51bfeff0e4b0757ff773da6882f4d538996c9b04 and Go e7d582b55dda36e76ce4d0ce770139ca0915b7c5.\n race_darwin_arm64.syso built with LLVM 51bfeff0e4b0757ff773da6882f4d538996c9b04 and Go e7d582b55dda36e76ce4d0ce770139ca0915b7c5.\n race_linux_arm64.syso built with LLVM 51bfeff0e4b0757ff773da6882f4d538996c9b04 and Go e7d582b55dda36e76ce4d0ce770139ca0915b7c5.\n-race_linux_ppc64le.syso built with LLVM 41cb504b7c4b18ac15830107431a0c1eec73a6b2 and Go 851ecea4cc99ab276109493477b2c7e30c253ea8.\n+race_linux_ppc64le.syso built with LLVM 51bfeff0e4b0757ff773da6882f4d538996c9b04 and Go e7d582b55dda36e76ce4d0ce770139ca0915b7c5.\n race_linux_s390x.syso built with LLVM 51bfeff0e4b0757ff773da6882f4d538996c9b04 and Go e7d582b55dda36e76ce4d0ce770139ca0915b7c5.\ndiff --git a/src/runtime/race/race_linux_ppc64le.syso b/src/runtime/race/race_linux_ppc64le.syso\nindex 1939f29ac0..49824a9d18 100644\nBinary files a/src/runtime/race/race_linux_ppc64le.syso and b/src/runtime/race/race_linux_ppc64le.syso differ\n",
+   "ms": 486,
+   "seq": 26,
+   "t": 15.197
+  },
+  {
+   "type": "tool_start",
+   "step": 9,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "468bc94188"
+   },
+   "seq": 27,
+   "t": 15.197
+  },
+  {
+   "type": "tool_result",
+   "step": 9,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "468bc94188"
+   },
+   "output": "commit 468bc941886ae83b8d16af5deaaf12ea5cabb05b\nAuthor: Matthew Dempsky <mdempsky@google.com>\nDate:   Mon Nov 20 06:27:20 2023 +0000\n\n    Revert \"runtime: profile contended lock calls\"\n    \n    This reverts commit go.dev/cl/528657.\n    \n    Reason for revert: broke a lot of builders.\n    \n    Change-Id: I70c33062020e997c4df67b3eaa2e886cf0da961e\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/543660\n    Reviewed-by: Than McIntosh <thanm@google.com>\n    Auto-Submit: Matthew Dempsky <mdempsky@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n---\n src/runtime/debug.go        |  11 --\n src/runtime/export_test.go  |  21 ---\n src/runtime/extern.go       |   8 --\n src/runtime/lock_futex.go   |   6 -\n src/runtime/lock_sema.go    |   4 -\n src/runtime/metrics.go      |   2 +-\n src/runtime/metrics_test.go | 308 --------------------------------------------\n src/runtime/mprof.go        | 236 +--------------------------------\n src/runtime/proc.go         |   4 +-\n src/runtime/runtime1.go     |  42 +++---\n src/runtime/runtime2.go     |   8 --\n 11 files changed, 23 insertions(+), 627 deletions(-)\n\ndiff --git a/src/runtime/debug.go b/src/runtime/debug.go\nindex 3233ce8ee7..0e61692f3d 100644\n--- a/src/runtime/debug.go\n+++ b/src/runtime/debug.go\n@@ -52,17 +52,6 @@ func NumCgoCall() int64 {\n \treturn n\n }\n \n-func totalMutexWaitTimeNanos() int64 {\n-\ttotal := sched.totalMutexWaitTime.Load()\n-\n-\ttotal += sched.totalRuntimeLockWaitTime.Load()\n-\tfor mp := (*m)(atomic.Loadp(unsafe.Pointer(&allm))); mp != nil; mp = mp.alllink {\n-\t\ttotal += mp.mLockProfile.waitTime.Load()\n-\t}\n-\n-\treturn total\n-}\n-\n // NumGoroutine returns the number of goroutines that currently exist.\n func NumGoroutine() int {\n \treturn int(gcount())\ndiff --git a/src/runtime/export_test.go b/src/runtime/export_test.go\nindex 5f0e24d4f1..d2f3563956 100644\n--- a/src/runtime/export_test.go\n+++ b/src/runtime/export_test.go\n@@ -1340,27 +1340,6 @@ func PageCachePagesLeaked() (leaked uintptr) {\n \treturn\n }\n \n-type Mutex = mutex\n-\n-var Lock = lock\n-var Unlock = unlock\n-\n-func MutexContended(l *mutex) bool {\n-\tswitch atomic.Loaduintptr(&l.key) {\n-\tcase 0: // unlocked\n-\t\treturn false\n-\tcase 1: // locked\n-\t\treturn false\n-\tdefault: // an M is sleeping\n-\t\treturn true\n-\t}\n-}\n-\n-func SemRootLock(addr *uint32) *mutex {\n-\troot := semtable.rootFor(addr)\n-\treturn &root.lock\n-}\n-\n var Semacquire = semacquire\n var Semrelease1 = semrelease1\n \ndiff --git a/src/runtime/extern.go b/src/runtime/extern.go\nindex d199720b9b..f8db296e6b 100644\n--- a/src/runtime/extern.go\n+++ b/src/runtime/extern.go\n@@ -145,14 +145,6 @@ It is a comma-separated list of name=val pairs setting these named variables:\n \trisk in that scenario. Currently not supported on Windows, plan9 or js/wasm. Setting this\n \toption for some applications can produce large traces, so use with care.\n \n-\tprofileruntimelocks: setting profileruntimelocks=1 includes call stacks related to\n-\tcontention on runtime-internal locks in the \"mutex\" profile, subject to the\n-\tMutexProfileFraction setting. The call stacks will correspond to the unlock call that\n-\treleased the lock. But instead of the value corresponding to the amount of contention that\n-\tcall stack caused, it corresponds to the amount of time the caller of unlock had to wait\n-\tin its original call to lock. A future release is expected to align those and remove this\n-\tsetting.\n-\n \tinvalidptr: invalidptr=1 (the default) causes the garbage collector and stack\n \tcopier to crash the program if an invalid pointer value (for example, 1)\n \tis found in a pointer-typed location. Setting invalidptr=0 disables this check.\ndiff --git a/src/runtime/lock_futex.go b/src/runtime/lock_futex.go\nindex b4f57d5259..cc7d465ef1 100644\n--- a/src/runtime/lock_futex.go\n+++ b/src/runtime/lock_futex.go\n@@ -71,8 +71,6 @@ func lock2(l *mutex) {\n \t// its wakeup call.\n \twait := v\n \n-\ttimer := &lockTimer{lock: l}\n-\ttimer.begin()\n \t// On uniprocessors, no point spinning.\n \t// On multiprocessors, spin for ACTIVE_SPIN attempts.\n \tspin := 0\n@@ -84,7 +82,6 @@ func lock2(l *mutex) {\n \t\tfor i := 0; i < spin; i++ {\n \t\t\tfor l.key == mutex_unlocked {\n \t\t\t\tif atomic.Cas(key32(&l.key), mutex_unlocked, wait) {\n-\t\t\t\t\ttimer.end()\n \t\t\t\t\treturn\n \t\t\t\t}\n \t\t\t}\n@@ -95,7 +92,6 @@ func lock2(l *mutex) {\n \t\tfor i := 0; i < passive_spin; i++ {\n \t\t\tfor l.key == mutex_unlocked {\n \t\t\t\tif atomic.Cas(key32(&l.key), mutex_unlocked, wait) {\n-\t\t\t\t\ttimer.end()\n \t\t\t\t\treturn\n \t\t\t\t}\n \t\t\t}\n@@ -105,7 +101,6 @@ func lock2(l *mutex) {\n \t\t// Sleep.\n \t\tv = atomic.Xchg(key32(&l.key), mutex_sleeping)\n \t\tif v == mutex_unlocked {\n-\t\t\ttimer.end()\n \t\t\treturn\n \t\t}\n \t\twait = mutex_sleeping\n@@ -127,7 +122,6 @@ func unlock2(l *mutex) {\n \t}\n \n \tgp := getg()\n-\tgp.m.mLockProfile.recordUnlock(l)\n \tgp.m.locks--\n \tif gp.m.locks < 0 {\n \t\tthrow(\"runtime\u00b7unlock: lock count\")\ndiff --git a/src/runtime/lock_sema.go b/src/runtime/lock_sema.go\nindex 84cd344db8..9afba08b0b 100644\n--- a/src/runtime/lock_sema.go\n+++ b/src/runtime/lock_sema.go\n@@ -48,8 +48,6 @@ func lock2(l *mutex) {\n \t}\n \tsemacreate(gp.m)\n \n-\ttimer := &lockTimer{lock: l}\n-\ttimer.begin()\n \t// On uniprocessor's, no point spinning.\n \t// On multiprocessors, spin for ACTIVE_SPIN attempts.\n \tspin := 0\n@@ -62,7 +60,6 @@ Loop:\n \t\tif v&locked == 0 {\n \t\t\t// Unlocked. Try to lock.\n \t\t\tif atomic.Casuintptr(&l.key, v, v|locked) {\n-\t\t\t\ttimer.end()\n \t\t\t\treturn\n \t\t\t}\n \t\t\ti = 0\n@@ -122,7 +119,6 @@ func unlock2(l *mutex) {\n \t\t\t}\n \t\t}\n \t}\n-\tgp.m.mLockProfile.recordUnlock(l)\n \tgp.m.locks--\n \tif gp.m.locks < 0 {\n \t\tthrow(\"runtime\u00b7unlock: lock count\")\ndiff --git a/src/runtime/metrics.go b/src/runtime/metrics.go\nindex f97a3804ab..4bd167135d 100644\n--- a/src/runtime/metrics.go\n+++ b/src/runtime/metrics.go\n@@ -470,7 +470,7 @@ func initMetrics() {\n \t\t\"/sync/mutex/wait/total:seconds\": {\n \t\t\tcompute: func(_ *statAggregate, out *metricValue) {\n \t\t\t\tout.kind = metricKindFloat64\n-\t\t\t\tout.scalar = float64bits(nsToSec(totalMutexWaitTimeNanos()))\n+\t\t\t\tout.scalar = float64",
+   "ms": 569,
+   "seq": 28,
+   "t": 15.767
+  },
+  {
+   "type": "tool_start",
+   "step": 10,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "0709f1bb00"
+   },
+   "seq": 29,
+   "t": 15.767
+  },
+  {
+   "type": "tool_result",
+   "step": 10,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "0709f1bb00"
+   },
+   "output": "commit 0709f1bb00287371da61a1fc94f6e2a086aa0f29\nAuthor: Matthew Dempsky <mdempsky@google.com>\nDate:   Sun Nov 19 20:18:50 2023 -0800\n\n    cmd/compile/internal/ir: add CallExpr.GoDefer\n    \n    The devirtualizer and inliner both want to recognize call expressions\n    that are part of a go or defer statement. This CL refactors them to\n    use a single CallExpr.GoDefer flag, which gets set during\n    normalization of go/defer statements during typecheck.\n    \n    While here, drop some OCALLMETH assertions. Typecheck has been\n    responsible for desugaring them into OCALLFUNC for a while now, and\n    ssagen will check this again for us later anyway.\n    \n    Change-Id: I3fc370f4417431aae97239313da6fe523f512a2e\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/543657\n    Reviewed-by: Than McIntosh <thanm@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Auto-Submit: Matthew Dempsky <mdempsky@google.com>\n---\n .../compile/internal/devirtualize/devirtualize.go  | 30 +++++++++---------\n src/cmd/compile/internal/inline/inl.go             | 16 +---------\n src/cmd/compile/internal/ir/expr.go                |  3 +-\n src/cmd/compile/internal/typecheck/stmt.go         | 36 ++++++++++++----------\n 4 files changed, 38 insertions(+), 47 deletions(-)\n\ndiff --git a/src/cmd/compile/internal/devirtualize/devirtualize.go b/src/cmd/compile/internal/devirtualize/devirtualize.go\nindex 7b3a869d8e..b5e55c6d48 100644\n--- a/src/cmd/compile/internal/devirtualize/devirtualize.go\n+++ b/src/cmd/compile/internal/devirtualize/devirtualize.go\n@@ -23,24 +23,10 @@ import (\n func Static(fn *ir.Func) {\n \tir.CurFunc = fn\n \n-\t// For promoted methods (including value-receiver methods promoted to pointer-receivers),\n-\t// the interface method wrapper may contain expressions that can panic (e.g., ODEREF, ODOTPTR, ODOTINTER).\n-\t// Devirtualization involves inlining these expressions (and possible panics) to the call site.\n-\t// This normally isn't a problem, but for go/defer statements it can move the panic from when/where\n-\t// the call executes to the go/defer statement itself, which is a visible change in semantics (e.g., #52072).\n-\t// To prevent this, we skip devirtualizing calls within go/defer statements altogether.\n-\tgoDeferCall := make(map[*ir.CallExpr]bool)\n \tir.VisitList(fn.Body, func(n ir.Node) {\n \t\tswitch n := n.(type) {\n-\t\tcase *ir.GoDeferStmt:\n-\t\t\tif call, ok := n.Call.(*ir.CallExpr); ok {\n-\t\t\t\tgoDeferCall[call] = true\n-\t\t\t}\n-\t\t\treturn\n \t\tcase *ir.CallExpr:\n-\t\t\tif !goDeferCall[n] {\n-\t\t\t\tstaticCall(n)\n-\t\t\t}\n+\t\t\tstaticCall(n)\n \t\t}\n \t})\n }\n@@ -48,6 +34,20 @@ func Static(fn *ir.Func) {\n // staticCall devirtualizes the given call if possible when the concrete callee\n // is available statically.\n func staticCall(call *ir.CallExpr) {\n+\t// For promoted methods (including value-receiver methods promoted\n+\t// to pointer-receivers), the interface method wrapper may contain\n+\t// expressions that can panic (e.g., ODEREF, ODOTPTR,\n+\t// ODOTINTER). Devirtualization involves inlining these expressions\n+\t// (and possible panics) to the call site. This normally isn't a\n+\t// problem, but for go/defer statements it can move the panic from\n+\t// when/where the call executes to the go/defer statement itself,\n+\t// which is a visible change in semantics (e.g., #52072). To prevent\n+\t// this, we skip devirtualizing calls within go/defer statements\n+\t// altogether.\n+\tif call.GoDefer {\n+\t\treturn\n+\t}\n+\n \tif call.Op() != ir.OCALLINTER {\n \t\treturn\n \t}\ndiff --git a/src/cmd/compile/internal/inline/inl.go b/src/cmd/compile/internal/inline/inl.go\nindex 2677ae3086..d89be8437d 100644\n--- a/src/cmd/compile/internal/inline/inl.go\n+++ b/src/cmd/compile/internal/inline/inl.go\n@@ -845,15 +845,6 @@ func inlnode(callerfn *ir.Func, n ir.Node, bigCaller bool, inlCalls *[]*ir.Inlin\n \t}\n \n \tswitch n.Op() {\n-\tcase ir.ODEFER, ir.OGO:\n-\t\tn := n.(*ir.GoDeferStmt)\n-\t\tswitch call := n.Call; call.Op() {\n-\t\tcase ir.OCALLMETH:\n-\t\t\tbase.FatalfAt(call.Pos(), \"OCALLMETH missed by typecheck\")\n-\t\tcase ir.OCALLFUNC:\n-\t\t\tcall := call.(*ir.CallExpr)\n-\t\t\tcall.NoInline = true\n-\t\t}\n \tcase ir.OTAILCALL:\n \t\tn := n.(*ir.TailCallStmt)\n \t\tn.Call.NoInline = true // Not inline a tail call for now. Maybe we could inline it just like RETURN fn(arg)?\n@@ -862,8 +853,6 @@ func inlnode(callerfn *ir.Func, n ir.Node, bigCaller bool, inlCalls *[]*ir.Inlin\n \t// so escape analysis can avoid more heapmoves.\n \tcase ir.OCLOSURE:\n \t\treturn n\n-\tcase ir.OCALLMETH:\n-\t\tbase.FatalfAt(n.Pos(), \"OCALLMETH missed by typecheck\")\n \tcase ir.OCALLFUNC:\n \t\tn := n.(*ir.CallExpr)\n \t\tif n.Fun.Op() == ir.OMETHEXPR {\n@@ -889,12 +878,9 @@ func inlnode(callerfn *ir.Func, n ir.Node, bigCaller bool, inlCalls *[]*ir.Inlin\n \t// transmogrify this node itself unless inhibited by the\n \t// switch at the top of this function.\n \tswitch n.Op() {\n-\tcase ir.OCALLMETH:\n-\t\tbase.FatalfAt(n.Pos(), \"OCALLMETH missed by typecheck\")\n-\n \tcase ir.OCALLFUNC:\n \t\tcall := n.(*ir.CallExpr)\n-\t\tif call.NoInline {\n+\t\tif call.GoDefer || call.NoInline {\n \t\t\tbreak\n \t\t}\n \t\tif base.Flag.LowerM > 3 {\ndiff --git a/src/cmd/compile/internal/ir/expr.go b/src/cmd/compile/internal/ir/expr.go\nindex ca2a2d5008..1bf9a15ae0 100644\n--- a/src/cmd/compile/internal/ir/expr.go\n+++ b/src/cmd/compile/internal/ir/expr.go\n@@ -190,7 +190,8 @@ type CallExpr struct {\n \tRType     Node    `mknode:\"-\"` // see reflectdata/helpers.go\n \tKeepAlive []*Name // vars to be kept alive until call returns\n \tIsDDD     bool\n-\tNoInline  bool\n+\tGoDefer   bool // whether this call is part of a go or defer statement\n+\tNoInline  bool // whether this call must not be inlined\n }\n \n func NewCallExpr(pos src.XPos, op Op, fun Node, args []Node) *CallExpr {\ndiff --git a/src/cmd/compile/internal/typecheck/stmt.go b/src/cmd/compile/internal/typecheck/stmt.go\nindex e54d5256e6..8d792485d8 100644\n--- a/src/cmd/compile/internal/typecheck/stmt.go\n+++ b/src/cmd/compile/internal/typecheck/stmt.go\n@@ -198,32 +198,36 @@ func tcFor(n *ir.ForStmt) ir.Node {\n \t",
+   "ms": 516,
+   "seq": 30,
+   "t": 16.283
+  },
+  {
+   "type": "tool_start",
+   "step": 11,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "d33ad2d8f3"
+   },
+   "seq": 31,
+   "t": 16.283
+  },
+  {
+   "type": "tool_result",
+   "step": 11,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "d33ad2d8f3"
+   },
+   "output": "commit d33ad2d8f357d83dfdc14c3358e3956aac76a9b0\nAuthor: Jes Cok <xigua67damn@gmail.com>\nDate:   Wed Nov 15 13:08:23 2023 +0000\n\n    syscall: support O_SYNC flag for os.OpenFile on windows\n    \n    os.OpenFile on windows did not use the O_SYNC flag. This meant\n    that even if the user set O_SYNC, os.OpenFile would ignore it.\n    \n    This change adds a new flag FILE_FLAG_WRITE_THROUGH, which is\n    the equivalent of O_SYNC flag on Linux and is documented in\n    https://docs.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilea\n    \n    Fixes #35358\n    \n    Change-Id: Ib338caed5bb2f215723bfe30a2551a83998d92c9\n    GitHub-Last-Rev: 82c6275cb49602d7903b2bff7d60b7c772a5d91a\n    GitHub-Pull-Request: golang/go#64027\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/541015\n    Reviewed-by: Than McIntosh <thanm@google.com>\n    Reviewed-by: Emmanuel Odeke <emmanuel@orijtech.com>\n    Run-TryBot: Jes Cok <xigua67damn@gmail.com>\n    TryBot-Result: Gopher Robot <gobot@golang.org>\n    Reviewed-by: David Chase <drchase@google.com>\n    Reviewed-by: Quim Muntal <quimmuntal@gmail.com>\n---\n src/syscall/syscall_windows.go | 4 ++++\n 1 file changed, 4 insertions(+)\n\ndiff --git a/src/syscall/syscall_windows.go b/src/syscall/syscall_windows.go\nindex 33876c7fe0..d13acc5c44 100644\n--- a/src/syscall/syscall_windows.go\n+++ b/src/syscall/syscall_windows.go\n@@ -409,6 +409,10 @@ func Open(path string, mode int, perm uint32) (fd Handle, err error) {\n \t\t// Necessary for opening directory handles.\n \t\tattrs |= FILE_FLAG_BACKUP_SEMANTICS\n \t}\n+\tif mode&O_SYNC != 0 {\n+\t\tconst _FILE_FLAG_WRITE_THROUGH = 0x80000000\n+\t\tattrs |= _FILE_FLAG_WRITE_THROUGH\n+\t}\n \treturn CreateFile(pathp, access, sharemode, sa, createmode, attrs, 0)\n }\n \n",
+   "ms": 490,
+   "seq": 32,
+   "t": 16.774
+  },
+  {
+   "type": "tool_start",
+   "step": 12,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "28a8896d57"
+   },
+   "seq": 33,
+   "t": 16.774
+  },
+  {
+   "type": "tool_result",
+   "step": 12,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "28a8896d57"
+   },
+   "output": "commit 28a8896d57f315b241b77eff26d9302cfe88c13b\nAuthor: Matthew Dempsky <mdempsky@google.com>\nDate:   Sun Nov 19 21:00:17 2023 -0800\n\n    cmd/compile/internal/inline: allow inlining of checkptr arguments\n    \n    The early return here is meant to suppress inlining of the function\n    call itself. However, it also suppresses recursing to visit the call\n    arguments, which are safe to inline.\n    \n    Change-Id: I75887574c00931cb622277d04a822bc84c29bfa2\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/543658\n    Auto-Submit: Matthew Dempsky <mdempsky@google.com>\n    Reviewed-by: Than McIntosh <thanm@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n---\n src/cmd/compile/internal/inline/inl.go           |  2 +-\n test/fixedbugs/{issue35073.go => issue35073a.go} |  0\n test/fixedbugs/issue35073b.go                    | 23 +++++++++++++++++++++++\n 3 files changed, 24 insertions(+), 1 deletion(-)\n\ndiff --git a/src/cmd/compile/internal/inline/inl.go b/src/cmd/compile/internal/inline/inl.go\nindex d89be8437d..d808c438ca 100644\n--- a/src/cmd/compile/internal/inline/inl.go\n+++ b/src/cmd/compile/internal/inline/inl.go\n@@ -863,7 +863,7 @@ func inlnode(callerfn *ir.Func, n ir.Node, bigCaller bool, inlCalls *[]*ir.Inlin\n \t\t\t\tif base.Debug.Checkptr != 0 {\n \t\t\t\t\tswitch types.ReflectSymName(s) {\n \t\t\t\t\tcase \"Value.UnsafeAddr\", \"Value.Pointer\":\n-\t\t\t\t\t\treturn n\n+\t\t\t\t\t\tn.NoInline = true\n \t\t\t\t\t}\n \t\t\t\t}\n \t\t\t}\ndiff --git a/test/fixedbugs/issue35073.go b/test/fixedbugs/issue35073a.go\nsimilarity index 100%\nrename from test/fixedbugs/issue35073.go\nrename to test/fixedbugs/issue35073a.go\ndiff --git a/test/fixedbugs/issue35073b.go b/test/fixedbugs/issue35073b.go\nnew file mode 100644\nindex 0000000000..8cdc6c184d\n--- /dev/null\n+++ b/test/fixedbugs/issue35073b.go\n@@ -0,0 +1,23 @@\n+// errorcheck -0 -d=checkptr -m\n+\n+// Copyright 2020 The Go Authors. All rights reserved.\n+// Use of this source code is governed by a BSD-style\n+// license that can be found in the LICENSE file.\n+\n+// Test that we can inline the receiver arguments for\n+// reflect.Value.UnsafeAddr/Pointer, even in checkptr mode.\n+\n+package main\n+\n+import (\n+\t\"reflect\"\n+\t\"unsafe\"\n+)\n+\n+func main() {\n+\tn := 10                      // ERROR \"moved to heap: n\"\n+\tm := make(map[string]string) // ERROR \"moved to heap: m\" \"make\\(map\\[string\\]string\\) escapes to heap\"\n+\n+\t_ = unsafe.Pointer(reflect.ValueOf(&n).Elem().UnsafeAddr()) // ERROR \"inlining call\"\n+\t_ = unsafe.Pointer(reflect.ValueOf(&m).Elem().Pointer())    // ERROR \"inlining call\"\n+}\n",
+   "ms": 525,
+   "seq": 34,
+   "t": 17.3
   },
   {
    "type": "thinking_started",
    "turn": 4,
-   "seq": 17,
-   "t": 11.579
+   "seq": 35,
+   "t": 17.3
   },
   {
    "type": "verdict",
@@ -602,14 +896,24 @@
     "root_cause": "6382893890 adds the ChaCha8 generator, with assembly for amd64 and arm64 and a generic implementation everywhere else. The failures are on exactly the platforms that use the generic path, and the big-endian ones point to a byte-order bug in it.",
     "offending_sha": "6382893890b82bbc0439eade5b132d9d1b3fb3a7",
     "confidence": 0.8,
-    "reasoning": "The ranker's shortlist missed it: none of its twelve commits adds code that differs by architecture. File history on math/rand/v2 found the commit that does, and its platform split matches the failure pattern exactly.",
+    "reasoning": "All twelve shortlisted commits were read. Two add a generic fallback for architectures without assembly. The ranker's top pick is never compiled on riscv64, so it can't explain the failure there; this one runs on every failing platform.",
     "evidence": [
      "Failures only on big-endian platforms and riscv64, not amd64 or arm64",
      "6382893890 ships assembly for amd64 and arm64 and a generic fallback",
-     "None of the shortlisted commits changes per-architecture code"
+     "237715cf7c, the other fallback, has a build tag that leaves out riscv64"
     ],
     "ruled_out": [
-     "1d187fd0be: comment grammar fixes only"
+     "237715cf7c: generic atomics, but not built for riscv64",
+     "2551fffd2c: wording of a panic message in slices",
+     "1d187fd0be: comment grammar fixes only",
+     "0b90c7d445: cmd/go module-fetch bookkeeping",
+     "ee6b34797b: a floating-point option for ARM, which isn't failing",
+     "e6b154defb: clarifies a compiler debug-info function; architecture-independent",
+     "752379113b: updates the race detector binary for ppc64le, a little-endian platform",
+     "468bc94188: reverts lock profiling; removes code rather than adding platform paths",
+     "0709f1bb00: compiler IR refactor; architecture-independent",
+     "d33ad2d8f3: a Windows-only syscall flag",
+     "28a8896d57: inlining of checkptr calls; architecture-independent"
     ],
     "runbook_ids": [],
     "remediation": [
@@ -620,14 +924,14 @@
     "needs_human": false,
     "source": "agent"
    },
-   "seq": 18,
-   "t": 13.58
+   "seq": 36,
+   "t": 19.302
   },
   {
    "type": "done",
    "model": "claude-sonnet-5 (SCRIPTED STAND-IN)",
-   "duration_s": 13.6,
-   "tool_calls": 4,
+   "duration_s": 19.3,
+   "tool_calls": 13,
    "usage": null,
    "cost_usd": null,
    "source": "agent",
@@ -674,14 +978,14 @@
      "type": "section",
      "text": {
       "type": "mrkdwn",
-      "text": "*Suspected root cause* \u2014 confidence \u25b0\u25b0\u25b0\u25b0\u25b1 80%\n6382893890 adds the ChaCha8 generator, with assembly for amd64 and arm64 and a generic implementation everywhere else. The failures are on exactly the platforms that use the generic path, and the big-endian ones point to a byte-order bug in it.\n\n*Offending commit:* `6382893890`\nThe ranker's shortlist missed it: none of its twelve commits adds code that differs by architecture. File history on math/rand/v2 found the commit that does, and its platform split matches the failure pattern exactly."
+      "text": "*Suspected root cause* \u2014 confidence \u25b0\u25b0\u25b0\u25b0\u25b1 80%\n6382893890 adds the ChaCha8 generator, with assembly for amd64 and arm64 and a generic implementation everywhere else. The failures are on exactly the platforms that use the generic path, and the big-endian ones point to a byte-order bug in it.\n\n*Offending commit:* `6382893890`\nAll twelve shortlisted commits were read. Two add a generic fallback for architectures without assembly. The ranker's top pick is never compiled on riscv64, so it can't explain the failure there; this one runs on every failing platform."
      }
     },
     {
      "type": "section",
      "text": {
       "type": "mrkdwn",
-      "text": "*Evidence*\n\u2022 Failures only on big-endian platforms and riscv64, not amd64 or arm64\n\u2022 6382893890 ships assembly for amd64 and arm64 and a generic fallback\n\u2022 None of the shortlisted commits changes per-architecture code"
+      "text": "*Evidence*\n\u2022 Failures only on big-endian platforms and riscv64, not amd64 or arm64\n\u2022 6382893890 ships assembly for amd64 and arm64 and a generic fallback\n\u2022 237715cf7c, the other fallback, has a build tag that leaves out riscv64"
      }
     },
     {
@@ -703,14 +1007,14 @@
      "elements": [
       {
        "type": "mrkdwn",
-       "text": "4 tool calls \u00b7 13.6s to diagnosis \u00b7 12 commits correlated \u00b7 source: scripted stand-in"
+       "text": "13 tool calls \u00b7 19.3s to diagnosis \u00b7 12 commits correlated \u00b7 source: scripted stand-in"
       }
      ]
     }
    ],
-   "report_md": "# INC-20231120-12ff16 \u2014 go: Causes failures on big endian platforms and riscv64.\n\n**SEV2** \u00b7 **DIAGNOSED** \u00b7 fired 2023-11-20T17:39:03+00:00 \u00b7 diagnosed in 13.6s (4 tool calls)\n\n## Summary\n\n6382893890 adds the ChaCha8 generator, with assembly for amd64 and arm64 and a generic implementation everywhere else. The failures are on exactly the platforms that use the generic path, and the big-endian ones point to a byte-order bug in it.\n\n**Offending commit:** `6382893890` \u00b7 **Confidence:** 80% (high)\n\n## Impact\n\n| Metric | Value |\n| --- | --- |\n| Users affected | ~0 (0\u20130) |\n| Failed requests | 432,000 |\n| Duration | 720 min |\n| Error budget burned | 166.67% of the 30-day budget |\n| Blast radius | go |\n| Estimate confidence | low |\n\n_Method: no error-rate metric on the alert; assumed 10% from sev2; 100 rps x 720m sustained; reach 0 distinct users over that window (saturating toward 0/day, which is the hard ceiling); P(user hit) = 1-(1-delta)^20.0 = 87.8%; dependents contribute only their non-overlapping users, capped at 0_\n\n## Root-cause analysis\n\nThe ranker's shortlist missed it: none of its twelve commits adds code that differs by architecture. File history on math/rand/v2 found the commit that does, and its platform split matches the failure pattern exactly.\n\n### Evidence\n\n- Failures only on big-endian platforms and riscv64, not amd64 or arm64\n- 6382893890 ships assembly for amd64 and arm64 and a generic fallback\n- None of the shortlisted commits changes per-architecture code\n\n### Candidates ruled out\n\n- 1d187fd0be: comment grammar fixes only\n\n## Correlated commits\n\n| # | Commit | Authored | Author | Score | Subject |\n| --- | --- | --- | --- | --- | --- |\n| 1 | `1d187fd0be` | 2023-11-18 11:58 | Ville Skytt\u00e4 | 0.3711 | src: a/an grammar fixes |\n| 2 | `d33ad2d8f3` | 2023-11-15 13:08 | Jes Cok | 0.3626 | syscall: support O_SYNC flag for os.OpenFile on windows |\n| 3 | `468bc94188` | 2023-11-20 06:27 | Matthew Dempsky | 0.3604 | Revert \"runtime: profile contended lock calls\" |\n| 4 | `752379113b` | 2023-11-19 10:24 | Cherry Mui | 0.3339 | runtime/race: update race syso for PPC64LE |\n| 5 | `ee6b34797b` | 2023-07-29 18:25 | Ludi Rehak | 0.3264 | all: add floating point option for ARM targets |\n| 6 | `e6b154defb` | 2023-06-05 19:14 | Andrei Matei | 0.3101 | ssa: clarify semantics of ID-to-PC translation function |\n| 7 | `28a8896d57` | 2023-11-19 21:00 | Matthew Dempsky | 0.2804 | cmd/compile/internal/inline: allow inlining of checkptr arguments |\n| 8 | `0709f1bb00` | 2023-11-19 20:18 | Matthew Dempsky | 0.2493 | cmd/compile/internal/ir: add CallExpr.GoDefer |\n| 9 | `95712fe70b` | 2023-11-19 22:01 | Matthew Dempsky | 0.2321 | cmd/compile/internal/inline: remove useless code |\n| 10 | `0b31a46f1f` | 2023-09-12 15:44 | Rhys Hiltner | 0.1854 | runtime: profile contended lock calls |\n\n## Remediation\n\n1. Revert 6382893890\n2. Add a big-endian builder run to the ChaCha8 tests before re-landing\n\n```bash\ngit revert --no-edit 6382893890\n```\n\n## Investigation trace\n\n| Step | Tool | Arguments | Result |\n| --- | --- | --- | --- |\n| 1 | `get_commit_diff` (855ms) | `{\"sha\": \"1d187fd0be\"}` | commit 1d187fd0be9cb7b79e5a4d4f389685856fe8e065 Author: Ville Skytt\u00e4 <ville.skyt |\n| 2 | `get_file_history` (391ms) | `{\"path\": \"src/math/rand/v2\", \"limit\": 6}` | 6382893890 2023-08-05T23:18:31-04:00 Russ Cox math/rand/v2: add ChaCha8 8abde68f |\n| 3 | `get_commit_diff` (774ms) | `{\"sha\": \"6382893890\"}` | commit 6382893890b82bbc0439eade5b132d9d1b3fb3a7 Author: Russ Cox <rsc@golang.org |\n| 4 | `submit_diagnosis` (0ms) | `{\"offending_sha\": \"6382893890b82bbc0439eade5b132d9d1b3fb3a7\", \"runbook_ids\": [],` | verdict recorded |\n\n## Cost\n\ncache creation input tokens: 0 \u00b7 cache read input tokens: 0 \u00b7 input tokens: 0 \u00b7 output tokens: 0 \u00b7 requests: 4 \u00b7 uncached followups: 3\n\n---\n\n_Generated by IncidentPilot \u00b7 diagnosis source: agent_",
-   "seq": 19,
-   "t": 13.58
+   "report_md": "# INC-20231120-12ff16 \u2014 go: Causes failures on big endian platforms and riscv64.\n\n**SEV2** \u00b7 **DIAGNOSED** \u00b7 fired 2023-11-20T17:39:03+00:00 \u00b7 diagnosed in 19.3s (13 tool calls)\n\n## Summary\n\n6382893890 adds the ChaCha8 generator, with assembly for amd64 and arm64 and a generic implementation everywhere else. The failures are on exactly the platforms that use the generic path, and the big-endian ones point to a byte-order bug in it.\n\n**Offending commit:** `6382893890` \u00b7 **Confidence:** 80% (high)\n\n## Impact\n\n| Metric | Value |\n| --- | --- |\n| Users affected | ~0 (0\u20130) |\n| Failed requests | 432,000 |\n| Duration | 720 min |\n| Error budget burned | 166.67% of the 30-day budget |\n| Blast radius | go |\n| Estimate confidence | low |\n\n_Method: no error-rate metric on the alert; assumed 10% from sev2; 100 rps x 720m sustained; reach 0 distinct users over that window (saturating toward 0/day, which is the hard ceiling); P(user hit) = 1-(1-delta)^20.0 = 87.8%; dependents contribute only their non-overlapping users, capped at 0_\n\n## Root-cause analysis\n\nAll twelve shortlisted commits were read. Two add a generic fallback for architectures without assembly. The ranker's top pick is never compiled on riscv64, so it can't explain the failure there; this one runs on every failing platform.\n\n### Evidence\n\n- Failures only on big-endian platforms and riscv64, not amd64 or arm64\n- 6382893890 ships assembly for amd64 and arm64 and a generic fallback\n- 237715cf7c, the other fallback, has a build tag that leaves out riscv64\n\n### Candidates ruled out\n\n- 237715cf7c: generic atomics, but not built for riscv64\n- 2551fffd2c: wording of a panic message in slices\n- 1d187fd0be: comment grammar fixes only\n- 0b90c7d445: cmd/go module-fetch bookkeeping\n- ee6b34797b: a floating-point option for ARM, which isn't failing\n- e6b154defb: clarifies a compiler debug-info function; architecture-independent\n- 752379113b: updates the race detector binary for ppc64le, a little-endian platform\n- 468bc94188: reverts lock profiling; removes code rather than adding platform paths\n- 0709f1bb00: compiler IR refactor; architecture-independent\n- d33ad2d8f3: a Windows-only syscall flag\n- 28a8896d57: inlining of checkptr calls; architecture-independent\n\n## Correlated commits\n\n| # | Commit | Authored | Author | Score | Subject |\n| --- | --- | --- | --- | --- | --- |\n| 1 | `237715cf7c` | 2023-11-18 17:52 | Mauri de Souza Meneguzzo | 0.4232 | runtime/internal/atomic: add generic implementation for And/Or |\n| 2 | `6382893890` \u2b05\ufe0e | 2023-08-05 23:18 | Russ Cox | 0.0657 | math/rand/v2: add ChaCha8 |\n| 3 | `2551fffd2c` | 2023-11-16 15:34 | go101 | 0.0276 | slices: improve Insert panic message for index out of range |\n| 4 | `1d187fd0be` | 2023-11-18 11:58 | Ville Skytt\u00e4 | 0.0275 | src: a/an grammar fixes |\n| 5 | `0b90c7d445` | 2023-11-16 17:03 | Bryan C. Mills | 0.0268 | cmd/go: use a nil *Origin to represent \"uncheckable\" |\n| 6 | `ee6b34797b` | 2023-07-29 18:25 | Ludi Rehak | 0.0259 | all: add floating point option for ARM targets |\n| 7 | `e6b154defb` | 2023-06-05 19:14 | Andrei Matei | 0.0186 | ssa: clarify semantics of ID-to-PC translation function |\n| 8 | `752379113b` | 2023-11-19 10:24 | Cherry Mui | 0.0161 | runtime/race: update race syso for PPC64LE |\n| 9 | `468bc94188` | 2023-11-20 06:27 | Matthew Dempsky | 0.0158 | Revert \"runtime: profile contended lock calls\" |\n| 10 | `0709f1bb00` | 2023-11-19 20:18 | Matthew Dempsky | 0.0157 | cmd/compile/internal/ir: add CallExpr.GoDefer |\n\n## Remediation\n\n1. Revert 6382893890\n2. Add a big-endian builder run to the ChaCha8 tests before re-landing\n\n```bash\ngit revert --no-edit 6382893890\n```\n\n## Investigation trace\n\n| Step | Tool | Arguments | Result |\n| --- | --- | --- | --- |\n| 1 | `get_commit_diff` (511ms) | `{\"sha\": \"237715cf7c\"}` | commit 237715cf7c4c2aabf6d3c04473488c1b2477f8ea Author: Mauri de Souza Meneguzzo |\n| 2 | `get_commit_diff` (499ms) | `{\"sha\": \"6382893890\"}` | commit 6382893890b82bbc0439eade5b132d9d1b3fb3a7 Author: Russ Cox <rsc@golang.org |\n| 3 | `get_commit_diff` (495ms) | `{\"sha\": \"2551fffd2c\"}` | commit 2551fffd2c06cf0655ebbbd11d9b1e70a5b2e9cb Author: go101 <tapir.liu@gmail.c |\n| 4 | `get_commit_diff` (542ms) | `{\"sha\": \"1d187fd0be\"}` | commit 1d187fd0be9cb7b79e5a4d4f389685856fe8e065 Author: Ville Skytt\u00e4 <ville.skyt |\n| 5 | `get_commit_diff` (598ms) | `{\"sha\": \"0b90c7d445\"}` | commit 0b90c7d4453bb21ec3ad4d6c5a3eebf398a89e77 Author: Bryan C. Mills <bcmills@ |\n| 6 | `get_commit_diff` (552ms) | `{\"sha\": \"ee6b34797b\"}` | commit ee6b34797b66b957fdf9b7211ee3f0b80ac57758 Author: Ludi Rehak <ludi317@gmai |\n| 7 | `get_commit_diff` (533ms) | `{\"sha\": \"e6b154defb\"}` | commit e6b154defba046609b6a36313298cfc207945df7 Author: Andrei Matei <andreimate |\n| 8 | `get_commit_diff` (486ms) | `{\"sha\": \"752379113b\"}` | commit 752379113b7c3e2170f790ec8b26d590defc71d1 Author: Cherry Mui <cherryyz@goo |\n| 9 | `get_commit_diff` (569ms) | `{\"sha\": \"468bc94188\"}` | commit 468bc941886ae83b8d16af5deaaf12ea5cabb05b Author: Matthew Dempsky <mdempsk |\n| 10 | `get_commit_diff` (516ms) | `{\"sha\": \"0709f1bb00\"}` | commit 0709f1bb00287371da61a1fc94f6e2a086aa0f29 Author: Matthew Dempsky <mdempsk |\n| 11 | `get_commit_diff` (490ms) | `{\"sha\": \"d33ad2d8f3\"}` | commit d33ad2d8f357d83dfdc14c3358e3956aac76a9b0 Author: Jes Cok <xigua67damn@gma |\n| 12 | `get_commit_diff` (525ms) | `{\"sha\": \"28a8896d57\"}` | commit 28a8896d57f315b241b77eff26d9302cfe88c13b Author: Matthew Dempsky <mdempsk |\n| 13 | `submit_diagnosis` (0ms) | `{\"offending_sha\": \"6382893890b82bbc0439eade5b132d9d1b3fb3a7\", \"runbook_ids\": [],` | verdict recorded |\n\n## Cost\n\ncache creation input tokens: 0 \u00b7 cache read input tokens: 0 \u00b7 input tokens: 0 \u00b7 output tokens: 0 \u00b7 requests: 4 \u00b7 uncached followups: 3\n\n---\n\n_Generated by IncidentPilot \u00b7 diagnosis source: agent_",
+   "seq": 37,
+   "t": 19.302
   }
  ]
 }

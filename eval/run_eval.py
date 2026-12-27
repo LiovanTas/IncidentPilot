@@ -559,7 +559,7 @@ def _overrides(config) -> dict:
     """The fields a caller may have overridden, carried into per-repo configs."""
     return {"model": config.model, "effort": config.effort,
             "prefetch_diffs": config.prefetch_diffs, "enable_read_file": config.enable_read_file,
-            "escalate_below": config.escalate_below}
+            "escalate_below": config.escalate_below, "ranker": config.ranker}
 
 
 def run_suite(suite: str, records: list[dict], arms: list[str], config, quiet: bool) -> dict | int:
@@ -604,6 +604,7 @@ def run_suite(suite: str, records: list[dict], arms: list[str], config, quiet: b
         "repo_commits": commits,
         "model": config.model if "agent" in arms else "n/a (heuristic only)",
         "effort": config.effort,
+        "ranker": config.ranker,
         "embedder": any_pilot.index.embedder.name,
         "runbook_chunks": any_pilot.index.size,
         "arms": {arm: aggregate(rows[arm], config.model) for arm in arms},
@@ -619,6 +620,8 @@ def main() -> int:
     parser.add_argument("--suite", choices=[*SUITES, "all"], default="synthetic")
     parser.add_argument("--limit", type=int, help="only run the first N incidents of each suite")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--ranker", choices=["adaptive", "static"],
+                        help="which correlation ranker to use (default: the configured one)")
     args = parser.parse_args()
 
     suites = list(SUITES) if args.suite == "all" else [args.suite]
@@ -628,7 +631,7 @@ def main() -> int:
                   file=sys.stderr)
             return 1
 
-    config = load_config()
+    config = load_config(**({"ranker": args.ranker} if args.ranker else {}))
     arms = ["heuristic"] if args.mode == "heuristic" else (
         ["agent"] if args.mode == "agent" else ["heuristic", "agent"]
     )

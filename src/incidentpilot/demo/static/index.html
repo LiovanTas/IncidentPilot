@@ -16,6 +16,10 @@
     <div>
       <span class="brand-name">IncidentPilot</span>
       <span class="brand-sub">Finds the commit behind an alert.</span>
+      <nav class="pages" aria-label="Demo pages">
+        <a href="/demo" aria-current="page">Investigate</a>
+        <a href="/demo/watch">Watch</a>
+      </nav>
     </div>
 
     <div>
@@ -24,7 +28,7 @@
         <button type="button" role="radio" data-mode="replay" aria-checked="true">Replay</button>
         <button type="button" role="radio" data-mode="live" aria-checked="false">Live</button>
       </div>
-      <p class="hint" id="mode-hint">Plays back a recorded run of the real agent. No API calls, no cost.</p>
+      <p class="hint" id="mode-hint">Plays back a saved run. No API calls, no cost.</p>
     </div>
 
     <div id="speed-field">
@@ -107,13 +111,14 @@
         <header class="board-head">
           <h2 id="log-h">Investigation</h2>
           <span class="spacer"></span>
-          <p id="log-sub">Live as Claude works</p>
+          <p id="log-sub">Every step, in order</p>
         </header>
         <ol class="steps" id="steps" aria-live="polite"></ol>
       </section>
     </div>
   </main>
 </div>
+<script src="/demo/static/board.js" defer></script>
 <script src="/demo/static/demo.js" defer></script>
 </body>
 </html>

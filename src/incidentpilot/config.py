@@ -71,6 +71,9 @@ class Config:
     # --- Correlation window ---
     lookback_hours: float = _env_float("INCIDENTPILOT_LOOKBACK_HOURS", 72.0)
     max_candidates: int = _env_int("INCIDENTPILOT_MAX_CANDIDATES", 12)
+    # adaptive (ranking.py, fitted on past reverts) or static (the original fixed weights, kept
+    # as the control arm; every agent result published so far was measured on top of it).
+    ranker: str = _env("INCIDENTPILOT_RANKER", "adaptive")
 
     # --- RAG ---
     runbook_dir: Path = _env_path("INCIDENTPILOT_RUNBOOKS", ROOT / "runbooks")
@@ -87,6 +90,15 @@ class Config:
 
     # --- Output ---
     out_dir: Path = _env_path("INCIDENTPILOT_OUT", ROOT / "out")
+
+    # --- Watching ---
+    # Incidents and everything learned from feedback live here between restarts.
+    state_path: Path = _env_path("INCIDENTPILOT_STATE", ROOT / "data/incidents.json")
+    # Set both to have `serve` pull metrics and notice incidents itself.
+    prometheus_url: str = _env("INCIDENTPILOT_PROMETHEUS", "")
+    queries_path: Path = _env_path("INCIDENTPILOT_QUERIES", ROOT / "data/queries.json")
+    # The detector opens incidents unprompted; this caps what that can spend.
+    agent_runs_per_hour: int = _env_int("INCIDENTPILOT_AGENT_RUNS_PER_HOUR", 20)
 
     # --- Webhook ---
     webhook_token: str = _env("INCIDENTPILOT_WEBHOOK_TOKEN", "")

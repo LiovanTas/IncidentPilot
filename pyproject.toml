@@ -20,6 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 voyage = ["voyageai>=0.3"]
 dev = ["pytest>=8.0"]
+eval = ["numpy>=2.0"]      # only for refitting the ranker (eval/fit_ranker.py)
 
 [project.scripts]
 incidentpilot = "incidentpilot.cli:main"
@@ -28,7 +29,7 @@ incidentpilot = "incidentpilot.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-incidentpilot = ["demo/static/*", "demo/static/fonts/*", "demo/recordings/*.json"]
+incidentpilot = ["ranker_weights.json", "demo/static/*", "demo/static/fonts/*", "demo/recordings/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

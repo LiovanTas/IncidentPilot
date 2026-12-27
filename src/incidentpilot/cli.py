@@ -83,6 +83,27 @@ def cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_watch(args: argparse.Namespace) -> int:
+    """Try the detector on recorded metrics. Reads only: nothing is stored, posted or billed."""
+    from .detect import Watcher
+    from .impact import load_topology
+    from .live import parse_samples
+
+    config = load_config()
+    with (sys.stdin if args.samples == "-" else open(args.samples, encoding="utf-8")) as lines:
+        samples = parse_samples([json.loads(line) for line in lines if line.strip()])
+    watcher, found = Watcher(load_topology(str(config.topology_path))), 0
+    for sample in samples:
+        for s in watcher.ingest([sample]):
+            found += 1
+            print(f"{s.detected_at:%Y-%m-%d %H:%M}  {s.service} {s.metric}: {s.before:.4g} -> {s.after:.4g}, "
+                  f"began {s.started_at:%H:%M} (between {s.earliest:%H:%M} and {s.latest:%H:%M})")
+    print(f"{len(samples):,} samples, {len(watcher.series)} series, {found} change(s) found")
+    for d in watcher.detections():
+        print(f"still going: {d.to_alert(samples[-1][2]).summary_line}")
+    return 0
+
+
 def cmd_demo(args: argparse.Namespace) -> int:
     import threading
     import webbrowser
@@ -186,6 +207,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_serve.add_argument("--port", type=int, default=8080)
     p_serve.add_argument("--reload", action="store_true")
     p_serve.set_defaults(func=cmd_serve)
+
+    p_watch = sub.add_parser("watch", help="run the detector over recorded metrics")
+    p_watch.add_argument("samples", help="JSON lines of service, metric, value, at; or - for stdin")
+    p_watch.set_defaults(func=cmd_watch)
 
     p_demo = sub.add_parser("demo", help="start the demo page and open it in a browser")
     p_demo.add_argument("--host", default="127.0.0.1")

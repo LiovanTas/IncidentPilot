@@ -78,12 +78,13 @@ MAX_NEEDLESS_ESCALATION = 0.10
 # be byte-identical while the experiment underneath it is not.
 #   1  repository viewed from HEAD: later history visible through file-history lookups
 #   2  repository pinned to each incident's onset, commits dated by when they landed
-REPLAY_PROTOCOL = 2
+#   3  the ranker, which writes the agent's shortlist, is part of the fingerprint
+REPLAY_PROTOCOL = 3
 
 
 def _benchmark_fingerprint() -> str:
     digest = hashlib.sha256(INCIDENTS.read_bytes())
-    digest.update(f"replay-protocol-{REPLAY_PROTOCOL}".encode())
+    digest.update(f"replay-protocol-{REPLAY_PROTOCOL}-{load_config().ranker}".encode())
     return digest.hexdigest()[:16]
 
 

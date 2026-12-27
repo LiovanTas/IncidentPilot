@@ -136,19 +136,44 @@ class GitRepo:
             "log", self.ref, "--first-parent", f"--since={since.isoformat()}",
             f"--until={until.isoformat()}", f"--format=%H{FIELD}%P{FIELD}%cI",
         )
+        rows = [line.split(FIELD) for line in mainline.splitlines() if line.strip()]
         landed: dict[str, str] = {}
-        for line in mainline.splitlines():
-            if not line.strip():
-                continue
-            sha, parents, landed_at = line.split(FIELD)
-            parent_list = parents.split()
-            if len(parent_list) <= 1:
-                landed.setdefault(sha, landed_at)
-                continue
-            branch = self._run("log", "--no-merges", f"--max-count={MAX_MERGE_EXPANSION}",
-                               "--format=%H", f"{parent_list[0]}..{sha}")
-            for branch_sha in branch.split():
-                landed.setdefault(branch_sha, landed_at)
+        if not rows:
+            return landed
+        if all(len(parents.split()) <= 1 for _, parents, _ in rows):
+            return {sha: landed_at for sha, _, landed_at in rows}
+
+        # Everything the window's merges brought in, in one call rather than one per merge.
+        base = rows[-1][1].split()[:1]
+        graph: dict[str, list[str]] = {}
+        for line in self._run("log", rows[0][0], *(f"^{b}" for b in base),
+                              f"--format=%H{FIELD}%P").splitlines():
+            sha, parents = line.split(FIELD)
+            graph[sha] = parents.split()
+        order = {sha: i for i, sha in enumerate(graph)}         # newest first, as git lists them
+        when = {sha: landed_at for sha, _, landed_at in rows}
+
+        chain, cursor = [], rows[0][0]
+        while cursor in graph:
+            chain.append(cursor)
+            cursor = graph[cursor][0] if graph[cursor] else ""
+        seen: set[str] = set()
+        brought_in: dict[str, list[str]] = {}
+        for sha in reversed(chain):                             # oldest first
+            seen.add(sha)
+            stack, found = graph[sha][1:], []
+            while stack:
+                other = stack.pop()
+                if other in graph and other not in seen:
+                    seen.add(other)
+                    stack.extend(graph[other])
+                    if len(graph[other]) <= 1:
+                        found.append(other)
+            brought_in[sha] = sorted(found, key=order.get)[:MAX_MERGE_EXPANSION]
+        for sha in chain:
+            if sha in when:
+                commits = [sha] if len(graph[sha]) <= 1 else brought_in[sha]
+                landed.update((c, when[sha]) for c in commits)
         return landed
 
     def show(self, sha: str, max_chars: int = 6000) -> str:
@@ -188,19 +213,18 @@ def _parse_log(raw: str) -> list[CommitCandidate]:
     for record in raw.split(REC):
         if not record.strip():
             continue
-        header, _, numstat = record.partition("\n")
-        parts = header.split(FIELD)
-        if len(parts) < 4:
+        # Split on the separator, not on the first newline: bodies run over many lines.
+        parts = record.split(FIELD)
+        if len(parts) != 6:
             continue
-        sha, author, authored, subject = parts[0], parts[1], parts[2], parts[3]
-        body = parts[4] if len(parts) > 4 else ""
+        sha, author, authored, subject, body, numstat = parts
         files, insertions, deletions = [], 0, 0
         for line in numstat.splitlines():
             cols = line.split("\t")
             if len(cols) != 3:
                 continue
             add, rem, path = cols
-            files.append(path.strip())
+            files.append(_renamed_to(path.strip()))
             insertions += int(add) if add.isdigit() else 0
             deletions += int(rem) if rem.isdigit() else 0
         commits.append(CommitCandidate(
@@ -211,7 +235,18 @@ def _parse_log(raw: str) -> list[CommitCandidate]:
     return commits
 
 
-# --------------------------------------------------------------------------- scoring
+def _renamed_to(path: str) -> str:
+    """numstat writes a rename as 'src/{old => new}/x.go' or 'old.go => new.go'."""
+    if " => " not in path:
+        return path
+    path = re.sub(r"\{[^{}]* => ([^{}]*)\}", r"\1", path)
+    return path.split(" => ")[-1].replace("//", "/")
+
+
+# ------------------------------------------------------------------- static ranker
+#
+# The first ranker: fixed weights, the same for every repository and incident. Kept exactly as
+# it was measured, as the control arm the adaptive ranker in ranking.py has to beat.
 
 
 def services_for_files(files: list[str], topology: dict) -> list[str]:
@@ -265,10 +300,15 @@ def _ownership_signal(commit: CommitCandidate, alert: Alert, topology: dict) -> 
     return value, "; ".join(notes)
 
 
+def _static_text(commit: CommitCandidate) -> str:
+    # Only the first line of the body: that is all this ranker ever saw when it was measured.
+    return " ".join([commit.subject, commit.body.split("\n", 1)[0], " ".join(commit.files)]).lower()
+
+
 def _keyword_signal(commit: CommitCandidate, keywords: list[str]) -> tuple[float, str]:
     if not keywords:
         return 0.0, ""
-    blob = " ".join([commit.subject, commit.body, " ".join(commit.files)]).lower()
+    blob = _static_text(commit)
     tokens = set(_TOKEN_RE.findall(blob))
     hits = [k for k in keywords if k in tokens or k in blob]
     if not hits:
@@ -278,7 +318,7 @@ def _keyword_signal(commit: CommitCandidate, keywords: list[str]) -> tuple[float
 
 
 def _risk_signal(commit: CommitCandidate) -> tuple[float, str, list[str]]:
-    blob = " ".join([commit.subject, commit.body, " ".join(commit.files)]).lower()
+    blob = _static_text(commit)
     matched: list[tuple[str, float]] = []
     for label, (pattern, weight) in RISK_PATTERNS.items():
         if re.search(pattern, blob):
@@ -329,6 +369,7 @@ def rank_candidates(alert: Alert, commits: list[CommitCandidate], topology: dict
 
 def collect_candidates(repo: GitRepo, alert: Alert, topology: dict, keywords: list[str],
                        lookback_hours: float, limit: int) -> list[CommitCandidate]:
+    """The static ranker end to end. `ranking.rank_window` is the adaptive equivalent."""
     commits = repo.commits_in_window(alert, lookback_hours)
     ranked = rank_candidates(alert, commits, topology, keywords)
     return [c for c in ranked if c.score > 0][:limit]

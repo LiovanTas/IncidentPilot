@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "scenario": "RW-moby-01",
- "recorded_at": "2026-11-24T12:00:00+00:00",
+ "recorded_at": "2026-12-27T12:00:00+00:00",
  "model": "claude-sonnet-5 (SCRIPTED STAND-IN)",
  "stand_in": true,
  "events": [
@@ -52,39 +52,123 @@
     "runbook_hints": []
    },
    "seq": 1,
-   "t": 0.0
+   "t": 0.001
   },
   {
    "type": "candidates",
    "lookback_hours": 72.0,
    "candidates": [
     {
-     "sha": "ece7e02b868adb93914322e7adf08c39b3d1d64f",
+     "sha": "fab94808f55f3ce55ce00b742900519e23f37f23",
      "author": "Pawe\u0142 Gronowski",
-     "authored_at": "2025-04-11T11:08:19Z",
-     "subject": "Update AUTHORS",
-     "body": "Signed-off-by: Pawe\u0142 Gronowski <pawel.gronowski@docker.com>",
+     "authored_at": "2025-03-20T18:34:52Z",
+     "subject": "integration-cli: Update default CLI version to v18.06.3-ce",
+     "body": "This updates the Docker CLI version used for integration-cli tests from\nv17.06.2-ce to v18.06.3-ce.\n\nv18.06 is the first one that supports enabling BuildKit.\n\nSigned-off-by: Pawe\u0142 Gronowski <pawel.gronowski@docker.com>",
      "files": [
-      "AUTHORS"
+      "Dockerfile",
+      "hack/dockerfile/install/dockercli.installer",
+      "integration-cli/docker_cli_build_test.go"
      ],
-     "insertions": 4,
-     "deletions": 0,
+     "insertions": 3,
+     "deletions": 3,
      "services": [],
-     "score": 0.4328,
+     "score": 0.1451,
      "signals": {
-      "recency": 0.9854,
+      "recency": 1.0,
       "ownership": 0.0,
-      "keyword": 0.1818,
-      "risk": 0.6602
+      "keyword": 0.6711,
+      "risk": 0.6775
      },
      "rationale": [
-      "landed 7m before onset",
-      "alert terms present in commit: docker",
-      "risk class: auth"
+      "landed 75m before onset",
+      "integration-cli gets undone 1.7x as often as average here"
      ],
-     "landed_at": "2025-04-11T11:40:06Z",
-     "short_sha": "ece7e02b86",
-     "churn": 4
+     "landed_at": "2025-04-11T10:32:36Z",
+     "features": {
+      "timing": -2.7353,
+      "words": 1.112,
+      "area": 0.5071,
+      "size": 1.3863,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
+     "short_sha": "fab94808f5",
+     "churn": 6
+    },
+    {
+     "sha": "4d35864c3d30dcafa24c2e7260f3c24d82874c4d",
+     "author": "Rob Murray",
+     "authored_at": "2025-04-09T18:28:52Z",
+     "subject": "Fix removal of legacy links",
+     "body": "It's possible to remove a legacy link from running containers.\nWhen that happens, the Sandbox's Endpoints are removed and\nre-added.\n\nSince commit 65120d5 (\"Create bridge veth in container netns\")\nthe veth device has been created in the container's netns. When\nthat happens, a flag is set on the Endpoint to note that it\ndoes not need to be moved into the netns.\n\nBut, during the Leave/Join (Sandbox.Refresh) the veth is moved\nout of the netns. So, clear the flag during the Leave, to note\nthat it needs to be moved back in during the Join.\n\nSigned-off-by: Rob Murray <rob.murray@docker.com>",
+     "files": [
+      "integration-cli/docker_cli_daemon_test.go",
+      "integration/network/bridge/bridge_linux_test.go",
+      "libnetwork/endpoint.go"
+     ],
+     "insertions": 68,
+     "deletions": 39,
+     "services": [],
+     "score": 0.0806,
+     "signals": {
+      "recency": 0.0843,
+      "ownership": 0.0,
+      "keyword": 0.7414,
+      "risk": 1.0
+     },
+     "rationale": [
+      "landed 21.5h before onset",
+      "shares uncommon words with the alert: need (in 3 of 41)",
+      "integration/network/bridge gets undone 6.3x as often as average here"
+     ],
+     "landed_at": "2025-04-10T14:16:00Z",
+     "features": {
+      "timing": -5.2092,
+      "words": 1.3524,
+      "area": 1.8477,
+      "size": 1.3863,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
+     "short_sha": "4d35864c3d",
+     "churn": 107
+    },
+    {
+     "sha": "230f178f8bfe40c09018b8da4cbb990b55a81719",
+     "author": "Sebastiaan van Stijn",
+     "authored_at": "2025-03-20T11:37:21Z",
+     "subject": "api: return plain-text errors for deprecated API versions",
+     "body": "Docker 25.0 (08e4e88482d640b9543d4ba6332109e6b6f2495d) deprecated API versions\nolder than v1.24, and support was removed in Docker 26.0.\n\nAs part of this deprecation, support for plain-text errors was also removed\nin commit ffd877f94866975bd0c23c425d363a75610524d6.\n\nSo while we no longer support API versions older 1.24 [api.MinSupportedAPIVersion],\na client may try to connect using an older version and expect a plain-text error\ninstead of a JSON error. This would result in an \"API version too old\" error\nformatted in JSON being printed as-is.\n\n    DOCKER_API_VERSION=v1.10 docker info --format '{{.ID}}'\n    Error response from daemon: {\"message\":\"client version 1.10 is too old. Minimum supported API version is 1.24, please upgrade your client to a newer version\"}\n\n    curl --unix-socket /var/run/docker.sock http://localhost/v1.10/info\n    {\"message\":\"client version 1.10 is too old. Minimum supported API version is 1.24, please upgrade your client to a newer version\"}\n\nNote that this was only a problem for old API versions; unsupported API versions\nthat were higher than the maximum version were already handled as JSON;\n\n    DOCKER_API_VERSION=v1.99 docker info --format '{{.ID}}'\n    Error response from daemon: client version 1.99 is too new. Maximum supported API version is 1.48\n\n    curl --unix-socket /var/run/docker.sock http://localhost/v1.99/info\n    {\"message\":\"client version 1.99 is too new. Maximum supported API version is 1.48\"}\n\nLet's be nice, and return errors in plain-text to provide a more readable error\nto help the user understand the API version they're using is no longer supported.\n\nWith this patch applied:\n\n    DOCKER_API_VERSION=v1.10 docker info --format '{{.ID}}'\n    Error response from daemon: client version 1.10 is too old. Minimum supported API version is 1.24, please upgrade your client to a newer version\n\n    curl --unix-socket /var/run/docker.sock http://localhost/v1.10/info\n    client version 1.10 is too old. Minimum supported API version is 1.24, please upgrade your client to a newer version\n\nSigned-off-by: Sebastiaan van Stijn <github@gone.nl>",
+     "files": [
+      "api/server/server.go",
+      "integration-cli/docker_api_test.go"
+     ],
+     "insertions": 22,
+     "deletions": 4,
+     "services": [],
+     "score": 0.0805,
+     "signals": {
+      "recency": 0.0731,
+      "ownership": 0.0,
+      "keyword": 0.7669,
+      "risk": 0.7635
+     },
+     "rationale": [
+      "landed 25.6h before onset",
+      "shares uncommon words with the alert: formatt (in 1 of 41)",
+      "integration-cli gets undone 2.1x as often as average here"
+     ],
+     "landed_at": "2025-04-10T10:08:56Z",
+     "features": {
+      "timing": -5.3517,
+      "words": 1.4564,
+      "area": 0.7528,
+      "size": 1.0986,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
+     "short_sha": "230f178f8b",
+     "churn": 26
     },
     {
      "sha": "5f9d99b4cc21d66cec6f6762329bad55ee0b77f1",
@@ -98,18 +182,27 @@
      "insertions": 22,
      "deletions": 22,
      "services": [],
-     "score": 0.3578,
+     "score": 0.0787,
      "signals": {
-      "recency": 0.8561,
+      "recency": 1.0,
       "ownership": 0.0,
-      "keyword": 0.3636,
-      "risk": 0.1643
+      "keyword": 0.6711,
+      "risk": 1.0
      },
      "rationale": [
       "landed 75m before onset",
-      "alert terms present in commit: cli, docker"
+      "integration-cli gets undone 6.1x as often as average here",
+      "only documentation or tests"
      ],
      "landed_at": "2025-04-11T10:32:36Z",
+     "features": {
+      "timing": -2.7353,
+      "words": 1.112,
+      "area": 1.8057,
+      "size": 0.6931,
+      "inert": 1.0,
+      "pattern": 0.0
+     },
      "short_sha": "5f9d99b4cc",
      "churn": 44
     },
@@ -125,83 +218,223 @@
      "insertions": 29,
      "deletions": 9,
      "services": [],
-     "score": 0.3569,
+     "score": 0.0787,
      "signals": {
-      "recency": 0.8561,
+      "recency": 1.0,
       "ownership": 0.0,
-      "keyword": 0.3636,
-      "risk": 0.158
+      "keyword": 0.6711,
+      "risk": 1.0
      },
      "rationale": [
       "landed 75m before onset",
-      "alert terms present in commit: cli, docker"
+      "integration-cli gets undone 6.1x as often as average here",
+      "only documentation or tests"
      ],
      "landed_at": "2025-04-11T10:32:36Z",
+     "features": {
+      "timing": -2.7353,
+      "words": 1.112,
+      "area": 1.8057,
+      "size": 0.6931,
+      "inert": 1.0,
+      "pattern": 0.0
+     },
      "short_sha": "ea6c76ee03",
      "churn": 38
     },
     {
-     "sha": "adb9e9135a3ab58ba7b91d7a24d952c4ff97751d",
-     "author": "Pawe\u0142 Gronowski",
-     "authored_at": "2025-04-11T11:01:02Z",
-     "subject": "docs/api: add documentation for API v1.49",
-     "body": "Copy the swagger / OpenAPI file to the documentation. This is the API",
+     "sha": "126d4cf672a274c7af8c72e02f7aa37d64d80417",
+     "author": "Sebastiaan van Stijn",
+     "authored_at": "2025-03-20T11:42:20Z",
+     "subject": "client: remove version-gate for JSON response errors",
+     "body": "JSON errors were introduced in API 1.24, and daemons running older versions of\nthe API would return errors as plain-text. However, such API versions would\nalso send the corresponding content-type header (text/plain), so we don't\nreally need to make the code version-dependent; there's already fallbacks\nin place to handle JSON-responses that don't use the expected format, in\nwhich case we produce a generic status-code error.\n\nBefore this patch, the client would print JSON-responses as-is when the\ndaemon returned an \"API version too old\" error;\n\n    DOCKER_API_VERSION=v1.10 docker info --format '{{.ID}}'\n    Error response from daemon: {\"message\":\"client version 1.10 is too old. Minimum supported API version is 1.24, please upgrade your client to a newer version\"}\n\nWith this patch, the client detects that the response is JSON, and prints\na friendlier error-message to help the user discover their client is too\nold;\n\n    DOCKER_API_VERSION=v1.10 docker info --format '{{.ID}}'\n    Error response from daemon: client version 1.10 is too old. Minimum supported API version is 1.24, please upgrade your client to a newer version\n\nSigned-off-by: Sebastiaan van Stijn <github@gone.nl>",
      "files": [
-      "docs/api/v1.49.yaml"
+      "client/request.go",
+      "client/request_test.go"
      ],
-     "insertions": 13539,
-     "deletions": 0,
+     "insertions": 8,
+     "deletions": 5,
      "services": [],
-     "score": 0.3483,
+     "score": 0.0472,
      "signals": {
-      "recency": 0.9859,
+      "recency": 0.0731,
       "ownership": 0.0,
-      "keyword": 0.0,
-      "risk": 0.35
+      "keyword": 0.747,
+      "risk": 0.0
      },
      "rationale": [
-      "landed 7m before onset",
-      "large diff (13539 lines)"
+      "landed 25.6h before onset",
+      "shares uncommon words with the alert: need (in 3 of 41), code (in 3 of 41)"
      ],
-     "landed_at": "2025-04-11T11:40:21Z",
-     "short_sha": "adb9e9135a",
-     "churn": 13539
+     "landed_at": "2025-04-10T10:08:56Z",
+     "features": {
+      "timing": -5.3517,
+      "words": 1.3742,
+      "area": -1.7579,
+      "size": 1.0986,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
+     "short_sha": "126d4cf672",
+     "churn": 13
     },
     {
-     "sha": "fab94808f55f3ce55ce00b742900519e23f37f23",
-     "author": "Pawe\u0142 Gronowski",
-     "authored_at": "2025-03-20T18:34:52Z",
-     "subject": "integration-cli: Update default CLI version to v18.06.3-ce",
-     "body": "This updates the Docker CLI version used for integration-cli tests from",
+     "sha": "cd89a35ea08fb8821d0a0753c86df84f806bc361",
+     "author": "Derek McGowan",
+     "authored_at": "2025-04-08T20:21:30Z",
+     "subject": "Run CLI tests with cgroups v2",
+     "body": "Signed-off-by: Derek McGowan <derek@mcg.dev>",
      "files": [
-      "Dockerfile",
-      "hack/dockerfile/install/dockercli.installer",
-      "integration-cli/docker_cli_build_test.go"
+      "Makefile",
+      "hack/make/.integration-daemon-start",
+      "integration-cli/docker_api_stats_test.go",
+      "integration-cli/docker_cli_build_test.go",
+      "integration-cli/docker_cli_daemon_test.go",
+      "integration-cli/docker_cli_run_test.go",
+      "integration-cli/docker_cli_run_unix_test.go",
+      "integration-cli/docker_cli_update_unix_test.go",
+      "integration-cli/requirements_unix_test.go",
+      "integration-cli/requirements_windows_test.go"
      ],
-     "insertions": 3,
-     "deletions": 3,
+     "insertions": 39,
+     "deletions": 7,
      "services": [],
-     "score": 0.3449,
+     "score": 0.0407,
      "signals": {
-      "recency": 0.8561,
+      "recency": 0.054,
       "ownership": 0.0,
-      "keyword": 0.3636,
-      "risk": 0.0778
+      "keyword": 0.6711,
+      "risk": 0.7092
      },
      "rationale": [
-      "landed 75m before onset",
-      "alert terms present in commit: cli, docker"
+      "landed 35.7h before onset",
+      "integration-cli gets undone 1.8x as often as average here"
      ],
-     "landed_at": "2025-04-11T10:32:36Z",
-     "short_sha": "fab94808f5",
-     "churn": 6
+     "landed_at": "2025-04-10T00:05:30Z",
+     "features": {
+      "timing": -5.6536,
+      "words": 1.112,
+      "area": 0.5977,
+      "size": 2.3979,
+      "inert": 0.0,
+      "pattern": 0.65
+     },
+     "short_sha": "cd89a35ea0",
+     "churn": 46
+    },
+    {
+     "sha": "6c73266a713751ea6f34794ed4d429c97e2e358d",
+     "author": "Derek McGowan",
+     "authored_at": "2025-04-08T06:32:08Z",
+     "subject": "Add registry error handling for push and pull",
+     "body": "Signed-off-by: Derek McGowan <derek@mcg.dev>",
+     "files": [
+      "daemon/containerd/image_pull.go",
+      "daemon/containerd/image_push.go",
+      "daemon/containerd/registry_errors.go",
+      "integration-cli/docker_cli_push_test.go"
+     ],
+     "insertions": 85,
+     "deletions": 9,
+     "services": [],
+     "score": 0.0262,
+     "signals": {
+      "recency": 0.0986,
+      "ownership": 0.0,
+      "keyword": 0.619,
+      "risk": 0.4858
+     },
+     "rationale": [
+      "landed 16.2h before onset"
+     ],
+     "landed_at": "2025-04-10T19:32:56Z",
+     "features": {
+      "timing": -5.0524,
+      "words": 0.9649,
+      "area": -0.0407,
+      "size": 1.6094,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
+     "short_sha": "6c73266a71",
+     "churn": 94
+    },
+    {
+     "sha": "099d3ee008dd82c7cea30b259a01291a5ac71a07",
+     "author": "Albin Kerouanton",
+     "authored_at": "2025-04-10T16:11:34Z",
+     "subject": "daemon: containerStart: add filtered labels to OTel span",
+     "body": "Like for containerCreate, filter the list of container labels based on\n`DOCKER_OTEL_INCLUDE_CONTAINER_LABEL_ATTRS` and put that list in the\nOTel span.\n\nSigned-off-by: Albin Kerouanton <albinker@gmail.com>",
+     "files": [
+      "daemon/start.go"
+     ],
+     "insertions": 9,
+     "deletions": 3,
+     "services": [],
+     "score": 0.0213,
+     "signals": {
+      "recency": 0.9777,
+      "ownership": 0.0,
+      "keyword": 0.3184,
+      "risk": 1.0
+     },
+     "rationale": [
+      "landed 73m before onset",
+      "daemon gets undone 4.2x as often as average here"
+     ],
+     "landed_at": "2025-04-11T10:34:02Z",
+     "features": {
+      "timing": -2.7579,
+      "words": 0.3833,
+      "area": 1.4424,
+      "size": 0.6931,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
+     "short_sha": "099d3ee008",
+     "churn": 12
+    },
+    {
+     "sha": "0c5e8166382442edb3725568719b3f9f2c72185a",
+     "author": "Albin Kerouanton",
+     "authored_at": "2025-04-08T19:46:52Z",
+     "subject": "daemon: trace containerCreate",
+     "body": "This commit adds a new OTel span to `(*Daemon).containerCreate()` and\nputs filtered container labels in the span attributes.\n\nThe filter is based on a comma-separated list of labels provided through\nthe `DOCKER_OTEL_INCLUDE_CONTAINER_LABEL_ATTRS` environment variable.\nThis label might be removed at any point in time if we figure out a\nbetter way to filter labels, or if that span becomes unecessary.\n\nSigned-off-by: Albin Kerouanton <albinker@gmail.com>",
+     "files": [
+      "daemon/create.go"
+     ],
+     "insertions": 42,
+     "deletions": 1,
+     "services": [],
+     "score": 0.0213,
+     "signals": {
+      "recency": 0.9777,
+      "ownership": 0.0,
+      "keyword": 0.3184,
+      "risk": 1.0
+     },
+     "rationale": [
+      "landed 73m before onset",
+      "daemon gets undone 4.2x as often as average here"
+     ],
+     "landed_at": "2025-04-11T10:34:02Z",
+     "features": {
+      "timing": -2.7579,
+      "words": 0.3833,
+      "area": 1.4424,
+      "size": 0.6931,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
+     "short_sha": "0c5e816638",
+     "churn": 43
     },
     {
      "sha": "5d2006256f15f7252c11bd72d632de26a8b2ff06",
      "author": "Sebastiaan van Stijn",
      "authored_at": "2025-04-09T09:45:58Z",
      "subject": "API: /info: remove BridgeNfIptables, BridgeNfIp6tables fields",
-     "body": "The `BridgeNfIptables` and `BridgeNfIp6tables` fields in the",
+     "body": "The `BridgeNfIptables` and `BridgeNfIp6tables` fields in the\n`GET /info` response were deprecated in API v1.48, and are now omitted\nin API v1.49.\n\nWith this patch, old API version continue to return the field:\n\n    curl -s --unix-socket /var/run/docker.sock http://localhost/v1.48/info | jq .BridgeNfIp6tables\n    false\n\n    curl -s --unix-socket /var/run/docker.sock http://localhost/v1.48/info | jq .BridgeNfIptables\n    false\n\nOmitting the field in API v1.49 and above\n\n    curl -s --unix-socket /var/run/docker.sock http://localhost/v1.49/info | jq .BridgeNfIp6tables\n    null\n\n    curl -s --unix-socket /var/run/docker.sock http://localhost/v1.49/info | jq .BridgeNfIptables\n    null\n\nSigned-off-by: Sebastiaan van Stijn <github@gone.nl>",
      "files": [
       "api/server/router/system/system_routes.go",
       "api/types/system/info.go",
@@ -212,71 +445,27 @@
      "insertions": 92,
      "deletions": 12,
      "services": [],
-     "score": 0.2949,
+     "score": 0.0163,
      "signals": {
-      "recency": 0.8822,
+      "recency": 0.7262,
       "ownership": 0.0,
-      "keyword": 0.0,
-      "risk": 0.2017
+      "keyword": 0.3184,
+      "risk": 0.177
      },
      "rationale": [
       "landed 60m before onset"
      ],
      "landed_at": "2025-04-11T10:46:59Z",
+     "features": {
+      "timing": -3.0553,
+      "words": 0.3833,
+      "area": -0.9229,
+      "size": 1.7918,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
      "short_sha": "5d2006256f",
      "churn": 104
-    },
-    {
-     "sha": "0c5e8166382442edb3725568719b3f9f2c72185a",
-     "author": "Albin Kerouanton",
-     "authored_at": "2025-04-08T19:46:52Z",
-     "subject": "daemon: trace containerCreate",
-     "body": "This commit adds a new OTel span to `(*Daemon).containerCreate()` and",
-     "files": [
-      "daemon/create.go"
-     ],
-     "insertions": 42,
-     "deletions": 1,
-     "services": [],
-     "score": 0.2821,
-     "signals": {
-      "recency": 0.8587,
-      "ownership": 0.0,
-      "keyword": 0.0,
-      "risk": 0.1633
-     },
-     "rationale": [
-      "landed 73m before onset"
-     ],
-     "landed_at": "2025-04-11T10:34:02Z",
-     "short_sha": "0c5e816638",
-     "churn": 43
-    },
-    {
-     "sha": "099d3ee008dd82c7cea30b259a01291a5ac71a07",
-     "author": "Albin Kerouanton",
-     "authored_at": "2025-04-10T16:11:34Z",
-     "subject": "daemon: containerStart: add filtered labels to OTel span",
-     "body": "Like for containerCreate, filter the list of container labels based on",
-     "files": [
-      "daemon/start.go"
-     ],
-     "insertions": 9,
-     "deletions": 3,
-     "services": [],
-     "score": 0.2738,
-     "signals": {
-      "recency": 0.8587,
-      "ownership": 0.0,
-      "keyword": 0.0,
-      "risk": 0.1079
-     },
-     "rationale": [
-      "landed 73m before onset"
-     ],
-     "landed_at": "2025-04-11T10:34:02Z",
-     "short_sha": "099d3ee008",
-     "churn": 12
     },
     {
      "sha": "ae3a1ac602167e61f374f9d215e861ca5960c267",
@@ -431,205 +620,46 @@
      "insertions": 1001,
      "deletions": 698,
      "services": [],
-     "score": 0.2677,
+     "score": 0.0148,
      "signals": {
-      "recency": 0.0105,
+      "recency": 0.0531,
       "ownership": 0.0,
-      "keyword": 0.5455,
-      "risk": 1.0
+      "keyword": 0.454,
+      "risk": 0.2254
      },
      "rationale": [
-      "landed 36.5h before onset",
-      "alert terms present in commit: cli, docker, moby",
-      "risk class: timeouts, config, concurrency, caching, auth; large diff (1699 lines)"
+      "landed 36.5h before onset"
      ],
      "landed_at": "2025-04-09T23:18:47Z",
+     "features": {
+      "timing": -5.6714,
+      "words": 0.605,
+      "area": -0.7846,
+      "size": 4.9628,
+      "inert": 0.0,
+      "pattern": 0.75
+     },
      "short_sha": "ae3a1ac602",
      "churn": 1699
-    },
-    {
-     "sha": "d0154d3e59c602e64fa29982c84b2f966681ef44",
-     "author": "Derek McGowan",
-     "authored_at": "2025-04-04T06:31:17Z",
-     "subject": "Update to use github.com/moby/go-archive",
-     "body": "Update use of idtools to moby/user for archive and other deprecated uses",
-     "files": [
-      "api/server/router/container/backend.go",
-      "builder/builder-next/adapters/snapshot/snapshot.go",
-      "builder/builder-next/builder.go",
-      "builder/builder-next/executor_linux.go",
-      "builder/builder-next/executor_nolinux.go",
-      "builder/dockerfile/builder.go",
-      "builder/dockerfile/copy.go",
-      "builder/dockerfile/copy_unix.go",
-      "builder/dockerfile/copy_windows.go",
-      "builder/dockerfile/evaluator_test.go",
-      "builder/dockerfile/internals.go",
-      "builder/dockerfile/internals_linux.go",
-      "builder/dockerfile/internals_linux_test.go",
-      "builder/dockerfile/internals_test.go",
-      "builder/dockerfile/internals_windows.go",
-      "builder/remotecontext/archive.go",
-      "builder/remotecontext/filehash.go",
-      "builder/remotecontext/git.go",
-      "builder/remotecontext/tarsum_test.go",
-      "container/archive_windows.go",
-      "daemon/archive_tarcopyoptions.go",
-      "daemon/archive_tarcopyoptions_unix.go",
-      "daemon/archive_unix.go",
-      "daemon/archive_windows.go",
-      "daemon/changes.go",
-      "daemon/container_operations_unix.go",
-      "daemon/containerd/image_builder.go",
-      "daemon/containerd/image_changes.go",
-      "daemon/containerd/image_commit.go",
-      "daemon/containerd/image_exporter.go",
-      "daemon/containerd/image_import.go",
-      "daemon/containerd/image_load_test.go",
-      "daemon/containerd/image_snapshot_unix.go",
-      "daemon/containerd/service.go",
-      "daemon/create.go",
-      "daemon/daemon.go",
-      "daemon/export.go",
-      "daemon/graphdriver/btrfs/btrfs.go",
-      "daemon/graphdriver/driver.go",
-      "daemon/graphdriver/fsdiff.go",
-      "daemon/graphdriver/fuse-overlayfs/fuseoverlayfs.go",
-      "daemon/graphdriver/fuse-overlayfs/fuseoverlayfs_test.go",
-      "daemon/graphdriver/graphtest/testutil.go",
-      "daemon/graphdriver/overlay2/overlay.go",
-      "daemon/graphdriver/overlay2/overlay_test.go",
-      "daemon/graphdriver/vfs/copy_unsupported.go",
-      "daemon/graphdriver/vfs/driver.go",
-      "daemon/graphdriver/windows/windows.go",
-      "daemon/graphdriver/zfs/zfs.go",
-      "daemon/image_service.go",
-      "daemon/images/image_changes.go",
-      "daemon/images/image_import.go",
-      "daemon/snapshotter/mount.go",
-      "distribution/xfer/download.go",
-      "image/tarexport/load.go",
-      "image/tarexport/save.go",
-      "integration-cli/docker_cli_build_test.go",
-      "integration-cli/docker_cli_cp_utils_test.go",
-      "integration-cli/docker_utils_test.go",
-      "integration/container/copy_test.go",
-      "integration/container/overlayfs_linux_test.go",
-      "integration/image/save_test.go",
-      "integration/plugin/authz/authz_plugin_test.go",
-      "internal/testutils/archive.go",
-      "internal/testutils/specialimage/load.go",
-      "internal/testutils/specialimage/multilayer.go",
-      "layer/layer.go",
-      "layer/layer_store.go",
-      "layer/layer_test.go",
-      "layer/mount_test.go",
-      "layer/mounted_layer.go",
-      "libnetwork/drivers/windows/overlay/overlay.pb.go",
-      "plugin/backend_linux.go",
-      "plugin/fetch_linux.go",
-      "testutil/fakecontext/context.go",
-      "testutil/fakestorage/fixtures.go",
-      "testutil/fixtures/plugin/plugin.go"
-     ],
-     "insertions": 264,
-     "deletions": 286,
-     "services": [],
-     "score": 0.2462,
-     "signals": {
-      "recency": 0.0019,
-      "ownership": 0.0,
-      "keyword": 0.5455,
-      "risk": 0.874
-     },
-     "rationale": [
-      "landed 49.9h before onset",
-      "alert terms present in commit: cli, docker, moby",
-      "risk class: auth; large diff (550 lines)"
-     ],
-     "landed_at": "2025-04-09T09:51:14Z",
-     "short_sha": "d0154d3e59",
-     "churn": 550
-    },
-    {
-     "sha": "cd89a35ea08fb8821d0a0753c86df84f806bc361",
-     "author": "Derek McGowan",
-     "authored_at": "2025-04-08T20:21:30Z",
-     "subject": "Run CLI tests with cgroups v2",
-     "body": "Signed-off-by: Derek McGowan <derek@mcg.dev>",
-     "files": [
-      "Makefile",
-      "hack/make/.integration-daemon-start",
-      "integration-cli/docker_api_stats_test.go",
-      "integration-cli/docker_cli_build_test.go",
-      "integration-cli/docker_cli_daemon_test.go",
-      "integration-cli/docker_cli_run_test.go",
-      "integration-cli/docker_cli_run_unix_test.go",
-      "integration-cli/docker_cli_update_unix_test.go",
-      "integration-cli/requirements_unix_test.go",
-      "integration-cli/requirements_windows_test.go"
-     ],
-     "insertions": 39,
-     "deletions": 7,
-     "services": [],
-     "score": 0.2023,
-     "signals": {
-      "recency": 0.0115,
-      "ownership": 0.0,
-      "keyword": 0.3636,
-      "risk": 0.8163
-     },
-     "rationale": [
-      "landed 35.7h before onset",
-      "alert terms present in commit: cli, docker",
-      "risk class: dependency"
-     ],
-     "landed_at": "2025-04-10T00:05:30Z",
-     "short_sha": "cd89a35ea0",
-     "churn": 46
-    },
-    {
-     "sha": "7435e4a1be22a5a44f945d6b45e1e81273fd868d",
-     "author": "Sebastiaan van Stijn",
-     "authored_at": "2025-04-04T18:39:57Z",
-     "subject": "registry: remove deprecated ServiceConfig.AllowNondistributableArtifacts",
-     "body": "This option was deprecated in 1932091e21b64abc52b42320393b0ac5f6921668, and",
-     "files": [
-      "cmd/dockerd/config.go",
-      "cmd/dockerd/daemon.go",
-      "daemon/config/config.go",
-      "daemon/config/config_linux_test.go",
-      "registry/config.go"
-     ],
-     "insertions": 11,
-     "deletions": 13,
-     "services": [],
-     "score": 0.176,
-     "signals": {
-      "recency": 0.0405,
-      "ownership": 0.0,
-      "keyword": 0.1818,
-      "risk": 0.838
-     },
-     "rationale": [
-      "landed 25.6h before onset",
-      "alert terms present in commit: docker",
-      "risk class: config"
-     ],
-     "landed_at": "2025-04-10T10:08:14Z",
-     "short_sha": "7435e4a1be",
-     "churn": 24
     }
    ],
-   "ranker_pick": "ece7e02b868adb93914322e7adf08c39b3d1d64f",
+   "considered": 41,
+   "none_probability": 0.2404,
+   "basis": {
+    "timing": "reported, so timing counts for less",
+    "history_commits": 3155,
+    "history_undone": 5,
+    "weights": "shipped"
+   },
+   "ranker_pick": "fab94808f55f3ce55ce00b742900519e23f37f23",
    "seq": 2,
-   "t": 4.569
+   "t": 1.188
   },
   {
    "type": "runbooks",
    "runbooks": [],
    "seq": 3,
-   "t": 4.569
+   "t": 1.188
   },
   {
    "type": "impact",
@@ -647,20 +677,20 @@
     "confidence": "low"
    },
    "seq": 4,
-   "t": 4.569
+   "t": 1.188
   },
   {
    "type": "thinking_started",
    "turn": 1,
    "seq": 5,
-   "t": 4.569
+   "t": 1.188
   },
   {
    "type": "reasoning",
    "turn": 1,
-   "text": "The docker/cli formatting code renders whatever the engine API returns, so I'm looking for a change to an API response, not to the CLI. The top pick only edits AUTHORS. #6 changes the /info response; reading it.",
+   "text": "The docker/cli formatting code renders whatever the engine API returns, so I'm looking for a change to an API response, not to the CLI. #11 changes the /info response; reading it first.",
    "seq": 6,
-   "t": 7.528
+   "t": 4.03
   },
   {
    "type": "tool_start",
@@ -670,7 +700,7 @@
     "sha": "5d2006256f"
    },
    "seq": 7,
-   "t": 7.528
+   "t": 4.03
   },
   {
    "type": "tool_result",
@@ -680,66 +710,308 @@
     "sha": "5d2006256f"
    },
    "output": "commit 5d2006256f15f7252c11bd72d632de26a8b2ff06\nAuthor: Sebastiaan van Stijn <github@gone.nl>\nDate:   Wed Apr 9 11:45:58 2025 +0200\n\n    API: /info: remove BridgeNfIptables, BridgeNfIp6tables fields\n    \n    The `BridgeNfIptables` and `BridgeNfIp6tables` fields in the\n    `GET /info` response were deprecated in API v1.48, and are now omitted\n    in API v1.49.\n    \n    With this patch, old API version continue to return the field:\n    \n        curl -s --unix-socket /var/run/docker.sock http://localhost/v1.48/info | jq .BridgeNfIp6tables\n        false\n    \n        curl -s --unix-socket /var/run/docker.sock http://localhost/v1.48/info | jq .BridgeNfIptables\n        false\n    \n    Omitting the field in API v1.49 and above\n    \n        curl -s --unix-socket /var/run/docker.sock http://localhost/v1.49/info | jq .BridgeNfIp6tables\n        null\n    \n        curl -s --unix-socket /var/run/docker.sock http://localhost/v1.49/info | jq .BridgeNfIptables\n        null\n    \n    Signed-off-by: Sebastiaan van Stijn <github@gone.nl>\n---\n api/server/router/system/system_routes.go |  7 ++++\n api/types/system/info.go                  | 27 +++++++++++++--\n docs/api/version-history.md               |  3 ++\n integration/system/info_linux_test.go     | 57 +++++++++++++++++++++++++++++++\n pkg/sysinfo/sysinfo.go                    | 10 ------\n 5 files changed, 92 insertions(+), 12 deletions(-)\n\ndiff --git a/api/server/router/system/system_routes.go b/api/server/router/system/system_routes.go\nindex 37fc6cbdc6..eddc9b9a7f 100644\n--- a/api/server/router/system/system_routes.go\n+++ b/api/server/router/system/system_routes.go\n@@ -122,6 +122,13 @@ func (s *systemRouter) getInfo(ctx context.Context, w http.ResponseWriter, r *ht\n \t\t\tinfo.ContainerdCommit.Expected = info.ContainerdCommit.ID //nolint:staticcheck // ignore SA1019: field is deprecated, but still used on API < v1.49.\n \t\t\tinfo.RuncCommit.Expected = info.RuncCommit.ID             //nolint:staticcheck // ignore SA1019: field is deprecated, but still used on API < v1.49.\n \t\t\tinfo.InitCommit.Expected = info.InitCommit.ID             //nolint:staticcheck // ignore SA1019: field is deprecated, but still used on API < v1.49.\n+\n+\t\t\t// These fields are omitted in > API 1.49, and always false\n+\t\t\t// older API versions.\n+\t\t\tinfo.ExtraFields = map[string]any{\n+\t\t\t\t\"BridgeNfIptables\":  json.RawMessage(\"false\"),\n+\t\t\t\t\"BridgeNfIp6tables\": json.RawMessage(\"false\"),\n+\t\t\t}\n \t\t}\n \t\tif versions.GreaterThanOrEqualTo(version, \"1.42\") {\n \t\t\tinfo.KernelMemory = false\ndiff --git a/api/types/system/info.go b/api/types/system/info.go\nindex 27173d4630..e0f8626825 100644\n--- a/api/types/system/info.go\n+++ b/api/types/system/info.go\n@@ -1,6 +1,11 @@\n+// FIXME(thaJeztah): remove once we are a module; the go:build directive prevents go from downgrading language version to go1.16:\n+//go:build go1.22\n+\n package system\n \n import (\n+\t\"encoding/json\"\n+\n \t\"github.com/docker/docker/api/types/container\"\n \t\"github.com/docker/docker/api/types/registry\"\n \t\"github.com/docker/docker/api/types/swarm\"\n@@ -29,8 +34,6 @@ type Info struct {\n \tCPUSet             bool\n \tPidsLimit          bool\n \tIPv4Forwarding     bool\n-\tBridgeNfIptables   bool `json:\"BridgeNfIptables\"`  // Deprecated: netfilter module is now loaded on-demand and no longer during daemon startup, making this field obsolete. This field is always false and will be removed in the next release.\n-\tBridgeNfIP6tables  bool `json:\"BridgeNfIp6tables\"` // Deprecated: netfilter module is now loaded on-demand and no longer during daemon startup, making this field obsolete. This field is always false and will be removed in the next release.\n \tDebug              bool\n \tNFd                int\n \tOomKillDisable     bool\n@@ -83,6 +86,26 @@ type Info struct {\n \t// messages for the user, and are not intended to be parsed / used for\n \t// other purposes, as they do not have a fixed format.\n \tWarnings []string\n+\n+\t// ExtraFields is for internal use to include deprecated fields on older API versions.\n+\tExtraFields map[string]any `json:\"-\"`\n+}\n+\n+// MarshalJSON implements a custom marshaler to include legacy fields\n+// in API responses.\n+func (sc *Info) MarshalJSON() ([]byte, error) {\n+\ttype tmp Info\n+\tbase, err := json.Marshal((*tmp)(sc))\n+\tif err != nil {\n+\t\treturn nil, err\n+\t}\n+\tvar merged map[string]any\n+\t_ = json.Unmarshal(base, &merged)\n+\n+\tfor k, v := range sc.ExtraFields {\n+\t\tmerged[k] = v\n+\t}\n+\treturn json.Marshal(merged)\n }\n \n // ContainerdInfo holds information about the containerd instance used by the daemon.\ndiff --git a/docs/api/version-history.md b/docs/api/version-history.md\nindex 3184e42d73..1beb660462 100644\n--- a/docs/api/version-history.md\n+++ b/docs/api/version-history.md\n@@ -29,6 +29,9 @@ keywords: \"API, Docker, rcli, REST, documentation\"\n * Deprecated: The `ContainerdCommit.Expected`, `RuncCommit.Expected`, and\n   `InitCommit.Expected` fields in the `GET /info` endpoint were deprecated\n   in API v1.48, and are now omitted in API v1.49.\n+* Deprecated: The `BridgeNfIptables` and `BridgeNfIp6tables` fields in the\n+  `GET /info` response were deprecated in API v1.48, and are now omitted\n+  in API v1.49.\n \n ## v1.48 API changes\n \ndiff --git a/integration/system/info_linux_test.go b/integration/system/info_linux_test.go\nindex 79ab97ea5e..24898dd737 100644\n--- a/integration/system/info_linux_test.go\n+++ b/integration/system/info_linux_test.go\n@@ -3,9 +3,13 @@\n package system // import \"github.com/docker/docker/integration/system\"\n \n import (\n+\t\"encoding/json\"\n+\t\"io\"\n+\t\"net/http\"\n \t\"testing\"\n \n \t\"github.com/docker/docker/client\"\n+\t\"github.com/docker/docker/testutil/request\"\n \t\"gotest.tools/v3/assert\"\n \tis \"gotest.tools/v3/assert/cmp\"\n )\n@@ -47,3 +51,56 @@ func TestInfoBinaryCommits(t *testing.T) {\n \t\tassert.Check(t, is.Equal(info.RuncCommit.Expected, info.RuncCommit.ID)) //nolint:staticcheck // ignore SA1019: field is deprecated, but still used on API < v1.49.\n \t})\n }\n+\n+func TestInfoLegacyFields(t *testing.T) {\n+\tctx := setupTest(t)\n+\n+\tconst notPresent =",
-   "ms": 391,
+   "ms": 283,
    "seq": 8,
-   "t": 7.92
+   "t": 4.313
   },
   {
    "type": "thinking_started",
    "turn": 2,
    "seq": 9,
-   "t": 7.92
+   "t": 4.313
   },
   {
    "type": "reasoning",
    "turn": 2,
-   "text": "#6 drops BridgeNfIptables and BridgeNfIp6tables from GET /info for API 1.49 and up. The CLI's info output reads those fields. #4 documents API 1.49; checking it to rule it out.",
+   "text": "#11 drops BridgeNfIptables and BridgeNfIp6tables from GET /info for API 1.49 and up. The CLI's info output reads those fields. #3 also changes what the API sends back; checking it too.",
    "seq": 10,
-   "t": 10.721
+   "t": 7.15
   },
   {
    "type": "tool_start",
    "step": 2,
    "name": "get_commit_diff",
    "args": {
-    "sha": "adb9e9135a"
+    "sha": "230f178f8b"
    },
    "seq": 11,
-   "t": 10.721
+   "t": 7.15
   },
   {
    "type": "tool_result",
    "step": 2,
    "name": "get_commit_diff",
    "args": {
-    "sha": "adb9e9135a"
+    "sha": "230f178f8b"
    },
-   "output": "commit adb9e9135a3ab58ba7b91d7a24d952c4ff97751d\nAuthor: Pawe\u0142 Gronowski <pawel.gronowski@docker.com>\nDate:   Fri Apr 11 13:01:02 2025 +0200\n\n    docs/api: add documentation for API v1.49\n    \n    Copy the swagger / OpenAPI file to the documentation. This is the API\n    version used by the upcoming v28.1.0 release.\n    \n    Signed-off-by: Pawe\u0142 Gronowski <pawel.gronowski@docker.com>\n---\n docs/api/v1.49.yaml | 13539 ++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 13539 insertions(+)\n\ndiff --git a/docs/api/v1.49.yaml b/docs/api/v1.49.yaml\nnew file mode 100644\nindex 0000000000..9d75e98d27\n--- /dev/null\n+++ b/docs/api/v1.49.yaml\n@@ -0,0 +1,13539 @@\n+# A Swagger 2.0 (a.k.a. OpenAPI) definition of the Engine API.\n+#\n+# This is used for generating API documentation and the types used by the\n+# client/server. See api/README.md for more information.\n+#\n+# Some style notes:\n+# - This file is used by ReDoc, which allows GitHub Flavored Markdown in\n+#   descriptions.\n+# - There is no maximum line length, for ease of editing and pretty diffs.\n+# - operationIds are in the format \"NounVerb\", with a singular noun.\n+\n+swagger: \"2.0\"\n+schemes:\n+  - \"http\"\n+  - \"https\"\n+produces:\n+  - \"application/json\"\n+  - \"text/plain\"\n+consumes:\n+  - \"application/json\"\n+  - \"text/plain\"\n+basePath: \"/v1.49\"\n+info:\n+  title: \"Docker Engine API\"\n+  version: \"1.49\"\n+  x-logo:\n+    url: \"https://docs.docker.com/assets/images/logo-docker-main.png\"\n+  description: |\n+    The Engine API is an HTTP API served by Docker Engine. It is the API the\n+    Docker client uses to communicate with the Engine, so everything the Docker\n+    client can do can be done with the API.\n+\n+    Most of the client's commands map directly to API endpoints (e.g. `docker ps`\n+    is `GET /containers/json`). The notable exception is running containers,\n+    which consists of several API calls.\n+\n+    # Errors\n+\n+    The API uses standard HTTP status codes to indicate the success or failure\n+    of the API call. The body of the response will be JSON in the following\n+    format:\n+\n+    ```\n+    {\n+      \"message\": \"page not found\"\n+    }\n+    ```\n+\n+    # Versioning\n+\n+    The API is usually changed in each release, so API calls are versioned to\n+    ensure that clients don't break. To lock to a specific version of the API,\n+    you prefix the URL with its version, for example, call `/v1.30/info` to use\n+    the v1.30 version of the `/info` endpoint. If the API version specified in\n+    the URL is not supported by the daemon, a HTTP `400 Bad Request` error message\n+    is returned.\n+\n+    If you omit the version-prefix, the current version of the API (v1.49) is used.\n+    For example, calling `/info` is the same as calling `/v1.49/info`. Using the\n+    API without a version-prefix is deprecated and will be removed in a future release.\n+\n+    Engine releases in the near future should support this version of the API,\n+    so your client will continue to work even if it is talking to a newer Engine.\n+\n+    The API uses an open schema model, which means the server may add extra properties\n+    to responses. Likewise, the server will ignore any extra query parameters and\n+    request body properties. When you write clients, you need to ignore additional\n+    properties in responses to ensure they do not break when talking to newer\n+    daemons.\n+\n+\n+    # Authentication\n+\n+    Authentication for registries is handled client side. The client has to send\n+    authentication details to various endpoints that need to communicate with\n+    registries, such as `POST /images/(name)/push`. These are sent as\n+    `X-Registry-Auth` header as a [base64url encoded](https://tools.ietf.org/html/rfc4648#section-5)\n+    (JSON) string with the following structure:\n+\n+    ```\n+    {\n+      \"username\": \"string\",\n+      \"password\": \"string\",\n+      \"email\": \"string\",\n+      \"serveraddress\": \"string\"\n+    }\n+    ```\n+\n+    The `serveraddress` is a domain/IP without a protocol. Throughout this\n+    structure, double quotes are required.\n+\n+    If you have already got an identity token from the [`/auth` endpoint](#operation/SystemAuth),\n+    you can just pass this instead of credentials:\n+\n+    ```\n+    {\n+      \"identitytoken\": \"9cbaf023786cd7...\"\n+    }\n+    ```\n+\n+# The tags on paths define the menu sections in the ReDoc documentation, so\n+# the usage of tags must make sense for that:\n+# - They should be singular, not plural.\n+# - There should not be too many tags, or the menu becomes unwieldy. For\n+#   example, it is preferable to add a path to the \"System\" tag instead of\n+#   creating a tag with a single path in it.\n+# - The order of tags in this list defines the order in the menu.\n+tags:\n+  # Primary objects\n+  - name: \"Container\"\n+    x-displayName: \"Containers\"\n+    description: |\n+      Create and manage containers.\n+  - name: \"Image\"\n+    x-displayName: \"Images\"\n+  - name: \"Network\"\n+    x-displayName: \"Networks\"\n+    description: |\n+      Networks are user-defined networks that containers can be attached to.\n+      See the [networking documentation](https://docs.docker.com/network/)\n+      for more information.\n+  - name: \"Volume\"\n+    x-displayName: \"Volumes\"\n+    description: |\n+      Create and manage persistent storage that can be attached to containers.\n+  - name: \"Exec\"\n+    x-displayName: \"Exec\"\n+    description: |\n+      Run new commands inside running containers. Refer to the\n+      [command-line reference](https://docs.docker.com/engine/reference/commandline/exec/)\n+      for more information.\n+\n+      To exec a command in a container, you first need to create an exec instance,\n+      then start it. These two API endpoints are wrapped up in a single command-line\n+      command, `docker exec`.\n+\n+  # Swarm things\n+  - name: \"Swarm\"\n+    x-displayName: \"Swarm\"\n+    description: |\n+      Engines can be clustered together in a swarm. Refer to the\n+      [swarm mode documentation](https://docs.docker.com/engine/swarm/)\n+      for more information.",
-   "ms": 403,
+   "output": "commit 230f178f8bfe40c09018b8da4cbb990b55a81719\nAuthor: Sebastiaan van Stijn <github@gone.nl>\nDate:   Thu Mar 20 12:37:21 2025 +0100\n\n    api: return plain-text errors for deprecated API versions\n    \n    Docker 25.0 (08e4e88482d640b9543d4ba6332109e6b6f2495d) deprecated API versions\n    older than v1.24, and support was removed in Docker 26.0.\n    \n    As part of this deprecation, support for plain-text errors was also removed\n    in commit ffd877f94866975bd0c23c425d363a75610524d6.\n    \n    So while we no longer support API versions older 1.24 [api.MinSupportedAPIVersion],\n    a client may try to connect using an older version and expect a plain-text error\n    instead of a JSON error. This would result in an \"API version too old\" error\n    formatted in JSON being printed as-is.\n    \n        DOCKER_API_VERSION=v1.10 docker info --format '{{.ID}}'\n        Error response from daemon: {\"message\":\"client version 1.10 is too old. Minimum supported API version is 1.24, please upgrade your client to a newer version\"}\n    \n        curl --unix-socket /var/run/docker.sock http://localhost/v1.10/info\n        {\"message\":\"client version 1.10 is too old. Minimum supported API version is 1.24, please upgrade your client to a newer version\"}\n    \n    Note that this was only a problem for old API versions; unsupported API versions\n    that were higher than the maximum version were already handled as JSON;\n    \n        DOCKER_API_VERSION=v1.99 docker info --format '{{.ID}}'\n        Error response from daemon: client version 1.99 is too new. Maximum supported API version is 1.48\n    \n        curl --unix-socket /var/run/docker.sock http://localhost/v1.99/info\n        {\"message\":\"client version 1.99 is too new. Maximum supported API version is 1.48\"}\n    \n    Let's be nice, and return errors in plain-text to provide a more readable error\n    to help the user understand the API version they're using is no longer supported.\n    \n    With this patch applied:\n    \n        DOCKER_API_VERSION=v1.10 docker info --format '{{.ID}}'\n        Error response from daemon: client version 1.10 is too old. Minimum supported API version is 1.24, please upgrade your client to a newer version\n    \n        curl --unix-socket /var/run/docker.sock http://localhost/v1.10/info\n        client version 1.10 is too old. Minimum supported API version is 1.24, please upgrade your client to a newer version\n    \n    Signed-off-by: Sebastiaan van Stijn <github@gone.nl>\n---\n api/server/server.go               | 18 +++++++++++++++---\n integration-cli/docker_api_test.go |  8 +++++++-\n 2 files changed, 22 insertions(+), 4 deletions(-)\n\ndiff --git a/api/server/server.go b/api/server/server.go\nindex a0a7e3bfa5..6d2351e55e 100644\n--- a/api/server/server.go\n+++ b/api/server/server.go\n@@ -10,6 +10,7 @@ import (\n \t\"github.com/docker/docker/api/server/middleware\"\n \t\"github.com/docker/docker/api/server/router\"\n \t\"github.com/docker/docker/api/types\"\n+\t\"github.com/docker/docker/api/types/versions\"\n \t\"github.com/docker/docker/dockerversion\"\n \t\"github.com/gorilla/mux\"\n \t\"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp\"\n@@ -57,9 +58,20 @@ func (s *Server) makeHTTPHandler(handler httputils.APIFunc, operation string) ht\n \t\t\tif statusCode >= 500 {\n \t\t\t\tlog.G(ctx).Errorf(\"Handler for %s %s returned error: %v\", r.Method, r.URL.Path, err)\n \t\t\t}\n-\t\t\t_ = httputils.WriteJSON(w, statusCode, &types.ErrorResponse{\n-\t\t\t\tMessage: err.Error(),\n-\t\t\t})\n+\t\t\t// While we no longer support API versions older 1.24 [api.MinSupportedAPIVersion],\n+\t\t\t// a client may try to connect using an older version and expect a plain-text error\n+\t\t\t// instead of a JSON error. This would result in an \"API version too old\" error\n+\t\t\t// formatted in JSON being printed as-is.\n+\t\t\t//\n+\t\t\t// Let's be nice, and return errors in plain-text to provide a more readable error\n+\t\t\t// to help the user understand the API version they're using is no longer supported.\n+\t\t\tif v := vars[\"version\"]; v != \"\" && versions.LessThan(v, \"1.24\") {\n+\t\t\t\thttp.Error(w, err.Error(), statusCode)\n+\t\t\t} else {\n+\t\t\t\t_ = httputils.WriteJSON(w, statusCode, &types.ErrorResponse{\n+\t\t\t\t\tMessage: err.Error(),\n+\t\t\t\t})\n+\t\t\t}\n \t\t}\n \t}), operation).ServeHTTP\n }\ndiff --git a/integration-cli/docker_api_test.go b/integration-cli/docker_api_test.go\nindex f00f02fad9..ef13dabf35 100644\n--- a/integration-cli/docker_api_test.go\n+++ b/integration-cli/docker_api_test.go\n@@ -1,6 +1,7 @@\n package main\n \n import (\n+\t\"bytes\"\n \t\"context\"\n \t\"fmt\"\n \t\"net/http\"\n@@ -9,6 +10,7 @@ import (\n \t\"strings\"\n \t\"testing\"\n \n+\t\"github.com/docker/docker/api/types/versions\"\n \t\"github.com/docker/docker/runconfig\"\n \t\"github.com/docker/docker/testutil\"\n \t\"github.com/docker/docker/testutil/request\"\n@@ -64,7 +66,11 @@ func (s *DockerAPISuite) TestAPIClientVersionOldNotSupported(c *testing.T) {\n \texpected := fmt.Sprintf(\"client version %s is too old. Minimum supported API version is %s, please upgrade your client to a newer version\", version, testEnv.DaemonVersion.MinAPIVersion)\n \tb, err := request.ReadBody(body)\n \tassert.NilError(c, err)\n-\tassert.Equal(c, getErrorMessage(c, b), expected)\n+\terrMessage := string(bytes.TrimSpace(b))\n+\tif versions.GreaterThanOrEqualTo(version, \"1.24\") {\n+\t\terrMessage = getErrorMessage(c, b)\n+\t}\n+\tassert.Equal(c, errMessage, expected)\n }\n \n func (s *DockerAPISuite) TestAPIErrorJSON(c *testing.T) {\n",
+   "ms": 285,
    "seq": 12,
-   "t": 11.124
+   "t": 7.435
   },
   {
    "type": "thinking_started",
    "turn": 3,
    "seq": 13,
+   "t": 7.435
+  },
+  {
+   "type": "reasoning",
+   "turn": 3,
+   "text": "That one only changes error text, and only for clients older than API 1.24. Reading the rest of the list, the ranker's pick included, to make sure nothing else changes what the API sends.",
+   "seq": 14,
+   "t": 10.286
+  },
+  {
+   "type": "tool_start",
+   "step": 3,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "4d35864c3d"
+   },
+   "seq": 15,
+   "t": 10.286
+  },
+  {
+   "type": "tool_result",
+   "step": 3,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "4d35864c3d"
+   },
+   "output": "commit 4d35864c3d30dcafa24c2e7260f3c24d82874c4d\nAuthor: Rob Murray <rob.murray@docker.com>\nDate:   Wed Apr 9 19:28:52 2025 +0100\n\n    Fix removal of legacy links\n    \n    It's possible to remove a legacy link from running containers.\n    When that happens, the Sandbox's Endpoints are removed and\n    re-added.\n    \n    Since commit 65120d5 (\"Create bridge veth in container netns\")\n    the veth device has been created in the container's netns. When\n    that happens, a flag is set on the Endpoint to note that it\n    does not need to be moved into the netns.\n    \n    But, during the Leave/Join (Sandbox.Refresh) the veth is moved\n    out of the netns. So, clear the flag during the Leave, to note\n    that it needs to be moved back in during the Join.\n    \n    Signed-off-by: Rob Murray <rob.murray@docker.com>\n---\n integration-cli/docker_cli_daemon_test.go       | 39 ----------------\n integration/network/bridge/bridge_linux_test.go | 62 +++++++++++++++++++++++++\n libnetwork/endpoint.go                          |  6 +++\n 3 files changed, 68 insertions(+), 39 deletions(-)\n\ndiff --git a/integration-cli/docker_cli_daemon_test.go b/integration-cli/docker_cli_daemon_test.go\nindex 54ea6fe1ad..7e0f03722e 100644\n--- a/integration-cli/docker_cli_daemon_test.go\n+++ b/integration-cli/docker_cli_daemon_test.go\n@@ -31,7 +31,6 @@ import (\n \t\"github.com/docker/docker/integration-cli/cli/build\"\n \t\"github.com/docker/docker/integration-cli/daemon\"\n \t\"github.com/docker/docker/libnetwork/drivers/bridge\"\n-\t\"github.com/docker/docker/libnetwork/iptables\"\n \t\"github.com/docker/docker/opts\"\n \t\"github.com/docker/docker/testutil\"\n \ttestdaemon \"github.com/docker/docker/testutil/daemon\"\n@@ -795,44 +794,6 @@ func (s *DockerDaemonSuite) TestDaemonICCLinkExpose(c *testing.T) {\n \tassert.NilError(c, err, out)\n }\n \n-func (s *DockerDaemonSuite) TestDaemonLinksIpTablesRulesWhenLinkAndUnlink(c *testing.T) {\n-\t// make sure the default docker0 bridge doesn't interfere with the test,\n-\t// which may happen if it was created with the same IP range.\n-\tdeleteInterface(c, \"docker0\")\n-\n-\tbridgeName := \"ext-bridge7\"\n-\tbridgeIP := \"192.169.1.1/24\"\n-\n-\tcreateInterface(c, \"bridge\", bridgeName, bridgeIP)\n-\tdefer deleteInterface(c, bridgeName)\n-\n-\ts.d.StartWithBusybox(testutil.GetContext(c), c, \"--bridge\", bridgeName, \"--icc=false\")\n-\tdefer s.d.Restart(c)\n-\n-\tout, err := s.d.Cmd(\"run\", \"-d\", \"--name\", \"child\", \"--publish\", \"8080:80\", \"busybox\", \"top\")\n-\tassert.NilError(c, err, out)\n-\tout, err = s.d.Cmd(\"run\", \"-d\", \"--name\", \"parent\", \"--link\", \"child:http\", \"busybox\", \"top\")\n-\tassert.NilError(c, err, out)\n-\n-\tchildIP := s.d.FindContainerIP(c, \"child\")\n-\tparentIP := s.d.FindContainerIP(c, \"parent\")\n-\n-\tsourceRule := []string{\"-i\", bridgeName, \"-o\", bridgeName, \"-p\", \"tcp\", \"-s\", childIP, \"--sport\", \"80\", \"-d\", parentIP, \"-j\", \"ACCEPT\"}\n-\tdestinationRule := []string{\"-i\", bridgeName, \"-o\", bridgeName, \"-p\", \"tcp\", \"-s\", parentIP, \"--dport\", \"80\", \"-d\", childIP, \"-j\", \"ACCEPT\"}\n-\tiptable := iptables.GetIptable(iptables.IPv4)\n-\tif !iptable.Exists(\"filter\", \"DOCKER\", sourceRule...) || !iptable.Exists(\"filter\", \"DOCKER\", destinationRule...) {\n-\t\tc.Fatal(\"Iptables rules not found\")\n-\t}\n-\n-\ts.d.Cmd(\"rm\", \"--link\", \"parent/http\")\n-\tif iptable.Exists(\"filter\", \"DOCKER\", sourceRule...) || iptable.Exists(\"filter\", \"DOCKER\", destinationRule...) {\n-\t\tc.Fatal(\"Iptables rules should be removed when unlink\")\n-\t}\n-\n-\ts.d.Cmd(\"kill\", \"child\")\n-\ts.d.Cmd(\"kill\", \"parent\")\n-}\n-\n func (s *DockerDaemonSuite) TestDaemonUlimitDefaults(c *testing.T) {\n \ts.d.StartWithBusybox(testutil.GetContext(c), c, \"--default-ulimit\", \"nofile=42:42\", \"--default-ulimit\", \"nproc=1024:1024\")\n \ndiff --git a/integration/network/bridge/bridge_linux_test.go b/integration/network/bridge/bridge_linux_test.go\nindex 513708baad..633980987c 100644\n--- a/integration/network/bridge/bridge_linux_test.go\n+++ b/integration/network/bridge/bridge_linux_test.go\n@@ -558,3 +558,65 @@ func TestFirewalldReloadNoZombies(t *testing.T) {\n \tassert.Check(t, !strings.Contains(resAfterReload.Combined(), bridgeName),\n \t\t\"After deletes: did not expect rules for %s in: %s\", bridgeName, resAfterReload.Combined())\n }\n+\n+// TestRemoveLegacyLink checks that a legacy link can be deleted while the\n+// linked containers are running.\n+//\n+// Replacement for DockerDaemonSuite/TestDaemonLinksIpTablesRulesWhenLinkAndUnlink\n+func TestRemoveLegacyLink(t *testing.T) {\n+\tctx := setupTest(t)\n+\n+\t// Tidy up after the test by starting a new daemon, which will remove the icc=false\n+\t// rules this test will create for docker0.\n+\tdefer func() {\n+\t\td := daemon.New(t)\n+\t\td.StartWithBusybox(ctx, t)\n+\t\tdefer d.Stop(t)\n+\t}()\n+\n+\td := daemon.New(t)\n+\td.StartWithBusybox(ctx, t, \"--icc=false\")\n+\tdefer d.Stop(t)\n+\tc := d.NewClientT(t)\n+\n+\t// Run an http server.\n+\tconst svrName = \"svr\"\n+\tsvrId := ctr.Run(ctx, t, c,\n+\t\tctr.WithExposedPorts(\"80/tcp\"),\n+\t\tctr.WithName(svrName),\n+\t\tctr.WithCmd(\"httpd\", \"-f\"),\n+\t)\n+\tdefer ctr.Remove(ctx, t, c, svrId, containertypes.RemoveOptions{Force: true})\n+\n+\t// Run a container linked to the http server.\n+\tconst svrAlias = \"thealias\"\n+\tconst clientName = \"client\"\n+\tclientId := ctr.Run(ctx, t, c,\n+\t\tctr.WithName(clientName),\n+\t\tctr.WithLinks(svrName+\":\"+svrAlias),\n+\t)\n+\tdefer ctr.Remove(ctx, t, c, clientId, containertypes.RemoveOptions{Force: true})\n+\n+\t// Check the link works.\n+\tres := ctr.ExecT(ctx, t, c, clientId, []string{\"wget\", \"-T3\", \"http://\" + svrName})\n+\tassert.Check(t, is.Contains(res.Stderr(), \"404 Not Found\"))\n+\n+\t// Remove the link (\"docker rm --link client/thealias\").\n+\terr := c.ContainerRemove(ctx, clientName+\"/\"+svrAlias, containertypes.RemoveOptions{RemoveLinks: true})\n+\tassert.Check(t, err)\n+\n+\t// Check both containers are still running.\n+\tinspSvr := ctr.Inspect(ctx, t, c, svrId)\n+\tassert.Check(t, is.Equal(inspSvr.State.Running, true))\n+\tinspClient := ctr.Inspect(ctx, t, c, clientId)\n+\tassert.Check(t, is.Equal(inspClient.State.Running, true))\n+\n+\t// Check the link's alias doesn't work.\n+\tres = ctr.ExecT(",
+   "ms": 300,
+   "seq": 16,
+   "t": 10.586
+  },
+  {
+   "type": "tool_start",
+   "step": 4,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "5f9d99b4cc"
+   },
+   "seq": 17,
+   "t": 10.586
+  },
+  {
+   "type": "tool_result",
+   "step": 4,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "5f9d99b4cc"
+   },
+   "output": "commit 5f9d99b4cc21d66cec6f6762329bad55ee0b77f1\nAuthor: Pawe\u0142 Gronowski <pawel.gronowski@docker.com>\nDate:   Wed Apr 9 17:14:24 2025 +0200\n\n    integration-cli/swarm: Update to use gotest.tools\n    \n    Signed-off-by: Pawe\u0142 Gronowski <pawel.gronowski@docker.com>\n---\n integration-cli/docker_cli_swarm_test.go | 44 ++++++++++++++++----------------\n 1 file changed, 22 insertions(+), 22 deletions(-)\n\ndiff --git a/integration-cli/docker_cli_swarm_test.go b/integration-cli/docker_cli_swarm_test.go\nindex 48200a946e..343338bf30 100644\n--- a/integration-cli/docker_cli_swarm_test.go\n+++ b/integration-cli/docker_cli_swarm_test.go\n@@ -52,15 +52,15 @@ func (s *DockerSwarmSuite) TestSwarmUpdate(c *testing.T) {\n \tassert.NilError(c, err, out)\n \n \tspec := getSpec()\n-\tassert.Equal(c, spec.CAConfig.NodeCertExpiry, 30*time.Hour)\n-\tassert.Equal(c, spec.Dispatcher.HeartbeatPeriod, 11*time.Second)\n+\tassert.Check(c, is.Equal(spec.CAConfig.NodeCertExpiry, 30*time.Hour))\n+\tassert.Check(c, is.Equal(spec.Dispatcher.HeartbeatPeriod, 11*time.Second))\n \n \t// setting anything under 30m for cert-expiry is not allowed\n \tout, err = d.Cmd(\"swarm\", \"update\", \"--cert-expiry\", \"15m\")\n \tassert.ErrorContains(c, err, \"\")\n \tassert.Assert(c, is.Contains(out, \"minimum certificate expiry time\"))\n \tspec = getSpec()\n-\tassert.Equal(c, spec.CAConfig.NodeCertExpiry, 30*time.Hour)\n+\tassert.Check(c, is.Equal(spec.CAConfig.NodeCertExpiry, 30*time.Hour))\n \n \t// passing an external CA (this is without starting a root rotation) does not fail\n \tcli.Docker(cli.Args(\"swarm\", \"update\", \"--external-ca\", \"protocol=cfssl,url=https://something.org\",\n@@ -147,8 +147,8 @@ func (s *DockerSwarmSuite) TestSwarmInit(c *testing.T) {\n \tcli.Docker(cli.Args(\"swarm\", \"init\"), cli.Daemon(d)).Assert(c, icmd.Success)\n \n \tspec = getSpec()\n-\tassert.Equal(c, spec.CAConfig.NodeCertExpiry, 90*24*time.Hour)\n-\tassert.Equal(c, spec.Dispatcher.HeartbeatPeriod, 5*time.Second)\n+\tassert.Check(c, is.Equal(spec.CAConfig.NodeCertExpiry, 90*24*time.Hour))\n+\tassert.Check(c, is.Equal(spec.Dispatcher.HeartbeatPeriod, 5*time.Second))\n }\n \n func (s *DockerSwarmSuite) TestSwarmInitIPv6(c *testing.T) {\n@@ -196,7 +196,7 @@ func (s *DockerSwarmSuite) TestSwarmServiceTemplatingHostname(c *testing.T) {\n \tctx := testutil.GetContext(c)\n \td := s.AddDaemon(ctx, c, true, true)\n \thostname, err := d.Cmd(\"node\", \"inspect\", \"--format\", \"{{.Description.Hostname}}\", \"self\")\n-\tassert.Assert(c, err == nil, hostname)\n+\tassert.NilError(c, err, hostname)\n \n \tout, err := d.Cmd(\"service\", \"create\", \"--detach\", \"--no-resolve-image\", \"--name\", \"test\", \"--hostname\", \"{{.Service.Name}}-{{.Task.Slot}}-{{.Node.Hostname}}\", \"busybox\", \"top\")\n \tassert.NilError(c, err, out)\n@@ -236,19 +236,19 @@ func (s *DockerSwarmSuite) TestSwarmServiceListFilter(c *testing.T) {\n \t// We search checker.Contains with `name+\" \"` to prevent prefix only.\n \tout, err = d.Cmd(\"service\", \"ls\", \"--filter\", filter1)\n \tassert.NilError(c, err, out)\n-\tassert.Assert(c, strings.Contains(out, name1+\" \"), out)\n-\tassert.Assert(c, !strings.Contains(out, name2+\" \"), out)\n-\tassert.Assert(c, !strings.Contains(out, name3+\" \"), out)\n+\tassert.Check(c, is.Contains(out, name1+\" \"))\n+\tassert.Check(c, !strings.Contains(out, name2+\" \"), out)\n+\tassert.Check(c, !strings.Contains(out, name3+\" \"), out)\n \tout, err = d.Cmd(\"service\", \"ls\", \"--filter\", filter2)\n \tassert.NilError(c, err, out)\n-\tassert.Assert(c, strings.Contains(out, name1+\" \"), out)\n-\tassert.Assert(c, strings.Contains(out, name2+\" \"), out)\n-\tassert.Assert(c, !strings.Contains(out, name3+\" \"), out)\n+\tassert.Check(c, is.Contains(out, name1+\" \"))\n+\tassert.Check(c, is.Contains(out, name2+\" \"))\n+\tassert.Check(c, !strings.Contains(out, name3+\" \"))\n \tout, err = d.Cmd(\"service\", \"ls\")\n \tassert.NilError(c, err, out)\n-\tassert.Assert(c, strings.Contains(out, name1+\" \"), out)\n-\tassert.Assert(c, strings.Contains(out, name2+\" \"), out)\n-\tassert.Assert(c, strings.Contains(out, name3+\" \"), out)\n+\tassert.Check(c, is.Contains(out, name1+\" \"))\n+\tassert.Check(c, is.Contains(out, name2+\" \"))\n+\tassert.Check(c, is.Contains(out, name3+\" \"))\n }\n \n func (s *DockerSwarmSuite) TestSwarmNodeListFilter(c *testing.T) {\n@@ -264,7 +264,7 @@ func (s *DockerSwarmSuite) TestSwarmNodeListFilter(c *testing.T) {\n \n \tout, err = d.Cmd(\"node\", \"ls\", \"--filter\", filter)\n \tassert.NilError(c, err, out)\n-\tassert.Assert(c, strings.Contains(out, name), out)\n+\tassert.Assert(c, is.Contains(out, name))\n \tout, err = d.Cmd(\"node\", \"ls\", \"--filter\", \"name=none\")\n \tassert.NilError(c, err, out)\n \tassert.Assert(c, !strings.Contains(out, name), out)\n@@ -286,9 +286,9 @@ func (s *DockerSwarmSuite) TestSwarmNodeTaskListFilter(c *testing.T) {\n \n \tout, err = d.Cmd(\"node\", \"ps\", \"--filter\", filter, \"self\")\n \tassert.NilError(c, err, out)\n-\tassert.Assert(c, strings.Contains(out, name+\".1\"), out)\n-\tassert.Assert(c, strings.Contains(out, name+\".2\"), out)\n-\tassert.Assert(c, strings.Contains(out, name+\".3\"), out)\n+\tassert.Check(c, is.Contains(out, name+\".1\"))\n+\tassert.Check(c, is.Contains(out, name+\".2\"))\n+\tassert.Check(c, is.Contains(out, name+\".3\"))\n \tout, err = d.Cmd(\"node\", \"ps\", \"--filter\", \"name=none\", \"self\")\n \tassert.NilError(c, err, out)\n \tassert.Assert(c, !strings.Contains(out, name+\".1\"), out)\n@@ -315,13 +315,13 @@ func (s *DockerSwarmSuite) TestSwarmPublishAdd(c *testing.T) {\n \tassert.NilError(c, err, out)\n \n \t_, err = d.CmdRetryOutOfSequence(\"service\", \"update\", \"--detach\", \"--publish-add\", \"80:80\", \"--publish-add\", \"80:20\", name)\n-\tassert.ErrorContains(c, err, \"\")\n+\tassert.Check(c, is.ErrorContains(err, \"\"))\n \n \t// this last command does not have to be retried because service inspect\n \t// does not return out of sequence errors.\n \tout, err = d.Cmd(\"service\", \"inspect\", \"--format\", \"{{ .Spec.EndpointSpec.Ports }}\", name)\n \tassert.NilError(c, err, out)\n-\tassert.Equal(c, strings.TrimSpace(out), \"[{ tcp 80 80 ingress}]\")\n+\tassert.Check(c, is.Equal(strings.TrimSpace(out), \"[{ tcp 80 80 ingress}]\"))\n }\n \n func (s *DockerSwarmSuite) TestSwarmServiceWithGroup(c *testing.",
+   "ms": 276,
+   "seq": 18,
+   "t": 10.863
+  },
+  {
+   "type": "tool_start",
+   "step": 5,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "ea6c76ee03"
+   },
+   "seq": 19,
+   "t": 10.863
+  },
+  {
+   "type": "tool_result",
+   "step": 5,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "ea6c76ee03"
+   },
+   "output": "commit ea6c76ee03baa9db3b11015f68d707392afe4cba\nAuthor: Pawe\u0142 Gronowski <pawel.gronowski@docker.com>\nDate:   Wed Apr 9 17:13:44 2025 +0200\n\n    integration-cli/TestSwarmInit: Skip failing part on CLI after 18.06\n    \n    Signed-off-by: Pawe\u0142 Gronowski <pawel.gronowski@docker.com>\n---\n integration-cli/docker_cli_swarm_test.go | 38 ++++++++++++++++++++++++--------\n 1 file changed, 29 insertions(+), 9 deletions(-)\n\ndiff --git a/integration-cli/docker_cli_swarm_test.go b/integration-cli/docker_cli_swarm_test.go\nindex 5989e629eb..48200a946e 100644\n--- a/integration-cli/docker_cli_swarm_test.go\n+++ b/integration-cli/docker_cli_swarm_test.go\n@@ -19,6 +19,7 @@ import (\n \n \t\"github.com/cloudflare/cfssl/helpers\"\n \t\"github.com/docker/docker/api/types/swarm\"\n+\t\"github.com/docker/docker/api/types/versions\"\n \t\"github.com/docker/docker/integration-cli/checker\"\n \t\"github.com/docker/docker/integration-cli/cli\"\n \t\"github.com/docker/docker/integration-cli/daemon\"\n@@ -69,10 +70,18 @@ func (s *DockerSwarmSuite) TestSwarmUpdate(c *testing.T) {\n \texpected, err := os.ReadFile(\"fixtures/https/ca.pem\")\n \tassert.NilError(c, err)\n \n-\tspec = getSpec()\n-\tassert.Equal(c, len(spec.CAConfig.ExternalCAs), 2)\n-\tassert.Equal(c, spec.CAConfig.ExternalCAs[0].CACert, \"\")\n-\tassert.Equal(c, spec.CAConfig.ExternalCAs[1].CACert, string(expected))\n+\tversion := cli.Docker(cli.Args(\"version\", \"--format\", \"{{ .Client.Version }}\"), cli.Daemon(d)).Stdout()\n+\tversion = strings.TrimSpace(version)\n+\t// This was broken in v18.06\n+\t// See: https://github.com/docker/cli/pull/5995\n+\tif version != \"\" && versions.LessThan(version, \"18.06\") {\n+\t\tspec = getSpec()\n+\t\tsw := d.GetSwarm(c)\n+\t\tif assert.Check(c, is.Len(spec.CAConfig.ExternalCAs, 2)) {\n+\t\t\tassert.Check(c, is.Equal(spec.CAConfig.ExternalCAs[0].CACert, sw.TLSInfo.TrustRoot))\n+\t\t\tassert.Check(c, is.Equal(spec.CAConfig.ExternalCAs[1].CACert, string(expected)))\n+\t\t}\n+\t}\n \n \t// passing an invalid external CA fails\n \ttempFile := fs.NewFile(c, \"testfile\", fs.WithContent(\"fakecert\"))\n@@ -117,11 +126,22 @@ func (s *DockerSwarmSuite) TestSwarmInit(c *testing.T) {\n \tassert.NilError(c, err)\n \n \tspec := getSpec()\n-\tassert.Equal(c, spec.CAConfig.NodeCertExpiry, 30*time.Hour)\n-\tassert.Equal(c, spec.Dispatcher.HeartbeatPeriod, 11*time.Second)\n-\tassert.Equal(c, len(spec.CAConfig.ExternalCAs), 2)\n-\tassert.Equal(c, spec.CAConfig.ExternalCAs[0].CACert, \"\")\n-\tassert.Equal(c, spec.CAConfig.ExternalCAs[1].CACert, string(expected))\n+\tassert.Check(c, is.Equal(spec.CAConfig.NodeCertExpiry, 30*time.Hour))\n+\tassert.Check(c, is.Equal(spec.Dispatcher.HeartbeatPeriod, 11*time.Second))\n+\n+\tversion := cli.Docker(cli.Args(\"version\", \"--format\", \"{{ .Client.Version }}\"), cli.Daemon(d)).Stdout()\n+\tversion = strings.TrimSpace(version)\n+\t// This was broken in v18.06\n+\t// See: https://github.com/docker/cli/pull/5995\n+\tif version != \"\" && versions.LessThan(version, \"18.06\") {\n+\t\tif assert.Check(c, is.Len(spec.CAConfig.ExternalCAs, 2)) {\n+\t\t\t// TODO: Should this actually be:\n+\t\t\t// assert.Check(c, is.Equal(spec.CAConfig.ExternalCAs[0].CACert, sw.TLSInfo.TrustRoot))\n+\t\t\tassert.Check(c, is.Equal(spec.CAConfig.ExternalCAs[0].CACert, \"\"))\n+\n+\t\t\tassert.Check(c, is.Equal(spec.CAConfig.ExternalCAs[1].CACert, string(expected)))\n+\t\t}\n+\t}\n \n \tassert.NilError(c, d.SwarmLeave(ctx, c, true))\n \tcli.Docker(cli.Args(\"swarm\", \"init\"), cli.Daemon(d)).Assert(c, icmd.Success)\n",
+   "ms": 260,
+   "seq": 20,
    "t": 11.124
+  },
+  {
+   "type": "tool_start",
+   "step": 6,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "fab94808f5"
+   },
+   "seq": 21,
+   "t": 11.124
+  },
+  {
+   "type": "tool_result",
+   "step": 6,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "fab94808f5"
+   },
+   "output": "commit fab94808f55f3ce55ce00b742900519e23f37f23\nAuthor: Pawe\u0142 Gronowski <pawel.gronowski@docker.com>\nDate:   Thu Mar 20 19:34:52 2025 +0100\n\n    integration-cli: Update default CLI version to v18.06.3-ce\n    \n    This updates the Docker CLI version used for integration-cli tests from\n    v17.06.2-ce to v18.06.3-ce.\n    \n    v18.06 is the first one that supports enabling BuildKit.\n    \n    Signed-off-by: Pawe\u0142 Gronowski <pawel.gronowski@docker.com>\n---\n Dockerfile                                  | 2 +-\n hack/dockerfile/install/dockercli.installer | 2 +-\n integration-cli/docker_cli_build_test.go    | 2 +-\n 3 files changed, 3 insertions(+), 3 deletions(-)\n\ndiff --git a/Dockerfile b/Dockerfile\nindex dfd6fc2608..7975861521 100644\n--- a/Dockerfile\n+++ b/Dockerfile\n@@ -13,7 +13,7 @@ ARG DOCKERCLI_REPOSITORY=\"https://github.com/docker/cli.git\"\n \n # cli version used for integration-cli tests\n ARG DOCKERCLI_INTEGRATION_REPOSITORY=\"https://github.com/docker/cli.git\"\n-ARG DOCKERCLI_INTEGRATION_VERSION=v17.06.2-ce\n+ARG DOCKERCLI_INTEGRATION_VERSION=v18.06.3-ce\n # BUILDX_VERSION is the version of buildx to install in the dev container.\n ARG BUILDX_VERSION=0.20.1\n ARG COMPOSE_VERSION=v2.33.1\ndiff --git a/hack/dockerfile/install/dockercli.installer b/hack/dockerfile/install/dockercli.installer\nindex 6e26bf3181..7c6e265e58 100755\n--- a/hack/dockerfile/install/dockercli.installer\n+++ b/hack/dockerfile/install/dockercli.installer\n@@ -1,7 +1,7 @@\n #!/bin/sh\n \n : ${DOCKERCLI_CHANNEL:=stable}\n-: ${DOCKERCLI_VERSION:=17.06.2-ce}\n+: ${DOCKERCLI_VERSION:=18.06.3-ce}\n \n install_dockercli() {\n \techo \"Install docker/cli version $DOCKERCLI_VERSION from $DOCKERCLI_CHANNEL\"\ndiff --git a/integration-cli/docker_cli_build_test.go b/integration-cli/docker_cli_build_test.go\nindex 7aac687867..d1bcb0f66d 100644\n--- a/integration-cli/docker_cli_build_test.go\n+++ b/integration-cli/docker_cli_build_test.go\n@@ -6255,7 +6255,7 @@ func (s *DockerCLIBuildSuite) TestBuildEmitsEvents(t *testing.T) {\n \t\t\t\t\t\t\"--since\", before.Format(time.RFC3339),\n \t\t\t\t\t),\n \t\t\t\t\tcli.WithTimeout(time.Millisecond*300),\n-\t\t\t\t\tcli.WithEnvironmentVariables(\"DOCKER_API_VERSION=v1.46\"), // FIXME(thaJeztah): integration-cli runs docker CLI 17.06; we're \"upgrading\" the API version to a version it doesn't support here ;)\n+\t\t\t\t\tcli.WithEnvironmentVariables(\"DOCKER_API_VERSION=v1.46\"), // FIXME(thaJeztah): integration-cli runs docker CLI 18.06; we're \"upgrading\" the API version to a version it doesn't support here ;)\n \t\t\t\t)\n \n \t\t\t\tstdout := cmd.Stdout()\n",
+   "ms": 242,
+   "seq": 22,
+   "t": 11.367
+  },
+  {
+   "type": "tool_start",
+   "step": 7,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "0c5e816638"
+   },
+   "seq": 23,
+   "t": 11.367
+  },
+  {
+   "type": "tool_result",
+   "step": 7,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "0c5e816638"
+   },
+   "output": "commit 0c5e8166382442edb3725568719b3f9f2c72185a\nAuthor: Albin Kerouanton <albinker@gmail.com>\nDate:   Tue Apr 8 21:46:52 2025 +0200\n\n    daemon: trace containerCreate\n    \n    This commit adds a new OTel span to `(*Daemon).containerCreate()` and\n    puts filtered container labels in the span attributes.\n    \n    The filter is based on a comma-separated list of labels provided through\n    the `DOCKER_OTEL_INCLUDE_CONTAINER_LABEL_ATTRS` environment variable.\n    This label might be removed at any point in time if we figure out a\n    better way to filter labels, or if that span becomes unecessary.\n    \n    Signed-off-by: Albin Kerouanton <albinker@gmail.com>\n---\n daemon/create.go | 43 ++++++++++++++++++++++++++++++++++++++++++-\n 1 file changed, 42 insertions(+), 1 deletion(-)\n\ndiff --git a/daemon/create.go b/daemon/create.go\nindex 3ea5c1decc..aa2c8790d8 100644\n--- a/daemon/create.go\n+++ b/daemon/create.go\n@@ -1,3 +1,6 @@\n+// TODO(thaJeztah): remove once we are a module; the go:build directive prevents go from downgrading language version to go1.16:\n+//go:build go1.22\n+\n package daemon // import \"github.com/docker/docker/daemon\"\n \n import (\n@@ -5,6 +8,7 @@ import (\n \t\"fmt\"\n \t\"os\"\n \t\"strings\"\n+\t\"sync\"\n \t\"time\"\n \n \t\"github.com/containerd/log\"\n@@ -20,11 +24,15 @@ import (\n \t\"github.com/docker/docker/image\"\n \t\"github.com/docker/docker/internal/metrics\"\n \t\"github.com/docker/docker/internal/multierror\"\n+\t\"github.com/docker/docker/internal/otelutil\"\n \t\"github.com/docker/docker/runconfig\"\n \t\"github.com/moby/sys/user\"\n \tocispec \"github.com/opencontainers/image-spec/specs-go/v1\"\n \t\"github.com/opencontainers/selinux/go-selinux\"\n \t\"github.com/tonistiigi/go-archvariant\"\n+\t\"go.opentelemetry.io/otel\"\n+\t\"go.opentelemetry.io/otel/attribute\"\n+\t\"go.opentelemetry.io/otel/trace\"\n )\n \n type createOpts struct {\n@@ -57,7 +65,15 @@ func (daemon *Daemon) ContainerCreateIgnoreImagesArgsEscaped(ctx context.Context\n \t})\n }\n \n-func (daemon *Daemon) containerCreate(ctx context.Context, daemonCfg *configStore, opts createOpts) (containertypes.CreateResponse, error) {\n+func (daemon *Daemon) containerCreate(ctx context.Context, daemonCfg *configStore, opts createOpts) (_ containertypes.CreateResponse, retErr error) {\n+\tctx, span := otel.Tracer(\"\").Start(ctx, \"daemon.containerCreate\", trace.WithAttributes(\n+\t\tlabelsAsOTelAttributes(opts.params.Config.Labels)...,\n+\t))\n+\tdefer func() {\n+\t\totelutil.RecordStatus(span, retErr)\n+\t\tspan.End()\n+\t}()\n+\n \tstart := time.Now()\n \tif opts.params.Config == nil {\n \t\treturn containertypes.CreateResponse{}, errdefs.InvalidParameter(runconfig.ErrEmptyConfig)\n@@ -123,6 +139,31 @@ func (daemon *Daemon) containerCreate(ctx context.Context, daemonCfg *configStor\n \treturn containertypes.CreateResponse{ID: ctr.ID, Warnings: warnings}, nil\n }\n \n+var (\n+\tcontainerLabelsFilter     []string\n+\tcontainerLabelsFilterOnce sync.Once\n+)\n+\n+func labelsAsOTelAttributes(labels map[string]string) []attribute.KeyValue {\n+\tcontainerLabelsFilterOnce.Do(func() {\n+\t\tcontainerLabelsFilter = strings.Split(os.Getenv(\"DOCKER_CONTAINER_LABELS_FILTER\"), \",\")\n+\t})\n+\n+\t// This env var is a comma-separated list of labels to be included in the\n+\t// OTel span attributes. The labels are prefixed with \"label.\" to avoid\n+\t// collision with other attributes.\n+\t//\n+\t// Note that, this is an experimental env var that might be removed\n+\t// unceremoniously at any point in time.\n+\tattrs := make([]attribute.KeyValue, 0, len(containerLabelsFilter))\n+\tfor _, k := range containerLabelsFilter {\n+\t\tif v, ok := labels[k]; ok {\n+\t\t\tattrs = append(attrs, attribute.String(\"label.\"+k, v))\n+\t\t}\n+\t}\n+\treturn attrs\n+}\n+\n // Create creates a new container from the given configuration with a given name.\n func (daemon *Daemon) create(ctx context.Context, daemonCfg *config.Config, opts createOpts) (retC *container.Container, retErr error) {\n \tvar (\n",
+   "ms": 235,
+   "seq": 24,
+   "t": 11.602
+  },
+  {
+   "type": "tool_start",
+   "step": 8,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "099d3ee008"
+   },
+   "seq": 25,
+   "t": 11.602
+  },
+  {
+   "type": "tool_result",
+   "step": 8,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "099d3ee008"
+   },
+   "output": "commit 099d3ee008dd82c7cea30b259a01291a5ac71a07\nAuthor: Albin Kerouanton <albinker@gmail.com>\nDate:   Thu Apr 10 18:11:34 2025 +0200\n\n    daemon: containerStart: add filtered labels to OTel span\n    \n    Like for containerCreate, filter the list of container labels based on\n    `DOCKER_OTEL_INCLUDE_CONTAINER_LABEL_ATTRS` and put that list in the\n    OTel span.\n    \n    Signed-off-by: Albin Kerouanton <albinker@gmail.com>\n---\n daemon/start.go | 12 +++++++++---\n 1 file changed, 9 insertions(+), 3 deletions(-)\n\ndiff --git a/daemon/start.go b/daemon/start.go\nindex a49118bb03..fafb1ac2a3 100644\n--- a/daemon/start.go\n+++ b/daemon/start.go\n@@ -13,6 +13,7 @@ import (\n \tmobyc8dstore \"github.com/docker/docker/daemon/containerd\"\n \t\"github.com/docker/docker/errdefs\"\n \t\"github.com/docker/docker/internal/metrics\"\n+\t\"github.com/docker/docker/internal/otelutil\"\n \t\"github.com/docker/docker/libcontainerd\"\n \t\"github.com/pkg/errors\"\n \t\"go.opentelemetry.io/otel\"\n@@ -73,10 +74,15 @@ func (daemon *Daemon) ContainerStart(ctx context.Context, name string, checkpoin\n // between containers. The container is left waiting for a signal to\n // begin running.\n func (daemon *Daemon) containerStart(ctx context.Context, daemonCfg *configStore, container *container.Container, checkpoint string, checkpointDir string, resetRestartManager bool) (retErr error) {\n-\tctx, span := otel.Tracer(\"\").Start(ctx, \"daemon.containerStart\", trace.WithAttributes(\n+\tctx, span := otel.Tracer(\"\").Start(ctx, \"daemon.containerStart\", trace.WithAttributes(append(\n+\t\tlabelsAsOTelAttributes(container.Config.Labels),\n \t\tattribute.String(\"container.ID\", container.ID),\n-\t\tattribute.String(\"container.Name\", container.Name)))\n-\tdefer span.End()\n+\t\tattribute.String(\"container.Name\", container.Name),\n+\t)...))\n+\tdefer func() {\n+\t\totelutil.RecordStatus(span, retErr)\n+\t\tspan.End()\n+\t}()\n \n \tstart := time.Now()\n \tcontainer.Lock()\n",
+   "ms": 244,
+   "seq": 26,
+   "t": 11.847
+  },
+  {
+   "type": "tool_start",
+   "step": 9,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "ae3a1ac602"
+   },
+   "seq": 27,
+   "t": 11.847
+  },
+  {
+   "type": "tool_result",
+   "step": 9,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "ae3a1ac602"
+   },
+   "output": "commit ae3a1ac602167e61f374f9d215e861ca5960c267\nAuthor: Jonathan A. Sternberg <jonathan.sternberg@docker.com>\nDate:   Wed Apr 9 14:37:09 2025 -0500\n\n    vendor: github.com/moby/buildkit v0.21.0-rc1\n    \n    Signed-off-by: Jonathan A. Sternberg <jonathan.sternberg@docker.com>\n---\n builder/builder-next/adapters/snapshot/snapshot.go |  13 +--\n builder/builder-next/executor_linux.go             |   5 +-\n builder/builder-next/exporter/wrapper.go           |   1 +\n vendor.mod                                         |   6 +-\n vendor.sum                                         |  24 ++---\n vendor/github.com/moby/buildkit/cache/blobs.go     |   7 +-\n .../moby/buildkit/cache/contenthash/checksum.go    |  10 +-\n .../buildkit/cache/contenthash/checksum_unix.go    |   6 ++\n .../buildkit/cache/contenthash/checksum_windows.go |  15 ++-\n .../moby/buildkit/cache/contenthash/filehash.go    |   2 +-\n vendor/github.com/moby/buildkit/cache/manager.go   |  20 ++--\n vendor/github.com/moby/buildkit/cache/metadata.go  |   4 +-\n .../moby/buildkit/cache/metadata/metadata.go       |   4 +-\n vendor/github.com/moby/buildkit/cache/refs.go      |  25 +++--\n vendor/github.com/moby/buildkit/cache/remote.go    |  10 +-\n .../buildkit/cache/remotecache/inline/inline.go    |   8 +-\n .../moby/buildkit/cache/remotecache/local/local.go |   2 +-\n .../cache/remotecache/registry/registry.go         |   2 +-\n .../buildkit/cache/remotecache/v1/cachestorage.go  |   7 +-\n .../moby/buildkit/cache/remotecache/v1/chains.go   |   4 +-\n .../moby/buildkit/cache/remotecache/v1/utils.go    |   4 +-\n vendor/github.com/moby/buildkit/client/llb/exec.go |   2 +-\n .../github.com/moby/buildkit/client/llb/marshal.go |   5 +-\n vendor/github.com/moby/buildkit/client/llb/meta.go |  18 ++--\n .../github.com/moby/buildkit/client/llb/source.go  |  77 ++++++++++---\n .../github.com/moby/buildkit/client/llb/state.go   |  27 ++---\n vendor/github.com/moby/buildkit/client/solve.go    |  10 +-\n .../moby/buildkit/cmd/buildkitd/config/config.go   |   8 +-\n vendor/github.com/moby/buildkit/control/control.go |   1 +\n .../executor/containerdexecutor/executor.go        |   2 +-\n .../executor/containerdexecutor/executor_unix.go   |  11 +-\n .../containerdexecutor/executor_windows.go         |  14 +--\n .../github.com/moby/buildkit/executor/executor.go  |   4 +-\n .../github.com/moby/buildkit/executor/oci/hosts.go |  12 +--\n .../moby/buildkit/executor/oci/resolvconf.go       |  16 +--\n .../github.com/moby/buildkit/executor/oci/spec.go  |  12 ++-\n .../moby/buildkit/executor/oci/spec_darwin.go      |   4 +-\n .../moby/buildkit/executor/oci/spec_freebsd.go     |   4 +-\n .../moby/buildkit/executor/oci/spec_linux.go       |  14 +--\n .../moby/buildkit/executor/oci/spec_unix.go        |   8 ++\n .../moby/buildkit/executor/oci/spec_windows.go     |  10 +-\n .../github.com/moby/buildkit/executor/oci/user.go  |   7 +-\n .../buildkit/executor/runcexecutor/executor.go     |  21 ++--\n .../buildkit/exporter/containerimage/export.go     |  26 ++++-\n .../exporter/containerimage/exptypes/keys.go       |  10 +-\n .../exporter/containerimage/exptypes/parse.go      |   4 +-\n .../exporter/containerimage/exptypes/types.go      |   1 +\n .../github.com/moby/buildkit/exporter/local/fs.go  |   9 +-\n .../moby/buildkit/exporter/oci/export.go           |   4 +-\n .../moby/buildkit/exporter/verifier/platforms.go   |   8 +-\n .../buildkit/frontend/dockerfile/builder/build.go  |   4 +-\n .../frontend/dockerfile/dockerfile2llb/convert.go  |  58 +++++-----\n .../dockerfile/dockerfile2llb/convert_runmount.go  |   3 +-\n .../frontend/dockerfile/dockerfile2llb/image.go    |  12 ++-\n .../frontend/dockerfile/dockerfile2llb/outline.go  |  10 +-\n .../frontend/dockerfile/instructions/commands.go   |   8 +-\n .../frontend/dockerfile/instructions/parse.go      |  11 +-\n .../frontend/dockerfile/parser/directives.go       |  16 +--\n .../frontend/dockerfile/parser/line_parsers.go     |   2 +-\n .../buildkit/frontend/dockerfile/parser/parser.go  |   2 +-\n .../frontend/dockerfile/parser/split_command.go    |  10 +-\n .../moby/buildkit/frontend/dockerui/build.go       |  31 +++---\n .../moby/buildkit/frontend/dockerui/config.go      |   8 +-\n .../frontend/gateway/container/container.go        |   5 +-\n .../moby/buildkit/frontend/gateway/gateway.go      |  13 ++-\n .../buildkit/frontend/subrequests/lint/lint.go     |   2 +-\n .../moby/buildkit/session/filesync/diffcopy.go     |   4 +-\n .../moby/buildkit/session/grpchijack/dial.go       |   4 +-\n .../moby/buildkit/session/sshforward/copy.go       |   4 +-\n .../moby/buildkit/snapshot/containerd/content.go   |  15 ++-\n .../buildkit/snapshot/containerd/snapshotter.go    |  10 +-\n .../moby/buildkit/snapshot/diffapply_linux.go      |  10 +-\n .../moby/buildkit/snapshot/localmounter_darwin.go  |   9 +-\n .../moby/buildkit/snapshot/localmounter_freebsd.go |   9 +-\n .../moby/buildkit/snapshot/localmounter_linux.go   |   9 +-\n .../moby/buildkit/snapshot/localmounter_windows.go |  33 +++++-\n .../moby/buildkit/snapshot/snapshotter.go          |  19 ++--\n .../moby/buildkit/snapshot/staticmountable.go      |   6 +-\n .../buildkit/solver/bboltcachestorage/storage.go   |   2 +-\n vendor/github.com/moby/buildkit/solver/cachekey.go |   8 +-\n .../moby/buildkit/solver/cachemanager.go           |   4 +-\n .../github.com/moby/buildkit/solver/cacheopts.go   |  14 +--\n vendor/github.com/moby/buildkit/solver/edge.go     |  15 ++-\n .../github.com/moby/buildkit/solver/errdefs/op.go  |   2 +-\n .../moby/buildkit/solver/errdefs/source.go         |  10 +-\n vendor/github.com/moby/buildkit/solver/jobs.go     |  30 +++---\n .../moby/buildkit/solver/llbsolver/bridge.go       |   2 +-\n .../solver/llbsolver/cdidevices/manager.go         |   9 +-\n .../moby/buildkit/solver/llbsolver/file/backend.go |  36 ++-----\n .../buildkit/solver/llbsolver/file/backend_unix.go |  20 ++--\n .../solver/llbsolver/file/backend_windows.go       |   7 +-\n .../moby/buildkit/solver/llbsolver/file/unpack.go  |   8 +-\n .../moby/buildkit/solver/llbsolver/moun",
+   "ms": 357,
+   "seq": 28,
+   "t": 12.205
+  },
+  {
+   "type": "tool_start",
+   "step": 10,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "126d4cf672"
+   },
+   "seq": 29,
+   "t": 12.205
+  },
+  {
+   "type": "tool_result",
+   "step": 10,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "126d4cf672"
+   },
+   "output": "commit 126d4cf672a274c7af8c72e02f7aa37d64d80417\nAuthor: Sebastiaan van Stijn <github@gone.nl>\nDate:   Thu Mar 20 12:42:20 2025 +0100\n\n    client: remove version-gate for JSON response errors\n    \n    JSON errors were introduced in API 1.24, and daemons running older versions of\n    the API would return errors as plain-text. However, such API versions would\n    also send the corresponding content-type header (text/plain), so we don't\n    really need to make the code version-dependent; there's already fallbacks\n    in place to handle JSON-responses that don't use the expected format, in\n    which case we produce a generic status-code error.\n    \n    Before this patch, the client would print JSON-responses as-is when the\n    daemon returned an \"API version too old\" error;\n    \n        DOCKER_API_VERSION=v1.10 docker info --format '{{.ID}}'\n        Error response from daemon: {\"message\":\"client version 1.10 is too old. Minimum supported API version is 1.24, please upgrade your client to a newer version\"}\n    \n    With this patch, the client detects that the response is JSON, and prints\n    a friendlier error-message to help the user discover their client is too\n    old;\n    \n        DOCKER_API_VERSION=v1.10 docker info --format '{{.ID}}'\n        Error response from daemon: client version 1.10 is too old. Minimum supported API version is 1.24, please upgrade your client to a newer version\n    \n    Signed-off-by: Sebastiaan van Stijn <github@gone.nl>\n---\n client/request.go      |  2 +-\n client/request_test.go | 11 +++++++----\n 2 files changed, 8 insertions(+), 5 deletions(-)\n\ndiff --git a/client/request.go b/client/request.go\nindex 2b913aab64..4cc64350bd 100644\n--- a/client/request.go\n+++ b/client/request.go\n@@ -237,7 +237,7 @@ func (cli *Client) checkResponseErr(serverResp *http.Response) (retErr error) {\n \t}\n \n \tvar daemonErr error\n-\tif serverResp.Header.Get(\"Content-Type\") == \"application/json\" && (cli.version == \"\" || versions.GreaterThan(cli.version, \"1.23\")) {\n+\tif serverResp.Header.Get(\"Content-Type\") == \"application/json\" {\n \t\tvar errorResponse types.ErrorResponse\n \t\tif err := json.Unmarshal(body, &errorResponse); err != nil {\n \t\t\treturn errors.Wrap(err, \"Error reading JSON\")\ndiff --git a/client/request_test.go b/client/request_test.go\nindex 71a1bb6866..39b7439a34 100644\n--- a/client/request_test.go\n+++ b/client/request_test.go\n@@ -132,12 +132,15 @@ func TestResponseErrors(t *testing.T) {\n \t\t\texpected:    `Error response from daemon: Some error occurred`,\n \t\t},\n \t\t{\n-\t\t\t// API versions before 1.24 did not support JSON errors, and return response as-is.\n+\t\t\t// API versions before 1.24 did not support JSON errors. Technically,\n+\t\t\t// we no longer downgrade to older API versions, but we make an\n+\t\t\t// exception for errors so that older clients would print a more\n+\t\t\t// readable error.\n \t\t\tdoc:         \"JSON error on old API\",\n \t\t\tapiVersion:  \"1.23\",\n-\t\t\tcontentType: \"application/json\",\n-\t\t\tresponse:    `{\"message\":\"Some error occurred\"}`,\n-\t\t\texpected:    `Error response from daemon: {\"message\":\"Some error occurred\"}`,\n+\t\t\tcontentType: \"text/plain; charset=utf-8\",\n+\t\t\tresponse:    `client version 1.10 is too old. Minimum supported API version is 1.24, please upgrade your client to a newer version`,\n+\t\t\texpected:    `Error response from daemon: client version 1.10 is too old. Minimum supported API version is 1.24, please upgrade your client to a newer version`,\n \t\t},\n \t\t{\n \t\t\tdoc:         \"plain-text error\",\n",
+   "ms": 246,
+   "seq": 30,
+   "t": 12.452
+  },
+  {
+   "type": "tool_start",
+   "step": 11,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "cd89a35ea0"
+   },
+   "seq": 31,
+   "t": 12.452
+  },
+  {
+   "type": "tool_result",
+   "step": 11,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "cd89a35ea0"
+   },
+   "output": "commit cd89a35ea08fb8821d0a0753c86df84f806bc361\nAuthor: Derek McGowan <derek@mcg.dev>\nDate:   Tue Apr 8 13:21:30 2025 -0700\n\n    Run CLI tests with cgroups v2\n    \n    Signed-off-by: Derek McGowan <derek@mcg.dev>\n---\n Makefile                                       |  1 -\n hack/make/.integration-daemon-start            |  6 ------\n integration-cli/docker_api_stats_test.go       |  1 +\n integration-cli/docker_cli_build_test.go       |  1 +\n integration-cli/docker_cli_daemon_test.go      |  1 +\n integration-cli/docker_cli_run_test.go         |  4 ++++\n integration-cli/docker_cli_run_unix_test.go    | 13 +++++++++++++\n integration-cli/docker_cli_update_unix_test.go |  9 +++++++++\n integration-cli/requirements_unix_test.go      |  6 ++++++\n integration-cli/requirements_windows_test.go   |  4 ++++\n 10 files changed, 39 insertions(+), 7 deletions(-)\n\ndiff --git a/Makefile b/Makefile\nindex 680f641e90..6c7fc7baa8 100644\n--- a/Makefile\n+++ b/Makefile\n@@ -57,7 +57,6 @@ DOCKER_ENVS := \\\n \t-e TEST_INTEGRATION_FAIL_FAST \\\n \t-e TEST_SKIP_INTEGRATION \\\n \t-e TEST_SKIP_INTEGRATION_CLI \\\n-\t-e TEST_IGNORE_CGROUP_CHECK \\\n \t-e TESTCOVERAGE \\\n \t-e TESTDEBUG \\\n \t-e TESTDIRS \\\ndiff --git a/hack/make/.integration-daemon-start b/hack/make/.integration-daemon-start\nindex 9d3d04817f..05c057efcb 100644\n--- a/hack/make/.integration-daemon-start\n+++ b/hack/make/.integration-daemon-start\n@@ -72,12 +72,6 @@ if [ \"$DOCKER_EXPERIMENTAL\" ]; then\n fi\n \n dockerd=\"dockerd\"\n-if [ -f \"/sys/fs/cgroup/cgroup.controllers\" ]; then\n-\tif [ -z \"$TEST_IGNORE_CGROUP_CHECK\" ] && [ -z \"$TEST_SKIP_INTEGRATION_CLI\" ]; then\n-\t\techo >&2 '# cgroup v2 requires TEST_SKIP_INTEGRATION_CLI to be set'\n-\t\texit 1\n-\tfi\n-fi\n \n if [ -n \"$DOCKER_ROOTLESS\" ]; then\n \tif [ -z \"$TEST_SKIP_INTEGRATION_CLI\" ]; then\ndiff --git a/integration-cli/docker_api_stats_test.go b/integration-cli/docker_api_stats_test.go\nindex 689dec2585..066c871ee3 100644\n--- a/integration-cli/docker_api_stats_test.go\n+++ b/integration-cli/docker_api_stats_test.go\n@@ -25,6 +25,7 @@ var expectedNetworkInterfaceStats = strings.Split(\"rx_bytes rx_dropped rx_errors\n \n func (s *DockerAPISuite) TestAPIStatsNoStreamGetCpu(c *testing.T) {\n \tskip.If(c, RuntimeIsWindowsContainerd(), \"FIXME: Broken on Windows + containerd combination\")\n+\tskip.If(c, onlyCgroupsv2(), \"FIXME: cgroupsV2 not supported yet\")\n \tout := cli.DockerCmd(c, \"run\", \"-d\", \"busybox\", \"/bin/sh\", \"-c\", \"while true;usleep 100; do echo 'Hello'; done\").Stdout()\n \tid := strings.TrimSpace(out)\n \tcli.WaitRun(c, id)\ndiff --git a/integration-cli/docker_cli_build_test.go b/integration-cli/docker_cli_build_test.go\nindex 7aac687867..a0001f2714 100644\n--- a/integration-cli/docker_cli_build_test.go\n+++ b/integration-cli/docker_cli_build_test.go\n@@ -3949,6 +3949,7 @@ func (s *DockerCLIBuildSuite) TestBuildEmptyStringVolume(c *testing.T) {\n \n func (s *DockerCLIBuildSuite) TestBuildContainerWithCgroupParent(c *testing.T) {\n \ttestRequires(c, testEnv.IsLocalDaemon, DaemonIsLinux)\n+\tskip.If(c, onlyCgroupsv2(), \"FIXME: cgroupsV2 not supported yet\")\n \n \tcgroupParent := \"test\"\n \tdata, err := os.ReadFile(\"/proc/self/cgroup\")\ndiff --git a/integration-cli/docker_cli_daemon_test.go b/integration-cli/docker_cli_daemon_test.go\nindex 54ea6fe1ad..1b86938d18 100644\n--- a/integration-cli/docker_cli_daemon_test.go\n+++ b/integration-cli/docker_cli_daemon_test.go\n@@ -1619,6 +1619,7 @@ func (s *DockerDaemonSuite) TestDaemonRestartContainerLinksRestart(c *testing.T)\n \n func (s *DockerDaemonSuite) TestDaemonCgroupParent(c *testing.T) {\n \ttestRequires(c, DaemonIsLinux)\n+\tskip.If(c, onlyCgroupsv2(), \"FIXME: cgroupsV2 not supported yet\")\n \n \tcgroupParent := \"test\"\n \tname := \"cgroup-test\"\ndiff --git a/integration-cli/docker_cli_run_test.go b/integration-cli/docker_cli_run_test.go\nindex d687128a97..829838887f 100644\n--- a/integration-cli/docker_cli_run_test.go\n+++ b/integration-cli/docker_cli_run_test.go\n@@ -3209,6 +3209,7 @@ func (s *DockerCLIRunSuite) TestRunWithUlimits(c *testing.T) {\n func (s *DockerCLIRunSuite) TestRunContainerWithCgroupParent(c *testing.T) {\n \t// Not applicable on Windows as uses Unix specific functionality\n \ttestRequires(c, DaemonIsLinux)\n+\tskip.If(c, onlyCgroupsv2(), \"FIXME: cgroupsV2 not supported yet\")\n \n \t// cgroup-parent relative path\n \ttestRunContainerWithCgroupParent(c, \"test\", \"cgroup-test\")\n@@ -3244,6 +3245,7 @@ func testRunContainerWithCgroupParent(c *testing.T, cgroupParent, name string) {\n func (s *DockerCLIRunSuite) TestRunInvalidCgroupParent(c *testing.T) {\n \t// Not applicable on Windows as uses Unix specific functionality\n \ttestRequires(c, DaemonIsLinux)\n+\tskip.If(c, onlyCgroupsv2(), \"FIXME: cgroupsV2 not supported yet\")\n \n \ttestRunInvalidCgroupParent(c, \"../../../../../../../../SHOULD_NOT_EXIST\", \"SHOULD_NOT_EXIST\", \"cgroup-invalid-test\")\n \n@@ -3284,6 +3286,7 @@ func (s *DockerCLIRunSuite) TestRunContainerWithCgroupMountRO(c *testing.T) {\n \t// Not applicable on Windows as uses Unix specific functionality\n \t// --read-only + userns has remount issues\n \ttestRequires(c, DaemonIsLinux, NotUserNamespace)\n+\tskip.If(c, onlyCgroupsv2(), \"FIXME: cgroupsV2 not supported yet\")\n \n \tfilename := \"/sys/fs/cgroup/devices/test123\"\n \tout, _, err := dockerCmdWithError(\"run\", \"busybox\", \"touch\", filename)\n@@ -4433,6 +4436,7 @@ func (s *DockerCLIRunSuite) TestRunHostnameInHostMode(c *testing.T) {\n \n func (s *DockerCLIRunSuite) TestRunAddDeviceCgroupRule(c *testing.T) {\n \ttestRequires(c, DaemonIsLinux)\n+\tskip.If(c, onlyCgroupsv2(), \"FIXME: cgroupsV2 not supported yet\")\n \n \tconst deviceRule = \"c 7:128 rwm\"\n \ndiff --git a/integration-cli/docker_cli_run_unix_test.go b/integration-cli/docker_cli_run_unix_test.go\nindex ebd3c2aa50..be9fa34814 100644\n--- a/integration-cli/docker_cli_run_unix_test.go\n+++ b/integration-cli/docker_cli_run_unix_test.go\n@@ -26,6 +26,7 @@ import (\n \t\"gotest.tools/v3/assert\"\n \tis \"gotest.tools/v3/assert/cmp\"\n \t\"gotest.tools/v3/icmd\"\n+\t\"gotest.tools/v3/skip\"\n )\n \n // #6509\n@@ -453,6 +454,7 @@ func (s *DockerCLIRunSuite) TestRunAttachInvalid",
+   "ms": 298,
+   "seq": 32,
+   "t": 12.75
+  },
+  {
+   "type": "tool_start",
+   "step": 12,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "6c73266a71"
+   },
+   "seq": 33,
+   "t": 12.75
+  },
+  {
+   "type": "tool_result",
+   "step": 12,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "6c73266a71"
+   },
+   "output": "commit 6c73266a713751ea6f34794ed4d429c97e2e358d\nAuthor: Derek McGowan <derek@mcg.dev>\nDate:   Mon Apr 7 23:32:08 2025 -0700\n\n    Add registry error handling for push and pull\n    \n    Signed-off-by: Derek McGowan <derek@mcg.dev>\n---\n daemon/containerd/image_pull.go         |  2 +-\n daemon/containerd/image_push.go         |  2 +-\n daemon/containerd/registry_errors.go    | 78 +++++++++++++++++++++++++++++++++\n integration-cli/docker_cli_push_test.go | 12 +++--\n 4 files changed, 85 insertions(+), 9 deletions(-)\n\ndiff --git a/daemon/containerd/image_pull.go b/daemon/containerd/image_pull.go\nindex 8947d3489a..6f4113d1ca 100644\n--- a/daemon/containerd/image_pull.go\n+++ b/daemon/containerd/image_pull.go\n@@ -228,7 +228,7 @@ func (i *ImageService) pullTag(ctx context.Context, ref reference.Named, platfor\n \t\t\t\treturn errdefs.NotFound(fmt.Errorf(\"no matching manifest for %s in the manifest list entries: %w\", platformStr, err))\n \t\t\t}\n \t\t}\n-\t\treturn err\n+\t\treturn translateRegistryError(ctx, err)\n \t}\n \n \tlogger := log.G(ctx).WithFields(log.Fields{\ndiff --git a/daemon/containerd/image_push.go b/daemon/containerd/image_push.go\nindex a4d73c22e0..d54113218a 100644\n--- a/daemon/containerd/image_push.go\n+++ b/daemon/containerd/image_push.go\n@@ -191,7 +191,7 @@ func (i *ImageService) pushRef(ctx context.Context, targetRef reference.Named, p\n \n \t\tif err != nil {\n \t\t\tif !cerrdefs.IsNotFound(err) {\n-\t\t\t\treturn errdefs.System(err)\n+\t\t\t\treturn translateRegistryError(ctx, err)\n \t\t\t}\n \t\t\tprogress.Aux(out, auxprogress.ContentMissing{\n \t\t\t\tContentMissing: true,\ndiff --git a/daemon/containerd/registry_errors.go b/daemon/containerd/registry_errors.go\nnew file mode 100644\nindex 0000000000..a961d9ca69\n--- /dev/null\n+++ b/daemon/containerd/registry_errors.go\n@@ -0,0 +1,78 @@\n+package containerd\n+\n+import (\n+\t\"context\"\n+\t\"encoding/json\"\n+\t\"errors\"\n+\t\"fmt\"\n+\n+\t\"github.com/containerd/containerd/v2/core/remotes/docker\"\n+\tremoteerrors \"github.com/containerd/containerd/v2/core/remotes/errors\"\n+\tcerrdefs \"github.com/containerd/errdefs\"\n+\t\"github.com/containerd/log\"\n+)\n+\n+func translateRegistryError(ctx context.Context, err error) error {\n+\t// Check for registry specific error\n+\tvar derrs docker.Errors\n+\tif !errors.As(err, &derrs) {\n+\t\tvar remoteErr remoteerrors.ErrUnexpectedStatus\n+\t\tif errors.As(err, &remoteErr) {\n+\t\t\tif jerr := json.Unmarshal(remoteErr.Body, &derrs); jerr != nil {\n+\t\t\t\tlog.G(ctx).WithError(derrs).Debug(\"unable to unmarshal registry error\")\n+\t\t\t\treturn fmt.Errorf(\"%w: %w\", cerrdefs.ErrUnknown, err)\n+\t\t\t}\n+\t\t} else {\n+\t\t\tvar derr docker.Error\n+\t\t\tif errors.As(err, &derr) {\n+\t\t\t\tderrs = append(derrs, derr)\n+\t\t\t} else {\n+\t\t\t\treturn err\n+\t\t\t}\n+\t\t}\n+\t}\n+\tvar errs []error\n+\tfor _, err := range derrs {\n+\t\tvar derr docker.Error\n+\t\tif errors.As(err, &derr) {\n+\t\t\tvar message string\n+\n+\t\t\tif derr.Message != \"\" {\n+\t\t\t\tmessage = derr.Message\n+\t\t\t} else {\n+\t\t\t\tmessage = derr.Code.Message()\n+\t\t\t}\n+\n+\t\t\tif detail, ok := derr.Detail.(string); ok {\n+\t\t\t\tmessage = fmt.Sprintf(\"%s - %s\", message, detail)\n+\t\t\t}\n+\n+\t\t\tswitch derr.Code {\n+\t\t\tcase docker.ErrorCodeUnsupported:\n+\t\t\t\terr = cerrdefs.ErrNotImplemented.WithMessage(message)\n+\t\t\tcase docker.ErrorCodeUnauthorized:\n+\t\t\t\terr = cerrdefs.ErrUnauthenticated.WithMessage(message)\n+\t\t\tcase docker.ErrorCodeDenied:\n+\t\t\t\terr = cerrdefs.ErrPermissionDenied.WithMessage(message)\n+\t\t\tcase docker.ErrorCodeUnavailable:\n+\t\t\t\terr = cerrdefs.ErrUnavailable.WithMessage(message)\n+\t\t\tcase docker.ErrorCodeTooManyRequests:\n+\t\t\t\terr = cerrdefs.ErrResourceExhausted.WithMessage(message)\n+\t\t\tdefault:\n+\t\t\t\terr = cerrdefs.ErrUnknown.WithMessage(message)\n+\t\t\t}\n+\t\t} else {\n+\t\t\terrs = append(errs, cerrdefs.ErrUnknown.WithMessage(err.Error()))\n+\t\t}\n+\t\terrs = append(errs, err)\n+\t}\n+\tswitch len(errs) {\n+\tcase 0:\n+\t\terr = cerrdefs.ErrUnknown.WithMessage(err.Error())\n+\tcase 1:\n+\t\terr = errs[0]\n+\tdefault:\n+\t\terr = errors.Join(errs...)\n+\t}\n+\treturn fmt.Errorf(\"error from registry: %w\", err)\n+}\ndiff --git a/integration-cli/docker_cli_push_test.go b/integration-cli/docker_cli_push_test.go\nindex 77933a57e7..9d2dc6e60d 100644\n--- a/integration-cli/docker_cli_push_test.go\n+++ b/integration-cli/docker_cli_push_test.go\n@@ -255,7 +255,7 @@ func getTestTokenService(status int, body string, retries int) *httptest.Server\n }\n \n func (s *DockerRegistryAuthTokenSuite) TestPushTokenServiceUnauthResponse(c *testing.T) {\n-\tts := getTestTokenService(http.StatusUnauthorized, `{\"errors\": [{\"Code\":\"UNAUTHORIZED\", \"message\": \"a message\", \"detail\": null}]}`, 0)\n+\tts := getTestTokenService(http.StatusUnauthorized, `{\"errors\": [{\"Code\":\"UNAUTHORIZED\", \"message\": \"a message about not being authorized\", \"detail\": null}]}`, 0)\n \tdefer ts.Close()\n \ts.setupRegistryWithTokenService(c, ts.URL)\n \n@@ -268,10 +268,9 @@ func (s *DockerRegistryAuthTokenSuite) TestPushTokenServiceUnauthResponse(c *tes\n \n \t// Auth service errors are not part of the spec and containerd doesn't parse them.\n \tif testEnv.UsingSnapshotter() {\n-\t\tassert.Check(c, is.Contains(out, \"failed to authorize: failed to fetch anonymous token\"))\n-\t\tassert.Check(c, is.Contains(out, \"401 Unauthorized\"))\n+\t\tassert.Check(c, is.Contains(out, \"a message about not being authorized\"))\n \t} else {\n-\t\tassert.Check(c, is.Contains(out, \"unauthorized: a message\"))\n+\t\tassert.Check(c, is.Contains(out, \"unauthorized: a message about not being authorized\"))\n \t}\n }\n \n@@ -297,7 +296,7 @@ func (s *DockerRegistryAuthTokenSuite) TestPushMisconfiguredTokenServiceResponse\n }\n \n func (s *DockerRegistryAuthTokenSuite) TestPushMisconfiguredTokenServiceResponseError(c *testing.T) {\n-\tts := getTestTokenService(http.StatusTooManyRequests, `{\"errors\": [{\"code\":\"TOOMANYREQUESTS\",\"message\":\"out of tokens\"}]}`, 3)\n+\tts := getTestTokenService(http.StatusTooManyRequests, `{\"errors\": [{\"code\":\"TOOMANYREQUESTS\",\"message\":\"out of tokens\"}]}`, 0)\n \tdefer ts.Close()\n \ts.setupRegistryWithTokenService(c, ts.URL)\n \n@@ -311,8 +310,7 @@ func (s *DockerRegistryAuthTokenSuite) TestPushMisconfiguredTokenServiceResponse\n \n \t// Auth servic",
+   "ms": 308,
+   "seq": 34,
+   "t": 13.059
+  },
+  {
+   "type": "thinking_started",
+   "turn": 4,
+   "seq": 35,
+   "t": 13.059
   },
   {
    "type": "verdict",
    "diagnosis": {
     "root_cause": "5d2006256f removes BridgeNfIptables and BridgeNfIp6tables from the GET /info response for API 1.49 and up. docker/cli's info formatting still reads them, so its output breaks against the new API version.",
     "offending_sha": "5d2006256f15f7252c11bd72d632de26a8b2ff06",
-    "confidence": 0.86,
-    "reasoning": "A formatting failure in a separate client points at a change in the data the engine sends. This is the only suspect that changes an API response shape. The others are tests, docs, tracing and vendoring.",
+    "confidence": 0.84,
+    "reasoning": "A formatting failure in a separate client points at a change in the data the engine sends. All twelve suspects were read. Only this one removes fields from an API response; the closest alternative changes error text for clients too old to be supported.",
     "evidence": [
      "5d2006256f omits two /info fields for API >= 1.49 (api/types/system/info.go)",
      "Older API versions keep returning them, so only new clients see the change",
-     "adb9e9135a is documentation only"
+     "The other suspects are tests, tracing, vendoring, networking or error handling"
     ],
     "ruled_out": [
-     "ece7e02b86: AUTHORS file only",
-     "adb9e9135a: API documentation only"
+     "230f178f8b: plain-text errors, only for clients older than API 1.24",
+     "4d35864c3d: libnetwork fix for legacy container links; no API response changes",
+     "5f9d99b4cc: swarm integration test refactor",
+     "ea6c76ee03: skips part of one swarm integration test",
+     "fab94808f5: bumps the CLI version the integration tests run",
+     "0c5e816638: adds tracing to container create",
+     "099d3ee008: adds labels to a tracing span",
+     "ae3a1ac602: buildkit vendor bump; doesn't touch the API types",
+     "126d4cf672: how the Go client reads error responses, not the data the CLI formats",
+     "cd89a35ea0: runs CLI tests under cgroups v2; test setup only",
+     "6c73266a71: registry error messages on push and pull"
     ],
     "runbook_ids": [],
     "remediation": [
@@ -750,14 +1022,14 @@
     "needs_human": false,
     "source": "agent"
    },
-   "seq": 14,
-   "t": 13.125
+   "seq": 36,
+   "t": 15.06
   },
   {
    "type": "done",
    "model": "claude-sonnet-5 (SCRIPTED STAND-IN)",
-   "duration_s": 13.1,
-   "tool_calls": 3,
+   "duration_s": 15.1,
+   "tool_calls": 13,
    "usage": null,
    "cost_usd": null,
    "source": "agent",
@@ -804,14 +1076,14 @@
      "type": "section",
      "text": {
       "type": "mrkdwn",
-      "text": "*Suspected root cause* \u2014 confidence \u25b0\u25b0\u25b0\u25b0\u25b1 86%\n5d2006256f removes BridgeNfIptables and BridgeNfIp6tables from the GET /info response for API 1.49 and up. docker/cli's info formatting still reads them, so its output breaks against the new API version.\n\n*Offending commit:* `5d2006256f`\nA formatting failure in a separate client points at a change in the data the engine sends. This is the only suspect that changes an API response shape. The others are tests, docs, tracing and vendoring."
+      "text": "*Suspected root cause* \u2014 confidence \u25b0\u25b0\u25b0\u25b0\u25b1 84%\n5d2006256f removes BridgeNfIptables and BridgeNfIp6tables from the GET /info response for API 1.49 and up. docker/cli's info formatting still reads them, so its output breaks against the new API version.\n\n*Offending commit:* `5d2006256f`\nA formatting failure in a separate client points at a change in the data the engine sends. All twelve suspects were read. Only this one removes fields from an API response; the closest alternative changes error text for clients too old to be supported."
      }
     },
     {
      "type": "section",
      "text": {
       "type": "mrkdwn",
-      "text": "*Evidence*\n\u2022 5d2006256f omits two /info fields for API >= 1.49 (api/types/system/info.go)\n\u2022 Older API versions keep returning them, so only new clients see the change\n\u2022 adb9e9135a is documentation only"
+      "text": "*Evidence*\n\u2022 5d2006256f omits two /info fields for API >= 1.49 (api/types/system/info.go)\n\u2022 Older API versions keep returning them, so only new clients see the change\n\u2022 The other suspects are tests, tracing, vendoring, networking or error handling"
      }
     },
     {
@@ -833,14 +1105,14 @@
      "elements": [
       {
        "type": "mrkdwn",
-       "text": "3 tool calls \u00b7 13.1s to diagnosis \u00b7 12 commits correlated \u00b7 source: scripted stand-in"
+       "text": "13 tool calls \u00b7 15.1s to diagnosis \u00b7 12 commits correlated \u00b7 source: scripted stand-in"
       }
      ]
     }
    ],
-   "report_md": "# INC-20250411-8e851b \u2014 moby: caused some issues in the docker/cli formatting code that needs some\n\n**SEV2** \u00b7 **DIAGNOSED** \u00b7 fired 2025-04-11T11:47:10+00:00 \u00b7 diagnosed in 13.1s (3 tool calls)\n\n## Summary\n\n5d2006256f removes BridgeNfIptables and BridgeNfIp6tables from the GET /info response for API 1.49 and up. docker/cli's info formatting still reads them, so its output breaks against the new API version.\n\n**Offending commit:** `5d2006256f` \u00b7 **Confidence:** 86% (high)\n\n## Impact\n\n| Metric | Value |\n| --- | --- |\n| Users affected | ~0 (0\u20130) |\n| Failed requests | 432,000 |\n| Duration | 720 min |\n| Error budget burned | 166.67% of the 30-day budget |\n| Blast radius | moby |\n| Estimate confidence | low |\n\n_Method: no error-rate metric on the alert; assumed 10% from sev2; 100 rps x 720m sustained; reach 0 distinct users over that window (saturating toward 0/day, which is the hard ceiling); P(user hit) = 1-(1-delta)^20.0 = 87.8%; dependents contribute only their non-overlapping users, capped at 0_\n\n## Root-cause analysis\n\nA formatting failure in a separate client points at a change in the data the engine sends. This is the only suspect that changes an API response shape. The others are tests, docs, tracing and vendoring.\n\n### Evidence\n\n- 5d2006256f omits two /info fields for API >= 1.49 (api/types/system/info.go)\n- Older API versions keep returning them, so only new clients see the change\n- adb9e9135a is documentation only\n\n### Candidates ruled out\n\n- ece7e02b86: AUTHORS file only\n- adb9e9135a: API documentation only\n\n## Correlated commits\n\n| # | Commit | Authored | Author | Score | Subject |\n| --- | --- | --- | --- | --- | --- |\n| 1 | `ece7e02b86` | 2025-04-11 13:08 | Pawe\u0142 Gronowski | 0.4328 | Update AUTHORS |\n| 2 | `5f9d99b4cc` | 2025-04-09 17:14 | Pawe\u0142 Gronowski | 0.3578 | integration-cli/swarm: Update to use gotest.tools |\n| 3 | `ea6c76ee03` | 2025-04-09 17:13 | Pawe\u0142 Gronowski | 0.3569 | integration-cli/TestSwarmInit: Skip failing part on CLI after 18.06 |\n| 4 | `adb9e9135a` | 2025-04-11 13:01 | Pawe\u0142 Gronowski | 0.3483 | docs/api: add documentation for API v1.49 |\n| 5 | `fab94808f5` | 2025-03-20 19:34 | Pawe\u0142 Gronowski | 0.3449 | integration-cli: Update default CLI version to v18.06.3-ce |\n| 6 | `5d2006256f` \u2b05\ufe0e | 2025-04-09 11:45 | Sebastiaan van Stijn | 0.2949 | API: /info: remove BridgeNfIptables, BridgeNfIp6tables fields |\n| 7 | `0c5e816638` | 2025-04-08 21:46 | Albin Kerouanton | 0.2821 | daemon: trace containerCreate |\n| 8 | `099d3ee008` | 2025-04-10 18:11 | Albin Kerouanton | 0.2738 | daemon: containerStart: add filtered labels to OTel span |\n| 9 | `ae3a1ac602` | 2025-04-09 14:37 | Jonathan A. Sternberg | 0.2677 | vendor: github.com/moby/buildkit v0.21.0-rc1 |\n| 10 | `d0154d3e59` | 2025-04-03 23:31 | Derek McGowan | 0.2462 | Update to use github.com/moby/go-archive |\n\n## Remediation\n\n1. Revert 5d2006256f\n2. Update docker/cli to handle the missing fields, then re-land\n\n```bash\ngit revert --no-edit 5d2006256f\n```\n\n## Investigation trace\n\n| Step | Tool | Arguments | Result |\n| --- | --- | --- | --- |\n| 1 | `get_commit_diff` (391ms) | `{\"sha\": \"5d2006256f\"}` | commit 5d2006256f15f7252c11bd72d632de26a8b2ff06 Author: Sebastiaan van Stijn <gi |\n| 2 | `get_commit_diff` (403ms) | `{\"sha\": \"adb9e9135a\"}` | commit adb9e9135a3ab58ba7b91d7a24d952c4ff97751d Author: Pawe\u0142 Gronowski <pawel.g |\n| 3 | `submit_diagnosis` (0ms) | `{\"offending_sha\": \"5d2006256f15f7252c11bd72d632de26a8b2ff06\", \"runbook_ids\": [],` | verdict recorded |\n\n## Cost\n\ncache creation input tokens: 0 \u00b7 cache read input tokens: 0 \u00b7 input tokens: 0 \u00b7 output tokens: 0 \u00b7 requests: 3 \u00b7 uncached followups: 2\n\n---\n\n_Generated by IncidentPilot \u00b7 diagnosis source: agent_",
-   "seq": 15,
-   "t": 13.126
+   "report_md": "# INC-20250411-8e851b \u2014 moby: caused some issues in the docker/cli formatting code that needs some\n\n**SEV2** \u00b7 **DIAGNOSED** \u00b7 fired 2025-04-11T11:47:10+00:00 \u00b7 diagnosed in 15.1s (13 tool calls)\n\n## Summary\n\n5d2006256f removes BridgeNfIptables and BridgeNfIp6tables from the GET /info response for API 1.49 and up. docker/cli's info formatting still reads them, so its output breaks against the new API version.\n\n**Offending commit:** `5d2006256f` \u00b7 **Confidence:** 84% (high)\n\n## Impact\n\n| Metric | Value |\n| --- | --- |\n| Users affected | ~0 (0\u20130) |\n| Failed requests | 432,000 |\n| Duration | 720 min |\n| Error budget burned | 166.67% of the 30-day budget |\n| Blast radius | moby |\n| Estimate confidence | low |\n\n_Method: no error-rate metric on the alert; assumed 10% from sev2; 100 rps x 720m sustained; reach 0 distinct users over that window (saturating toward 0/day, which is the hard ceiling); P(user hit) = 1-(1-delta)^20.0 = 87.8%; dependents contribute only their non-overlapping users, capped at 0_\n\n## Root-cause analysis\n\nA formatting failure in a separate client points at a change in the data the engine sends. All twelve suspects were read. Only this one removes fields from an API response; the closest alternative changes error text for clients too old to be supported.\n\n### Evidence\n\n- 5d2006256f omits two /info fields for API >= 1.49 (api/types/system/info.go)\n- Older API versions keep returning them, so only new clients see the change\n- The other suspects are tests, tracing, vendoring, networking or error handling\n\n### Candidates ruled out\n\n- 230f178f8b: plain-text errors, only for clients older than API 1.24\n- 4d35864c3d: libnetwork fix for legacy container links; no API response changes\n- 5f9d99b4cc: swarm integration test refactor\n- ea6c76ee03: skips part of one swarm integration test\n- fab94808f5: bumps the CLI version the integration tests run\n- 0c5e816638: adds tracing to container create\n- 099d3ee008: adds labels to a tracing span\n- ae3a1ac602: buildkit vendor bump; doesn't touch the API types\n- 126d4cf672: how the Go client reads error responses, not the data the CLI formats\n- cd89a35ea0: runs CLI tests under cgroups v2; test setup only\n- 6c73266a71: registry error messages on push and pull\n\n## Correlated commits\n\n| # | Commit | Authored | Author | Score | Subject |\n| --- | --- | --- | --- | --- | --- |\n| 1 | `fab94808f5` | 2025-03-20 19:34 | Pawe\u0142 Gronowski | 0.1451 | integration-cli: Update default CLI version to v18.06.3-ce |\n| 2 | `4d35864c3d` | 2025-04-09 19:28 | Rob Murray | 0.0806 | Fix removal of legacy links |\n| 3 | `230f178f8b` | 2025-03-20 12:37 | Sebastiaan van Stijn | 0.0805 | api: return plain-text errors for deprecated API versions |\n| 4 | `5f9d99b4cc` | 2025-04-09 17:14 | Pawe\u0142 Gronowski | 0.0787 | integration-cli/swarm: Update to use gotest.tools |\n| 5 | `ea6c76ee03` | 2025-04-09 17:13 | Pawe\u0142 Gronowski | 0.0787 | integration-cli/TestSwarmInit: Skip failing part on CLI after 18.06 |\n| 6 | `126d4cf672` | 2025-03-20 12:42 | Sebastiaan van Stijn | 0.0472 | client: remove version-gate for JSON response errors |\n| 7 | `cd89a35ea0` | 2025-04-08 13:21 | Derek McGowan | 0.0407 | Run CLI tests with cgroups v2 |\n| 8 | `6c73266a71` | 2025-04-07 23:32 | Derek McGowan | 0.0262 | Add registry error handling for push and pull |\n| 9 | `099d3ee008` | 2025-04-10 18:11 | Albin Kerouanton | 0.0213 | daemon: containerStart: add filtered labels to OTel span |\n| 10 | `0c5e816638` | 2025-04-08 21:46 | Albin Kerouanton | 0.0213 | daemon: trace containerCreate |\n\n## Remediation\n\n1. Revert 5d2006256f\n2. Update docker/cli to handle the missing fields, then re-land\n\n```bash\ngit revert --no-edit 5d2006256f\n```\n\n## Investigation trace\n\n| Step | Tool | Arguments | Result |\n| --- | --- | --- | --- |\n| 1 | `get_commit_diff` (283ms) | `{\"sha\": \"5d2006256f\"}` | commit 5d2006256f15f7252c11bd72d632de26a8b2ff06 Author: Sebastiaan van Stijn <gi |\n| 2 | `get_commit_diff` (285ms) | `{\"sha\": \"230f178f8b\"}` | commit 230f178f8bfe40c09018b8da4cbb990b55a81719 Author: Sebastiaan van Stijn <gi |\n| 3 | `get_commit_diff` (300ms) | `{\"sha\": \"4d35864c3d\"}` | commit 4d35864c3d30dcafa24c2e7260f3c24d82874c4d Author: Rob Murray <rob.murray@d |\n| 4 | `get_commit_diff` (276ms) | `{\"sha\": \"5f9d99b4cc\"}` | commit 5f9d99b4cc21d66cec6f6762329bad55ee0b77f1 Author: Pawe\u0142 Gronowski <pawel.g |\n| 5 | `get_commit_diff` (260ms) | `{\"sha\": \"ea6c76ee03\"}` | commit ea6c76ee03baa9db3b11015f68d707392afe4cba Author: Pawe\u0142 Gronowski <pawel.g |\n| 6 | `get_commit_diff` (242ms) | `{\"sha\": \"fab94808f5\"}` | commit fab94808f55f3ce55ce00b742900519e23f37f23 Author: Pawe\u0142 Gronowski <pawel.g |\n| 7 | `get_commit_diff` (235ms) | `{\"sha\": \"0c5e816638\"}` | commit 0c5e8166382442edb3725568719b3f9f2c72185a Author: Albin Kerouanton <albink |\n| 8 | `get_commit_diff` (244ms) | `{\"sha\": \"099d3ee008\"}` | commit 099d3ee008dd82c7cea30b259a01291a5ac71a07 Author: Albin Kerouanton <albink |\n| 9 | `get_commit_diff` (357ms) | `{\"sha\": \"ae3a1ac602\"}` | commit ae3a1ac602167e61f374f9d215e861ca5960c267 Author: Jonathan A. Sternberg <j |\n| 10 | `get_commit_diff` (246ms) | `{\"sha\": \"126d4cf672\"}` | commit 126d4cf672a274c7af8c72e02f7aa37d64d80417 Author: Sebastiaan van Stijn <gi |\n| 11 | `get_commit_diff` (298ms) | `{\"sha\": \"cd89a35ea0\"}` | commit cd89a35ea08fb8821d0a0753c86df84f806bc361 Author: Derek McGowan <derek@mcg |\n| 12 | `get_commit_diff` (308ms) | `{\"sha\": \"6c73266a71\"}` | commit 6c73266a713751ea6f34794ed4d429c97e2e358d Author: Derek McGowan <derek@mcg |\n| 13 | `submit_diagnosis` (0ms) | `{\"offending_sha\": \"5d2006256f15f7252c11bd72d632de26a8b2ff06\", \"runbook_ids\": [],` | verdict recorded |\n\n## Cost\n\ncache creation input tokens: 0 \u00b7 cache read input tokens: 0 \u00b7 input tokens: 0 \u00b7 output tokens: 0 \u00b7 requests: 4 \u00b7 uncached followups: 3\n\n---\n\n_Generated by IncidentPilot \u00b7 diagnosis source: agent_",
+   "seq": 37,
+   "t": 15.06
   }
  ]
 }

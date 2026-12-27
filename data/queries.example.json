@@ -1,0 +1,5 @@
+{
+  "error_rate": "sum by (service) (rate(http_requests_total{code=~\"5..\"}[5m])) / sum by (service) (rate(http_requests_total[5m]))",
+  "latency_p99_ms": "1000 * histogram_quantile(0.99, sum by (service, le) (rate(http_request_duration_seconds_bucket[5m])))",
+  "rps": "sum by (service) (rate(http_requests_total[5m]))"
+}

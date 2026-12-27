@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "scenario": "RW-grafana-01",
- "recorded_at": "2026-11-24T12:00:00+00:00",
+ "recorded_at": "2026-12-27T12:00:00+00:00",
  "model": "claude-sonnet-5 (SCRIPTED STAND-IN)",
  "stand_in": true,
  "events": [
@@ -52,7 +52,7 @@
     "runbook_hints": []
    },
    "seq": 1,
-   "t": 0.001
+   "t": 0.0
   },
   {
    "type": "candidates",
@@ -113,28 +113,69 @@
      "insertions": 6822,
      "deletions": 4,
      "services": [],
-     "score": 0.4264,
+     "score": 0.778,
      "signals": {
-      "recency": 0.7213,
+      "recency": 0.1682,
       "ownership": 0.0,
-      "keyword": 0.2857,
-      "risk": 1.0
+      "keyword": 0.7704,
+      "risk": 0.4494
      },
      "rationale": [
       "landed 2.6h before onset",
-      "alert terms present in commit: goavro",
-      "risk class: concurrency, dependency, auth; large diff (6826 lines)"
+      "shares uncommon words with the alert: goavro (in 1 of 42)"
      ],
      "landed_at": "2019-12-06T09:33:19Z",
+     "features": {
+      "timing": -2.6905,
+      "words": 1.4715,
+      "area": -0.1445,
+      "size": 3.8067,
+      "inert": 0.0,
+      "pattern": 0.7
+     },
      "short_sha": "413be3a6a0",
      "churn": 6826
+    },
+    {
+     "sha": "6f468c670a7657b5daf38d62f7e44a4553727fd8",
+     "author": "Erik Sundell",
+     "authored_at": "2019-12-06T10:50:45Z",
+     "subject": "UI: Segment Input change (#20925)",
+     "body": "* Add input segment\n\n* Rename story\n\n* Cleanup\n\n* Fix lint error\n\n* More cleanup\n\n* Use measure text util\n\n* Keep value in local state",
+     "files": [
+      "packages/grafana-ui/src/components/Segment/SegmentInput.tsx"
+     ],
+     "insertions": 17,
+     "deletions": 6,
+     "services": [],
+     "score": 0.0185,
+     "signals": {
+      "recency": 0.7827,
+      "ownership": 0.0,
+      "keyword": 0.0,
+      "risk": 0.3996
+     },
+     "rationale": [
+      "landed 79m before onset"
+     ],
+     "landed_at": "2019-12-06T10:50:45Z",
+     "features": {
+      "timing": -1.153,
+      "words": 0.0,
+      "area": -0.287,
+      "size": 0.6931,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
+     "short_sha": "6f468c670a",
+     "churn": 23
     },
     {
      "sha": "047abc87c2ff3864f2e17b9fa107ca00bf411569",
      "author": "Erik Sundell",
      "authored_at": "2019-12-06T09:24:34Z",
      "subject": "UI: Segment Input (#20904)",
-     "body": "* Add input segment",
+     "body": "* Add input segment\n\n* Rename story\n\n* Cleanup\n\n* Fix lint error\n\n* More cleanup\n\n* Export ui component\n\n* Use measure text util",
      "files": [
       "packages/grafana-ui/src/components/Segment/Segment.tsx",
       "packages/grafana-ui/src/components/Segment/SegmentAsync.tsx",
@@ -147,75 +188,27 @@
      "insertions": 83,
      "deletions": 4,
      "services": [],
-     "score": 0.3991,
+     "score": 0.011,
      "signals": {
-      "recency": 0.7083,
-      "ownership": 0.0,
-      "keyword": 0.2857,
-      "risk": 0.844
-     },
-     "rationale": [
-      "landed 2.8h before onset",
-      "alert terms present in commit: grafana",
-      "risk class: query"
-     ],
-     "landed_at": "2019-12-06T09:24:34Z",
-     "short_sha": "047abc87c2",
-     "churn": 87
-    },
-    {
-     "sha": "6f468c670a7657b5daf38d62f7e44a4553727fd8",
-     "author": "Erik Sundell",
-     "authored_at": "2019-12-06T10:50:45Z",
-     "subject": "UI: Segment Input change (#20925)",
-     "body": "* Add input segment",
-     "files": [
-      "packages/grafana-ui/src/components/Segment/SegmentInput.tsx"
-     ],
-     "insertions": 17,
-     "deletions": 6,
-     "services": [],
-     "score": 0.3347,
-     "signals": {
-      "recency": 0.8476,
-      "ownership": 0.0,
-      "keyword": 0.2857,
-      "risk": 0.1362
-     },
-     "rationale": [
-      "landed 79m before onset",
-      "alert terms present in commit: grafana"
-     ],
-     "landed_at": "2019-12-06T10:50:45Z",
-     "short_sha": "6f468c670a",
-     "churn": 23
-    },
-    {
-     "sha": "ced13da889b890540fe5d4865fc50fbf04730952",
-     "author": "Shavonn Brown",
-     "authored_at": "2019-12-06T07:57:06Z",
-     "subject": "InfluxDB: Use new datasource update option funcs (#20907)",
-     "body": "",
-     "files": [
-      "public/app/plugins/datasource/influxdb/components/ConfigEditor.tsx"
-     ],
-     "insertions": 25,
-     "deletions": 47,
-     "services": [],
-     "score": 0.3099,
-     "signals": {
-      "recency": 0.5903,
+      "recency": 0.146,
       "ownership": 0.0,
       "keyword": 0.0,
-      "risk": 0.8857
+      "risk": 0.3996
      },
      "rationale": [
-      "landed 4.2h before onset",
-      "risk class: config"
+      "landed 2.8h before onset"
      ],
-     "landed_at": "2019-12-06T07:57:05Z",
-     "short_sha": "ced13da889",
-     "churn": 72
+     "landed_at": "2019-12-06T09:24:34Z",
+     "features": {
+      "timing": -2.8321,
+      "words": 0.0,
+      "area": -0.287,
+      "size": 2.0794,
+      "inert": 0.0,
+      "pattern": 0.65
+     },
+     "short_sha": "047abc87c2",
+     "churn": 87
     },
     {
      "sha": "1d2a7a2c375f6b02e94096c351ffd67e795c4308",
@@ -229,46 +222,28 @@
      "insertions": 5,
      "deletions": 11,
      "services": [],
-     "score": 0.2797,
+     "score": 0.0095,
      "signals": {
-      "recency": 0.8722,
+      "recency": 1.0,
       "ownership": 0.0,
       "keyword": 0.0,
-      "risk": 0.1204
+      "risk": 0.0
      },
      "rationale": [
-      "landed 66m before onset"
+      "landed 66m before onset",
+      "only documentation or tests"
      ],
      "landed_at": "2019-12-06T11:04:29Z",
+     "features": {
+      "timing": -0.908,
+      "words": 0.0,
+      "area": -1.5261,
+      "size": 0.6931,
+      "inert": 1.0,
+      "pattern": 0.0
+     },
      "short_sha": "1d2a7a2c37",
      "churn": 16
-    },
-    {
-     "sha": "2a44cbd13754a26a82435440a8ddb1c2d5fe0245",
-     "author": "Torkel \u00d6degaard",
-     "authored_at": "2019-12-06T08:03:14Z",
-     "subject": "AngularPanels: Check for digest cycle on root scope (#20919)",
-     "body": "",
-     "files": [
-      "public/app/features/panel/metrics_panel_ctrl.ts"
-     ],
-     "insertions": 1,
-     "deletions": 1,
-     "services": [],
-     "score": 0.2739,
-     "signals": {
-      "recency": 0.5979,
-      "ownership": 0.0,
-      "keyword": 0.0,
-      "risk": 0.6301
-     },
-     "rationale": [
-      "landed 4.1h before onset",
-      "risk class: auth"
-     ],
-     "landed_at": "2019-12-06T08:03:14Z",
-     "short_sha": "2a44cbd137",
-     "churn": 2
     },
     {
      "sha": "a533e006229ff0b95a87d54016595dfb3a7c718c",
@@ -283,26 +258,103 @@
      "insertions": 4,
      "deletions": 24,
      "services": [],
-     "score": 0.2234,
+     "score": 0.0058,
      "signals": {
-      "recency": 0.6723,
+      "recency": 0.1016,
       "ownership": 0.0,
       "keyword": 0.0,
-      "risk": 0.1447
+      "risk": 0.1459
      },
      "rationale": [
       "landed 3.2h before onset"
      ],
      "landed_at": "2019-12-06T08:59:33Z",
+     "features": {
+      "timing": -3.1952,
+      "words": 0.0,
+      "area": -1.0116,
+      "size": 1.0986,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
      "short_sha": "a533e00622",
      "churn": 28
+    },
+    {
+     "sha": "2a44cbd13754a26a82435440a8ddb1c2d5fe0245",
+     "author": "Torkel \u00d6degaard",
+     "authored_at": "2019-12-06T08:03:14Z",
+     "subject": "AngularPanels: Check for digest cycle on root scope (#20919)",
+     "body": "",
+     "files": [
+      "public/app/features/panel/metrics_panel_ctrl.ts"
+     ],
+     "insertions": 1,
+     "deletions": 1,
+     "services": [],
+     "score": 0.0054,
+     "signals": {
+      "recency": 0.0539,
+      "ownership": 0.0,
+      "keyword": 0.0,
+      "risk": 0.7149
+     },
+     "rationale": [
+      "landed 4.1h before onset",
+      "public/app/features gets undone 1.8x as often as average here"
+     ],
+     "landed_at": "2019-12-06T08:03:14Z",
+     "features": {
+      "timing": -3.8293,
+      "words": 0.0,
+      "area": 0.6139,
+      "size": 0.6931,
+      "inert": 0.0,
+      "pattern": 0.6
+     },
+     "short_sha": "2a44cbd137",
+     "churn": 2
+    },
+    {
+     "sha": "ced13da889b890540fe5d4865fc50fbf04730952",
+     "author": "Shavonn Brown",
+     "authored_at": "2019-12-06T07:57:06Z",
+     "subject": "InfluxDB: Use new datasource update option funcs (#20907)",
+     "body": "",
+     "files": [
+      "public/app/plugins/datasource/influxdb/components/ConfigEditor.tsx"
+     ],
+     "insertions": 25,
+     "deletions": 47,
+     "services": [],
+     "score": 0.0049,
+     "signals": {
+      "recency": 0.0509,
+      "ownership": 0.0,
+      "keyword": 0.0,
+      "risk": 0.4719
+     },
+     "rationale": [
+      "landed 4.2h before onset"
+     ],
+     "landed_at": "2019-12-06T07:57:05Z",
+     "features": {
+      "timing": -3.8868,
+      "words": 0.0,
+      "area": -0.0803,
+      "size": 0.6931,
+      "inert": 0.0,
+      "pattern": 0.7
+     },
+     "short_sha": "ced13da889",
+     "churn": 72
     },
     {
      "sha": "cbd81ffeb88af2ee4c3627541a673dcb1a18d56b",
      "author": "Robby Milo",
      "authored_at": "2019-12-05T12:09:57Z",
      "subject": "Docs: update content to work with website repo (#20693)",
-     "body": "Updates the docs to work with the website repo - mainly",
+     "body": "Updates the docs to work with the website repo - mainly \nrelative link updates.\nAdds a menu.yaml file to build the sidebar menu (no longer \nusing front matter weight).",
      "files": [
       ".circleci/config.yml",
       "docs/sources/_index.md",
@@ -381,249 +433,46 @@
      "insertions": 507,
      "deletions": 197,
      "services": [],
-     "score": 0.2227,
+     "score": 0.0029,
      "signals": {
-      "recency": 0.0498,
+      "recency": 0.007,
       "ownership": 0.0,
-      "keyword": 0.2857,
-      "risk": 0.9848
+      "keyword": 0.0,
+      "risk": 0.266
      },
      "rationale": [
-      "landed 24.0h before onset",
-      "alert terms present in commit: repo",
-      "risk class: config, dependency, query, auth; large diff (704 lines)"
+      "landed 24.0h before onset"
      ],
      "landed_at": "2019-12-05T12:09:57Z",
+     "features": {
+      "timing": -5.8637,
+      "words": 0.0,
+      "area": -0.6687,
+      "size": 4.3041,
+      "inert": 0.0,
+      "pattern": 0.7
+     },
      "short_sha": "cbd81ffeb8",
      "churn": 704
-    },
-    {
-     "sha": "178bb1d3abbf45c62203cb1bff054bb474a9b4c2",
-     "author": "Dominik Prokop",
-     "authored_at": "2019-12-05T07:30:39Z",
-     "subject": "Echo: mechanism for collecting custom events lazily (#20365)",
-     "body": "* Introduce Echo for collecting frontend metrics",
-     "files": [
-      "package.json",
-      "packages/grafana-runtime/src/index.ts",
-      "packages/grafana-runtime/src/services/EchoSrv.ts",
-      "packages/grafana-runtime/src/services/index.ts",
-      "packages/grafana-runtime/src/types/analytics.ts",
-      "packages/grafana-runtime/src/types/index.ts",
-      "packages/grafana-runtime/src/utils/analytics.ts",
-      "packages/grafana-ui/src/themes/_variables.dark.scss.tmpl.ts",
-      "public/app/app.ts",
-      "public/app/core/components/sidemenu/BottomNavLinks.test.tsx",
-      "public/app/core/services/context_srv.ts",
-      "public/app/core/services/echo/Echo.ts",
-      "public/app/core/services/echo/EchoSrv.ts",
-      "public/app/core/services/echo/backends/PerformanceBackend.ts",
-      "public/app/features/dashboard/state/PanelQueryRunner.test.ts",
-      "public/app/features/dashboard/state/analyticsProcessor.ts",
-      "public/app/features/dashboard/state/runRequest.test.ts",
-      "public/app/features/dashboard/state/runRequest.ts",
-      "public/app/index.ts",
-      "public/app/routes/GrafanaCtrl.ts",
-      "public/views/index-template.html",
-      "scripts/webpack/webpack.dev.js",
-      "scripts/webpack/webpack.prod.js",
-      "yarn.lock"
-     ],
-     "insertions": 649,
-     "deletions": 260,
-     "services": [],
-     "score": 0.2177,
-     "signals": {
-      "recency": 0.0278,
-      "ownership": 0.0,
-      "keyword": 0.2857,
-      "risk": 0.9959
-     },
-     "rationale": [
-      "landed 28.7h before onset",
-      "alert terms present in commit: grafana",
-      "risk class: concurrency, dependency, query; large diff (909 lines)"
-     ],
-     "landed_at": "2019-12-05T07:30:39Z",
-     "short_sha": "178bb1d3ab",
-     "churn": 909
-    },
-    {
-     "sha": "880fbcb09a5ab1a63f69811db8a94ba76ac7bf0f",
-     "author": "kay delaney",
-     "authored_at": "2019-12-05T09:04:03Z",
-     "subject": "Chore/Tech debt: Remove (most) instances of $q angular service use (#20668)",
-     "body": "* Chore/Tech debt: Remove (most) instances of $q angular service use",
-     "files": [
-      "public/app/core/components/form_dropdown/form_dropdown.ts",
-      "public/app/core/directives/metric_segment.ts",
-      "public/app/core/directives/value_select_dropdown.ts",
-      "public/app/core/services/search_srv.ts",
-      "public/app/core/specs/search_srv.test.ts",
-      "public/app/core/specs/value_select_dropdown.test.ts",
-      "public/app/features/alerting/AlertTabCtrl.ts",
-      "public/app/features/annotations/annotations_srv.ts",
-      "public/app/features/annotations/specs/annotations_srv.test.ts",
-      "public/app/features/dashboard/components/AdHocFilters/AdHocFiltersCtrl.ts",
-      "public/app/features/dashboard/components/DashLinks/DashLinksContainerCtrl.ts",
-      "public/app/features/dashboard/components/VersionHistory/HistoryListCtrl.test.ts",
-      "public/app/features/dashboard/components/VersionHistory/HistoryListCtrl.ts",
-      "public/app/features/dashboard/services/DashboardLoaderSrv.ts",
-      "public/app/features/dashboard/services/UnsavedChangesSrv.ts",
-      "public/app/features/manage-dashboards/services/ValidationSrv.ts",
-      "public/app/features/panel/metrics_panel_ctrl.ts",
-      "public/app/features/plugins/datasource_srv.ts",
-      "public/app/features/plugins/plugin_component.ts",
-      "public/app/features/plugins/plugin_page_ctrl.ts",
-      "public/app/features/plugins/specs/datasource_srv.test.ts",
-      "public/app/plugins/datasource/cloudwatch/components/QueryEditor.test.tsx",
-      "public/app/plugins/datasource/cloudwatch/datasource.ts",
-      "public/app/plugins/datasource/cloudwatch/query_parameter_ctrl.ts",
-      "public/app/plugins/datasource/cloudwatch/specs/datasource.test.ts",
-      "public/app/plugins/datasource/elasticsearch/bucket_agg.ts",
-      "public/app/plugins/datasource/elasticsearch/datasource.ts",
-      "public/app/plugins/datasource/elasticsearch/metric_agg.ts",
-      "public/app/plugins/datasource/elasticsearch/specs/datasource.test.ts",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/app_insights/app_insights_datasource.test.ts",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/azure_log_analytics/azure_log_analytics_datasource.test.ts",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/azure_monitor/azure_monitor_datasource.test.ts",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/datasource.ts",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/query_ctrl.test.ts",
-      "public/app/plugins/datasource/grafana/datasource.ts",
-      "public/app/plugins/datasource/grafana/specs/datasource.test.ts",
-      "public/app/plugins/datasource/graphite/datasource.ts",
-      "public/app/plugins/datasource/graphite/specs/datasource.test.ts",
-      "public/app/plugins/datasource/influxdb/datasource.ts",
-      "public/app/plugins/datasource/influxdb/query_ctrl.ts",
-      "public/app/plugins/datasource/influxdb/specs/datasource.test.ts",
-      "public/app/plugins/datasource/influxdb/specs/query_ctrl.test.ts",
-      "public/app/plugins/datasource/mssql/datasource.ts",
-      "public/app/plugins/datasource/mssql/response_parser.ts",
-      "public/app/plugins/datasource/mssql/specs/datasource.test.ts",
-      "public/app/plugins/datasource/mysql/datasource.ts",
-      "public/app/plugins/datasource/mysql/query_ctrl.ts",
-      "public/app/plugins/datasource/mysql/response_parser.ts",
-      "public/app/plugins/datasource/mysql/specs/datasource.test.ts",
-      "public/app/plugins/datasource/opentsdb/datasource.ts",
-      "public/app/plugins/datasource/opentsdb/specs/datasource.test.ts",
-      "public/app/plugins/datasource/postgres/datasource.ts",
-      "public/app/plugins/datasource/postgres/query_ctrl.ts",
-      "public/app/plugins/datasource/postgres/response_parser.ts",
-      "public/app/plugins/datasource/postgres/specs/datasource.test.ts",
-      "public/app/plugins/panel/table/column_options.ts",
-      "public/app/plugins/panel/table/editor.ts",
-      "public/test/specs/helpers.ts"
-     ],
-     "insertions": 322,
-     "deletions": 469,
-     "services": [],
-     "score": 0.2111,
-     "signals": {
-      "recency": 0.0338,
-      "ownership": 0.0,
-      "keyword": 0.2857,
-      "risk": 0.9398
-     },
-     "rationale": [
-      "landed 27.1h before onset",
-      "alert terms present in commit: grafana",
-      "risk class: query; large diff (791 lines)"
-     ],
-     "landed_at": "2019-12-05T09:04:03Z",
-     "short_sha": "880fbcb09a",
-     "churn": 791
-    },
-    {
-     "sha": "2098b9eb449afbbe6a3a1bfaca5e1c9ffbeaa76d",
-     "author": "Shavonn Brown",
-     "authored_at": "2019-12-04T19:35:53Z",
-     "subject": "Azure Monitor: Standardize Config Editor Implementation (#20455)",
-     "body": "* initial changes - removal from state, remove anon functions, reset secrets empty",
-     "files": [
-      "packages/grafana-data/src/types/datasource.ts",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/azure_monitor/response_parser.ts",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/components/AnalyticsConfig.test.tsx",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/components/AnalyticsConfig.tsx",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/components/AzureCredentialsForm.test.tsx",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/components/AzureCredentialsForm.tsx",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/components/ConfigEditor.test.tsx",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/components/ConfigEditor.tsx",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/components/InsightsConfig.test.tsx",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/components/InsightsConfig.tsx",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/components/MonitorConfig.tsx",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/components/__snapshots__/AzureCredentialsForm.test.tsx.snap",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/components/__snapshots__/ConfigEditor.test.tsx.snap",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/components/__snapshots__/InsightsConfig.test.tsx.snap",
-      "public/app/plugins/datasource/grafana-azure-monitor-datasource/types.ts"
-     ],
-     "insertions": 361,
-     "deletions": 484,
-     "services": [],
-     "score": 0.2108,
-     "signals": {
-      "recency": 0.0063,
-      "ownership": 0.0,
-      "keyword": 0.2857,
-      "risk": 0.9927
-     },
-     "rationale": [
-      "landed 40.6h before onset",
-      "alert terms present in commit: grafana",
-      "risk class: config; large diff (845 lines)"
-     ],
-     "landed_at": "2019-12-04T19:35:53Z",
-     "short_sha": "2098b9eb44",
-     "churn": 845
-    },
-    {
-     "sha": "a093fbb51af7793488cbbe718e3967efdf06af67",
-     "author": "kay delaney",
-     "authored_at": "2019-12-03T21:47:20Z",
-     "subject": "Migration: Migrate org switcher to react (#19607)",
-     "body": "* Migration: Migrate org switcher to react",
-     "files": [
-      "packages/grafana-data/src/types/index.ts",
-      "packages/grafana-data/src/types/orgs.ts",
-      "packages/grafana-ui/src/components/Modal/Modal.tsx",
-      "public/app/core/components/OrgSwitcher.tsx",
-      "public/app/core/components/org_switcher.ts",
-      "public/app/core/components/sidemenu/BottomNavLinks.tsx",
-      "public/app/core/components/sidemenu/__snapshots__/BottomNavLinks.test.tsx.snap",
-      "public/app/core/core.ts",
-      "public/app/core/specs/OrgSwitcher.test.tsx",
-      "public/app/core/specs/org_switcher.test.ts",
-      "public/app/features/dashboard/components/Inspector/PanelInspector.tsx",
-      "public/sass/components/_modals.scss"
-     ],
-     "insertions": 216,
-     "deletions": 165,
-     "services": [],
-     "score": 0.2101,
-     "signals": {
-      "recency": 0.0004,
-      "ownership": 0.0,
-      "keyword": 0.2857,
-      "risk": 1.0
-     },
-     "rationale": [
-      "landed 62.4h before onset",
-      "alert terms present in commit: grafana",
-      "risk class: migration, query; large diff (381 lines)"
-     ],
-     "landed_at": "2019-12-03T21:47:19Z",
-     "short_sha": "a093fbb51a",
-     "churn": 381
     }
    ],
+   "considered": 42,
+   "none_probability": 0.1204,
+   "basis": {
+    "timing": "reported, so timing counts for less",
+    "history_commits": 4959,
+    "history_undone": 17,
+    "weights": "shipped"
+   },
    "ranker_pick": "413be3a6a0549c211677943ef5e77c67ff39049f",
    "seq": 2,
-   "t": 0.506
+   "t": 1.023
   },
   {
    "type": "runbooks",
    "runbooks": [],
    "seq": 3,
-   "t": 0.506
+   "t": 1.023
   },
   {
    "type": "impact",
@@ -641,20 +490,20 @@
     "confidence": "low"
    },
    "seq": 4,
-   "t": 0.506
+   "t": 1.023
   },
   {
    "type": "thinking_started",
    "turn": 1,
    "seq": 5,
-   "t": 0.507
+   "t": 1.023
   },
   {
    "type": "reasoning",
    "turn": 1,
    "text": "The report names goavro. Only one commit in the window brings goavro in, and it is also the ranker's top pick. Reading it to see what it adds.",
    "seq": 6,
-   "t": 3.153
+   "t": 3.669
   },
   {
    "type": "tool_start",
@@ -664,7 +513,7 @@
     "sha": "413be3a6a0"
    },
    "seq": 7,
-   "t": 3.153
+   "t": 3.669
   },
   {
    "type": "tool_result",
@@ -674,65 +523,216 @@
     "sha": "413be3a6a0"
    },
    "output": "commit 413be3a6a0549c211677943ef5e77c67ff39049f\nAuthor: Emil Tullstedt <emil.tullstedt@grafana.com>\nDate:   Fri Dec 6 10:33:19 2019 +0100\n\n    Modules: Add goavro dependency for extensions (#20920)\n---\n go.mod                                             |   2 +\n go.sum                                             |   9 +-\n pkg/extensions/main.go                             |   1 +\n vendor/github.com/golang/snappy/.gitignore         |  16 +\n vendor/github.com/golang/snappy/AUTHORS            |  15 +\n vendor/github.com/golang/snappy/CONTRIBUTORS       |  37 ++\n vendor/github.com/golang/snappy/LICENSE            |  27 +\n vendor/github.com/golang/snappy/README             | 107 +++\n vendor/github.com/golang/snappy/decode.go          | 237 +++++++\n vendor/github.com/golang/snappy/decode_amd64.go    |  14 +\n vendor/github.com/golang/snappy/decode_amd64.s     | 490 ++++++++++++++\n vendor/github.com/golang/snappy/decode_other.go    | 101 +++\n vendor/github.com/golang/snappy/encode.go          | 285 ++++++++\n vendor/github.com/golang/snappy/encode_amd64.go    |  29 +\n vendor/github.com/golang/snappy/encode_amd64.s     | 730 +++++++++++++++++++++\n vendor/github.com/golang/snappy/encode_other.go    | 238 +++++++\n vendor/github.com/golang/snappy/go.mod             |   1 +\n vendor/github.com/golang/snappy/snappy.go          |  98 +++\n vendor/github.com/linkedin/goavro/.gitignore       |   1 +\n vendor/github.com/linkedin/goavro/AUTHORS          |  38 ++\n vendor/github.com/linkedin/goavro/Gopkg.lock       |  21 +\n vendor/github.com/linkedin/goavro/Gopkg.toml       |  30 +\n vendor/github.com/linkedin/goavro/LICENSE          | 201 ++++++\n vendor/github.com/linkedin/goavro/README.md        | 424 ++++++++++++\n vendor/github.com/linkedin/goavro/array.go         | 226 +++++++\n vendor/github.com/linkedin/goavro/binaryReader.go  | 160 +++++\n vendor/github.com/linkedin/goavro/boolean.go       |  72 ++\n vendor/github.com/linkedin/goavro/bytes.go         | 369 +++++++++++\n vendor/github.com/linkedin/goavro/codec.go         | 442 +++++++++++++\n vendor/github.com/linkedin/goavro/doc.go           |  68 ++\n vendor/github.com/linkedin/goavro/enum.go          | 105 +++\n vendor/github.com/linkedin/goavro/fixed.go         |  81 +++\n vendor/github.com/linkedin/goavro/floatingPoint.go | 293 +++++++++\n vendor/github.com/linkedin/goavro/integer.go       | 199 ++++++\n vendor/github.com/linkedin/goavro/map.go           | 307 +++++++++\n vendor/github.com/linkedin/goavro/name.go          | 143 ++++\n vendor/github.com/linkedin/goavro/null.go          |  45 ++\n vendor/github.com/linkedin/goavro/ocf.go           | 240 +++++++\n vendor/github.com/linkedin/goavro/ocf_reader.go    | 263 ++++++++\n vendor/github.com/linkedin/goavro/ocf_writer.go    | 253 +++++++\n vendor/github.com/linkedin/goavro/record.go        | 185 ++++++\n vendor/github.com/linkedin/goavro/text.go          |  41 ++\n vendor/github.com/linkedin/goavro/union.go         | 178 +++++\n vendor/modules.txt                                 |   4 +\n 44 files changed, 6822 insertions(+), 4 deletions(-)\n\ndiff --git a/go.mod b/go.mod\nindex db248e8717..2f11e0515b 100644\n--- a/go.mod\n+++ b/go.mod\n@@ -42,6 +42,7 @@ require (\n \tgithub.com/klauspost/compress v1.4.1 // indirect\n \tgithub.com/klauspost/cpuid v1.2.0 // indirect\n \tgithub.com/lib/pq v1.2.0\n+\tgithub.com/linkedin/goavro v2.1.0+incompatible\n \tgithub.com/mattn/go-isatty v0.0.10\n \tgithub.com/mattn/go-sqlite3 v1.11.0\n \tgithub.com/opentracing/opentracing-go v1.1.0\n@@ -75,6 +76,7 @@ require (\n \tgopkg.in/asn1-ber.v1 v1.0.0-20181015200546-f715ec2f112d // indirect\n \tgopkg.in/ini.v1 v1.46.0\n \tgopkg.in/ldap.v3 v3.0.2\n+\tgopkg.in/linkedin/goavro.v1 v1.0.5 // indirect\n \tgopkg.in/macaron.v1 v1.3.4\n \tgopkg.in/mail.v2 v2.3.1\n \tgopkg.in/redis.v5 v5.2.9\ndiff --git a/go.sum b/go.sum\nindex 62fb51b3db..5b5c1fefe0 100644\n--- a/go.sum\n+++ b/go.sum\n@@ -97,6 +97,7 @@ github.com/golang/protobuf v1.3.1/go.mod h1:6lQm79b+lXiMfvg/cZm0SGofjICqVBUtrP5y\n github.com/golang/protobuf v1.3.2 h1:6nsPYzhq5kReh6QImI3k5qWzO4PEbvbIW2cwSfR/6xs=\n github.com/golang/protobuf v1.3.2/go.mod h1:6lQm79b+lXiMfvg/cZm0SGofjICqVBUtrP5yJMmIC1U=\n github.com/golang/snappy v0.0.0-20180518054509-2e65f85255db/go.mod h1:/XxbfmMg8lxefKM7IXC3fBNl/7bRcc72aCRzEWrmP2Q=\n+github.com/golang/snappy v0.0.1 h1:Qgr9rKW7uDUkrbSmQeiDsGa8SjGyCOGtuasMWwvp2P4=\n github.com/golang/snappy v0.0.1/go.mod h1:/XxbfmMg8lxefKM7IXC3fBNl/7bRcc72aCRzEWrmP2Q=\n github.com/google/flatbuffers v1.11.0 h1:O7CEyB8Cb3/DmtxODGtLHcEvpr81Jm5qLg/hsHnxA2A=\n github.com/google/flatbuffers v1.11.0/go.mod h1:1AeVuKshWv4vARoZatz6mlQ0JxURH0Kv5+zNeJKJCa8=\n@@ -113,10 +114,6 @@ github.com/gosimple/slug v1.4.2 h1:jDmprx3q/9Lfk4FkGZtvzDQ9Cj9eAmsjzeQGp24PeiQ=\n github.com/gosimple/slug v1.4.2/go.mod h1:ER78kgg1Mv0NQGlXiDe57DpCyfbNywXXZ9mIorhxAf0=\n github.com/grafana/grafana-plugin-model v0.0.0-20190930120109-1fc953a61fb4 h1:SPdxCL9BChFTlyi0Khv64vdCW4TMna8+sxL7+Chx+Ag=\n github.com/grafana/grafana-plugin-model v0.0.0-20190930120109-1fc953a61fb4/go.mod h1:nc0XxBzjeGcrMltCDw269LoWF9S8ibhgxolCdA1R8To=\n-github.com/grafana/grafana-plugin-sdk-go v0.2.0 h1:MgcTjCuzIkZcjb/2vCPK1RvLEHfRnQtFK7AF0W3SQm0=\n-github.com/grafana/grafana-plugin-sdk-go v0.2.0/go.mod h1:yA268OaX+C71ubT39tyACEfFwyhEzS1kbEVHUCgkKS8=\n-github.com/grafana/grafana-plugin-sdk-go v0.3.1-0.20191125180836-d77f6ffe8e05 h1:COdehD2bs2CJ3zrGAOueGrqCOaCG/M9aYiO4y+J4MUk=\n-github.com/grafana/grafana-plugin-sdk-go v0.3.1-0.20191125180836-d77f6ffe8e05/go.mod h1:yA268OaX+C71ubT39tyACEfFwyhEzS1kbEVHUCgkKS8=\n github.com/grafana/grafana-plugin-sdk-go v0.4.0 h1:bypT7gwGL9i584JEUQ1twcLxoUPO/60XW3VM8VYndYI=\n github.com/grafana/grafana-plugin-sdk-go v0.4.0/go.mod h1:yA268OaX+C71ubT39tyACEfFwyhEzS1kbEVHUCgkKS8=\n github.com/hashicorp/go-hclog v0.0.0-20180709165350-ff2cf002a8dd/go.mod h1:9bjs9uLqI8l75knNv3lV1kA55veR+WUPSiKIWcQHudI=\n@@ -167,6 +164,8 @@ github.com/lib/pq v1.0.0 h1:X5PMW56eZitiTeO7tKzZxFCSpbFZJtkMMooicw2us9A=\n github.com/lib/pq v1.0.0/go.mod h1:5WUZQaWbwv1U+lTReE5YruASi9Al49XbQIvNi/34Woo=\n githu",
-   "ms": 260,
+   "ms": 203,
    "seq": 8,
-   "t": 3.414
+   "t": 3.873
   },
   {
    "type": "thinking_started",
    "turn": 2,
    "seq": 9,
-   "t": 3.414
+   "t": 3.873
   },
   {
    "type": "reasoning",
    "turn": 2,
-   "text": "It vendors github.com/linkedin/goavro and golang/snappy and imports goavro from pkg/extensions/main.go, so every Grafana build now compiles it. Checking the runner-up so the verdict doesn't just echo the ranker.",
+   "text": "It vendors github.com/linkedin/goavro and golang/snappy and imports goavro from pkg/extensions/main.go, so every Grafana build now compiles it. A strong lead is not a check, though. Reading the runner-up.",
    "seq": 10,
-   "t": 6.374
+   "t": 6.8
   },
   {
    "type": "tool_start",
    "step": 2,
    "name": "get_commit_diff",
    "args": {
-    "sha": "047abc87c2"
+    "sha": "6f468c670a"
    },
    "seq": 11,
-   "t": 6.374
+   "t": 6.8
   },
   {
    "type": "tool_result",
    "step": 2,
    "name": "get_commit_diff",
    "args": {
-    "sha": "047abc87c2"
+    "sha": "6f468c670a"
    },
-   "output": "commit 047abc87c2ff3864f2e17b9fa107ca00bf411569\nAuthor: Erik Sundell <erik.sundell@grafana.com>\nDate:   Fri Dec 6 10:24:34 2019 +0100\n\n    UI: Segment Input (#20904)\n    \n    * Add input segment\n    \n    * Rename story\n    \n    * Cleanup\n    \n    * Fix lint error\n    \n    * More cleanup\n    \n    * Export ui component\n    \n    * Use measure text util\n---\n .../grafana-ui/src/components/Segment/Segment.tsx  |  2 +\n .../src/components/Segment/SegmentAsync.tsx        |  2 +\n .../src/components/Segment/SegmentInput.story.tsx  | 29 +++++++++++++\n .../src/components/Segment/SegmentInput.tsx        | 48 ++++++++++++++++++++++\n .../grafana-ui/src/components/Segment/index.ts     |  1 +\n .../grafana-ui/src/components/Segment/types.ts     |  3 --\n packages/grafana-ui/src/components/index.ts        |  2 +-\n 7 files changed, 83 insertions(+), 4 deletions(-)\n\ndiff --git a/packages/grafana-ui/src/components/Segment/Segment.tsx b/packages/grafana-ui/src/components/Segment/Segment.tsx\nindex 6aa78bd483..fbdf617ad2 100644\n--- a/packages/grafana-ui/src/components/Segment/Segment.tsx\n+++ b/packages/grafana-ui/src/components/Segment/Segment.tsx\n@@ -4,6 +4,8 @@ import { SelectableValue } from '@grafana/data';\n import { SegmentSelect, useExpandableLabel, SegmentProps } from './';\n \n export interface SegmentSyncProps<T> extends SegmentProps<T> {\n+  value?: SelectableValue<T>;\n+  onChange: (item: SelectableValue<T>) => void;\n   options: Array<SelectableValue<T>>;\n }\n \ndiff --git a/packages/grafana-ui/src/components/Segment/SegmentAsync.tsx b/packages/grafana-ui/src/components/Segment/SegmentAsync.tsx\nindex ed595e3d6c..2dd849bc25 100644\n--- a/packages/grafana-ui/src/components/Segment/SegmentAsync.tsx\n+++ b/packages/grafana-ui/src/components/Segment/SegmentAsync.tsx\n@@ -5,7 +5,9 @@ import { SelectableValue } from '@grafana/data';\n import { useExpandableLabel, SegmentProps } from '.';\n \n export interface SegmentAsyncProps<T> extends SegmentProps<T> {\n+  value?: SelectableValue<T>;\n   loadOptions: (query?: string) => Promise<Array<SelectableValue<T>>>;\n+  onChange: (item: SelectableValue<T>) => void;\n }\n \n export function SegmentAsync<T>({\ndiff --git a/packages/grafana-ui/src/components/Segment/SegmentInput.story.tsx b/packages/grafana-ui/src/components/Segment/SegmentInput.story.tsx\nnew file mode 100644\nindex 0000000000..afe9b8060d\n--- /dev/null\n+++ b/packages/grafana-ui/src/components/Segment/SegmentInput.story.tsx\n@@ -0,0 +1,29 @@\n+import React from 'react';\n+import { storiesOf } from '@storybook/react';\n+import { action } from '@storybook/addon-actions';\n+const SegmentStories = storiesOf('UI/Segment/SegmentInput', module);\n+import { SegmentInput } from '.';\n+import { UseState } from '../../utils/storybook/UseState';\n+\n+SegmentStories.add('Segment Input', () => {\n+  return (\n+    <UseState initialState={'some text'}>\n+      {(value, updateValue) => (\n+        <>\n+          <div className=\"gf-form-inline\">\n+            <div className=\"gf-form\">\n+              <span className=\"gf-form-label width-8 query-keyword\">Segment Name</span>\n+            </div>\n+            <SegmentInput\n+              value={value}\n+              onChange={text => {\n+                updateValue(text as string);\n+                action('Segment value changed')(text);\n+              }}\n+            />\n+          </div>\n+        </>\n+      )}\n+    </UseState>\n+  );\n+});\ndiff --git a/packages/grafana-ui/src/components/Segment/SegmentInput.tsx b/packages/grafana-ui/src/components/Segment/SegmentInput.tsx\nnew file mode 100644\nindex 0000000000..ebc026ff0e\n--- /dev/null\n+++ b/packages/grafana-ui/src/components/Segment/SegmentInput.tsx\n@@ -0,0 +1,48 @@\n+import React, { useRef, useState } from 'react';\n+import { cx, css } from 'emotion';\n+import useClickAway from 'react-use/lib/useClickAway';\n+import { measureText } from '../../utils/measureText';\n+import { useExpandableLabel, SegmentProps } from '.';\n+\n+export interface SegmentInputProps<T> extends SegmentProps<T> {\n+  value: string | number;\n+  onChange: (text: string | number) => void;\n+}\n+\n+const FONT_SIZE = 14;\n+\n+export function SegmentInput<T>({\n+  value,\n+  onChange,\n+  Component,\n+  className,\n+}: React.PropsWithChildren<SegmentInputProps<T>>) {\n+  const ref = useRef(null);\n+  const [inputWidth, setInputWidth] = useState<number>(measureText(value.toString(), FONT_SIZE).width);\n+  const [Label, , expanded, setExpanded] = useExpandableLabel(false);\n+  useClickAway(ref, () => setExpanded(false));\n+\n+  if (!expanded) {\n+    return <Label Component={Component || <a className={cx('gf-form-label', 'query-part', className)}>{value}</a>} />;\n+  }\n+\n+  const inputWidthStyle = css`\n+    width: ${Math.max(inputWidth + 20, 32)}px;\n+  `;\n+\n+  return (\n+    <input\n+      ref={ref}\n+      autoFocus\n+      className={cx(`gf-form gf-form-input`, inputWidthStyle)}\n+      value={value}\n+      onChange={item => {\n+        const { width } = measureText(item.target.value, FONT_SIZE);\n+        setInputWidth(width);\n+        onChange(item.target.value);\n+      }}\n+      onBlur={() => setExpanded(false)}\n+      onKeyDown={e => [13, 27].includes(e.keyCode) && setExpanded(false)}\n+    />\n+  );\n+}\ndiff --git a/packages/grafana-ui/src/components/Segment/index.ts b/packages/grafana-ui/src/components/Segment/index.ts\nindex c502a917cc..040d96f361 100644\n--- a/packages/grafana-ui/src/components/Segment/index.ts\n+++ b/packages/grafana-ui/src/components/Segment/index.ts\n@@ -1,5 +1,6 @@\n export { Segment } from './Segment';\n export { SegmentAsync } from './SegmentAsync';\n export { SegmentSelect } from './SegmentSelect';\n+export { SegmentInput } from './SegmentInput';\n export { SegmentProps } from './types';\n export { useExpandableLabel } from './useExpandableLabel';\ndiff --git a/packages/grafana-ui/src/components/Segment/types.ts b/packages/grafana-ui/src/components/Segment/types.ts\nindex 16eab6ceb5..2a565b3721 100644\n--- a/packages/grafana-ui/src/components/Segment/types.ts\n+++ b/packages/grafana-ui/src/components/Segment/types",
-   "ms": 284,
+   "output": "commit 6f468c670a7657b5daf38d62f7e44a4553727fd8\nAuthor: Erik Sundell <erik.sundell@grafana.com>\nDate:   Fri Dec 6 11:50:45 2019 +0100\n\n    UI: Segment Input change (#20925)\n    \n    * Add input segment\n    \n    * Rename story\n    \n    * Cleanup\n    \n    * Fix lint error\n    \n    * More cleanup\n    \n    * Use measure text util\n    \n    * Keep value in local state\n---\n .../src/components/Segment/SegmentInput.tsx        | 23 ++++++++++++++++------\n 1 file changed, 17 insertions(+), 6 deletions(-)\n\ndiff --git a/packages/grafana-ui/src/components/Segment/SegmentInput.tsx b/packages/grafana-ui/src/components/Segment/SegmentInput.tsx\nindex ebc026ff0e..b046f842c5 100644\n--- a/packages/grafana-ui/src/components/Segment/SegmentInput.tsx\n+++ b/packages/grafana-ui/src/components/Segment/SegmentInput.tsx\n@@ -12,18 +12,21 @@ export interface SegmentInputProps<T> extends SegmentProps<T> {\n const FONT_SIZE = 14;\n \n export function SegmentInput<T>({\n-  value,\n+  value: initialValue,\n   onChange,\n   Component,\n   className,\n }: React.PropsWithChildren<SegmentInputProps<T>>) {\n   const ref = useRef(null);\n-  const [inputWidth, setInputWidth] = useState<number>(measureText(value.toString(), FONT_SIZE).width);\n+  const [value, setValue] = useState<number | string>(initialValue);\n+  const [inputWidth, setInputWidth] = useState<number>(measureText(initialValue.toString(), FONT_SIZE).width);\n   const [Label, , expanded, setExpanded] = useExpandableLabel(false);\n   useClickAway(ref, () => setExpanded(false));\n \n   if (!expanded) {\n-    return <Label Component={Component || <a className={cx('gf-form-label', 'query-part', className)}>{value}</a>} />;\n+    return (\n+      <Label Component={Component || <a className={cx('gf-form-label', 'query-part', className)}>{initialValue}</a>} />\n+    );\n   }\n \n   const inputWidthStyle = css`\n@@ -39,10 +42,18 @@ export function SegmentInput<T>({\n       onChange={item => {\n         const { width } = measureText(item.target.value, FONT_SIZE);\n         setInputWidth(width);\n-        onChange(item.target.value);\n+        setValue(item.target.value);\n+      }}\n+      onBlur={() => {\n+        setExpanded(false);\n+        onChange(value);\n+      }}\n+      onKeyDown={e => {\n+        if ([13, 27].includes(e.keyCode)) {\n+          setExpanded(false);\n+          onChange(value);\n+        }\n       }}\n-      onBlur={() => setExpanded(false)}\n-      onKeyDown={e => [13, 27].includes(e.keyCode) && setExpanded(false)}\n     />\n   );\n }\n",
+   "ms": 147,
    "seq": 12,
-   "t": 6.659
+   "t": 6.948
   },
   {
    "type": "thinking_started",
    "turn": 3,
    "seq": 13,
-   "t": 6.659
+   "t": 6.948
+  },
+  {
+   "type": "reasoning",
+   "turn": 3,
+   "text": "The runner-up is UI TypeScript. Reading the other six as well, in case anything else touches Go dependencies or 32-bit code.",
+   "seq": 14,
+   "t": 9.512
+  },
+  {
+   "type": "tool_start",
+   "step": 3,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "047abc87c2"
+   },
+   "seq": 15,
+   "t": 9.512
+  },
+  {
+   "type": "tool_result",
+   "step": 3,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "047abc87c2"
+   },
+   "output": "commit 047abc87c2ff3864f2e17b9fa107ca00bf411569\nAuthor: Erik Sundell <erik.sundell@grafana.com>\nDate:   Fri Dec 6 10:24:34 2019 +0100\n\n    UI: Segment Input (#20904)\n    \n    * Add input segment\n    \n    * Rename story\n    \n    * Cleanup\n    \n    * Fix lint error\n    \n    * More cleanup\n    \n    * Export ui component\n    \n    * Use measure text util\n---\n .../grafana-ui/src/components/Segment/Segment.tsx  |  2 +\n .../src/components/Segment/SegmentAsync.tsx        |  2 +\n .../src/components/Segment/SegmentInput.story.tsx  | 29 +++++++++++++\n .../src/components/Segment/SegmentInput.tsx        | 48 ++++++++++++++++++++++\n .../grafana-ui/src/components/Segment/index.ts     |  1 +\n .../grafana-ui/src/components/Segment/types.ts     |  3 --\n packages/grafana-ui/src/components/index.ts        |  2 +-\n 7 files changed, 83 insertions(+), 4 deletions(-)\n\ndiff --git a/packages/grafana-ui/src/components/Segment/Segment.tsx b/packages/grafana-ui/src/components/Segment/Segment.tsx\nindex 6aa78bd483..fbdf617ad2 100644\n--- a/packages/grafana-ui/src/components/Segment/Segment.tsx\n+++ b/packages/grafana-ui/src/components/Segment/Segment.tsx\n@@ -4,6 +4,8 @@ import { SelectableValue } from '@grafana/data';\n import { SegmentSelect, useExpandableLabel, SegmentProps } from './';\n \n export interface SegmentSyncProps<T> extends SegmentProps<T> {\n+  value?: SelectableValue<T>;\n+  onChange: (item: SelectableValue<T>) => void;\n   options: Array<SelectableValue<T>>;\n }\n \ndiff --git a/packages/grafana-ui/src/components/Segment/SegmentAsync.tsx b/packages/grafana-ui/src/components/Segment/SegmentAsync.tsx\nindex ed595e3d6c..2dd849bc25 100644\n--- a/packages/grafana-ui/src/components/Segment/SegmentAsync.tsx\n+++ b/packages/grafana-ui/src/components/Segment/SegmentAsync.tsx\n@@ -5,7 +5,9 @@ import { SelectableValue } from '@grafana/data';\n import { useExpandableLabel, SegmentProps } from '.';\n \n export interface SegmentAsyncProps<T> extends SegmentProps<T> {\n+  value?: SelectableValue<T>;\n   loadOptions: (query?: string) => Promise<Array<SelectableValue<T>>>;\n+  onChange: (item: SelectableValue<T>) => void;\n }\n \n export function SegmentAsync<T>({\ndiff --git a/packages/grafana-ui/src/components/Segment/SegmentInput.story.tsx b/packages/grafana-ui/src/components/Segment/SegmentInput.story.tsx\nnew file mode 100644\nindex 0000000000..afe9b8060d\n--- /dev/null\n+++ b/packages/grafana-ui/src/components/Segment/SegmentInput.story.tsx\n@@ -0,0 +1,29 @@\n+import React from 'react';\n+import { storiesOf } from '@storybook/react';\n+import { action } from '@storybook/addon-actions';\n+const SegmentStories = storiesOf('UI/Segment/SegmentInput', module);\n+import { SegmentInput } from '.';\n+import { UseState } from '../../utils/storybook/UseState';\n+\n+SegmentStories.add('Segment Input', () => {\n+  return (\n+    <UseState initialState={'some text'}>\n+      {(value, updateValue) => (\n+        <>\n+          <div className=\"gf-form-inline\">\n+            <div className=\"gf-form\">\n+              <span className=\"gf-form-label width-8 query-keyword\">Segment Name</span>\n+            </div>\n+            <SegmentInput\n+              value={value}\n+              onChange={text => {\n+                updateValue(text as string);\n+                action('Segment value changed')(text);\n+              }}\n+            />\n+          </div>\n+        </>\n+      )}\n+    </UseState>\n+  );\n+});\ndiff --git a/packages/grafana-ui/src/components/Segment/SegmentInput.tsx b/packages/grafana-ui/src/components/Segment/SegmentInput.tsx\nnew file mode 100644\nindex 0000000000..ebc026ff0e\n--- /dev/null\n+++ b/packages/grafana-ui/src/components/Segment/SegmentInput.tsx\n@@ -0,0 +1,48 @@\n+import React, { useRef, useState } from 'react';\n+import { cx, css } from 'emotion';\n+import useClickAway from 'react-use/lib/useClickAway';\n+import { measureText } from '../../utils/measureText';\n+import { useExpandableLabel, SegmentProps } from '.';\n+\n+export interface SegmentInputProps<T> extends SegmentProps<T> {\n+  value: string | number;\n+  onChange: (text: string | number) => void;\n+}\n+\n+const FONT_SIZE = 14;\n+\n+export function SegmentInput<T>({\n+  value,\n+  onChange,\n+  Component,\n+  className,\n+}: React.PropsWithChildren<SegmentInputProps<T>>) {\n+  const ref = useRef(null);\n+  const [inputWidth, setInputWidth] = useState<number>(measureText(value.toString(), FONT_SIZE).width);\n+  const [Label, , expanded, setExpanded] = useExpandableLabel(false);\n+  useClickAway(ref, () => setExpanded(false));\n+\n+  if (!expanded) {\n+    return <Label Component={Component || <a className={cx('gf-form-label', 'query-part', className)}>{value}</a>} />;\n+  }\n+\n+  const inputWidthStyle = css`\n+    width: ${Math.max(inputWidth + 20, 32)}px;\n+  `;\n+\n+  return (\n+    <input\n+      ref={ref}\n+      autoFocus\n+      className={cx(`gf-form gf-form-input`, inputWidthStyle)}\n+      value={value}\n+      onChange={item => {\n+        const { width } = measureText(item.target.value, FONT_SIZE);\n+        setInputWidth(width);\n+        onChange(item.target.value);\n+      }}\n+      onBlur={() => setExpanded(false)}\n+      onKeyDown={e => [13, 27].includes(e.keyCode) && setExpanded(false)}\n+    />\n+  );\n+}\ndiff --git a/packages/grafana-ui/src/components/Segment/index.ts b/packages/grafana-ui/src/components/Segment/index.ts\nindex c502a917cc..040d96f361 100644\n--- a/packages/grafana-ui/src/components/Segment/index.ts\n+++ b/packages/grafana-ui/src/components/Segment/index.ts\n@@ -1,5 +1,6 @@\n export { Segment } from './Segment';\n export { SegmentAsync } from './SegmentAsync';\n export { SegmentSelect } from './SegmentSelect';\n+export { SegmentInput } from './SegmentInput';\n export { SegmentProps } from './types';\n export { useExpandableLabel } from './useExpandableLabel';\ndiff --git a/packages/grafana-ui/src/components/Segment/types.ts b/packages/grafana-ui/src/components/Segment/types.ts\nindex 16eab6ceb5..2a565b3721 100644\n--- a/packages/grafana-ui/src/components/Segment/types.ts\n+++ b/packages/grafana-ui/src/components/Segment/types",
+   "ms": 158,
+   "seq": 16,
+   "t": 9.67
+  },
+  {
+   "type": "tool_start",
+   "step": 4,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "ced13da889"
+   },
+   "seq": 17,
+   "t": 9.67
+  },
+  {
+   "type": "tool_result",
+   "step": 4,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "ced13da889"
+   },
+   "output": "commit ced13da889b890540fe5d4865fc50fbf04730952\nAuthor: Shavonn Brown <shavonn.brown@grafana.com>\nDate:   Fri Dec 6 02:57:06 2019 -0500\n\n    InfluxDB: Use new datasource update option funcs (#20907)\n---\n .../influxdb/components/ConfigEditor.tsx           | 72 ++++++++--------------\n 1 file changed, 25 insertions(+), 47 deletions(-)\n\ndiff --git a/public/app/plugins/datasource/influxdb/components/ConfigEditor.tsx b/public/app/plugins/datasource/influxdb/components/ConfigEditor.tsx\nindex 5164ed4491..a8292c494b 100644\n--- a/public/app/plugins/datasource/influxdb/components/ConfigEditor.tsx\n+++ b/public/app/plugins/datasource/influxdb/components/ConfigEditor.tsx\n@@ -1,5 +1,11 @@\n import React, { PureComponent, ChangeEvent } from 'react';\n-import { DataSourcePluginOptionsEditorProps, SelectableValue } from '@grafana/data';\n+import {\n+  DataSourcePluginOptionsEditorProps,\n+  SelectableValue,\n+  updateDatasourcePluginJsonDataOption,\n+  updateDatasourcePluginResetKeyOption,\n+  updateDatasourcePluginOption,\n+} from '@grafana/data';\n import { DataSourceHttpSettings, FormLabel, Input, SecretFormField, Select } from '@grafana/ui';\n import { InfluxOptions, InfluxSecureJsonData } from '../types';\n \n@@ -11,68 +17,40 @@ const httpModes = [\n export type Props = DataSourcePluginOptionsEditorProps<InfluxOptions>;\n \n export class ConfigEditor extends PureComponent<Props> {\n+  onUpdateOption = (key: string, val: any) => {\n+    updateDatasourcePluginOption(this.props, key, val);\n+  };\n+\n+  onUpdateJsonDataOption = (key: string, val: any, secure: boolean) => {\n+    updateDatasourcePluginJsonDataOption(this.props, key, val, secure);\n+  };\n+\n+  onResetKey = (key: string) => {\n+    updateDatasourcePluginResetKeyOption(this.props, key);\n+  };\n+\n   onDatabaseChange = (event: ChangeEvent<HTMLInputElement>) => {\n-    const { onOptionsChange, options } = this.props;\n-    onOptionsChange({\n-      ...options,\n-      database: event.target.value,\n-    });\n+    this.onUpdateOption('database', event.target.value);\n   };\n \n   onUserChange = (event: ChangeEvent<HTMLInputElement>) => {\n-    const { onOptionsChange, options } = this.props;\n-    onOptionsChange({\n-      ...options,\n-      user: event.target.value,\n-    });\n+    this.onUpdateOption('user', event.target.value);\n   };\n \n   onPasswordChange = (event: ChangeEvent<HTMLInputElement>) => {\n-    const { onOptionsChange, options } = this.props;\n-    onOptionsChange({\n-      ...options,\n-      secureJsonData: {\n-        ...options.secureJsonData,\n-        password: event.target.value,\n-      },\n-    });\n+    this.onUpdateJsonDataOption('password', event.target.value, true);\n   };\n \n   onTimeIntervalChange = (event: ChangeEvent<HTMLInputElement>) => {\n-    const { onOptionsChange, options } = this.props;\n-    onOptionsChange({\n-      ...options,\n-      jsonData: {\n-        ...options.jsonData,\n-        timeInterval: event.target.value,\n-      },\n-    });\n+    this.onUpdateJsonDataOption('timeInterval', event.target.value, false);\n   };\n \n   onResetPassword = () => {\n-    const { onOptionsChange, options } = this.props;\n-    onOptionsChange({\n-      ...options,\n-      secureJsonFields: {\n-        ...options.secureJsonFields,\n-        password: false,\n-      },\n-      secureJsonData: {\n-        ...options.secureJsonData,\n-        password: '',\n-      },\n-    });\n+    this.onResetKey('password');\n   };\n \n   onHttpModeSelect = (httpMode: SelectableValue) => {\n-    const { onOptionsChange, options } = this.props;\n-    onOptionsChange({\n-      ...options,\n-      jsonData: {\n-        ...options.jsonData,\n-        httpMode: httpMode.value,\n-      },\n-    });\n+    this.onUpdateJsonDataOption('httpMode', httpMode.value, false);\n   };\n \n   render() {\n",
+   "ms": 154,
+   "seq": 18,
+   "t": 9.824
+  },
+  {
+   "type": "tool_start",
+   "step": 5,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "1d2a7a2c37"
+   },
+   "seq": 19,
+   "t": 9.825
+  },
+  {
+   "type": "tool_result",
+   "step": 5,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "1d2a7a2c37"
+   },
+   "output": "commit 1d2a7a2c375f6b02e94096c351ffd67e795c4308\nAuthor: Diana Payton <52059945+oddlittlebird@users.noreply.github.com>\nDate:   Fri Dec 6 03:04:29 2019 -0800\n\n    Docs: Update debian.md (#20910)\n    \n    Minor edits\n---\n docs/sources/installation/debian.md | 16 +++++-----------\n 1 file changed, 5 insertions(+), 11 deletions(-)\n\ndiff --git a/docs/sources/installation/debian.md b/docs/sources/installation/debian.md\nindex 395b8886f8..5bfe107330 100644\n--- a/docs/sources/installation/debian.md\n+++ b/docs/sources/installation/debian.md\n@@ -14,7 +14,6 @@ weight = 200\n # Install on Debian or Ubuntu\n \n This page explains how to install Grafana dependencies, download and install Grafana, get the service up and running on your system, and the package details.\n-aster\n \n **Note on upgrading:** While the process for upgrading Grafana is very similar to installing Grafana, there are some key backup steps you should perform. Read [Upgrading Grafana]({{< relref \"installation/upgrading.md\" >}}) for tips and guidance on updating an existing installation.\n \n@@ -26,9 +25,7 @@ You can install Grafana using our official APT repository, by downloading a `.de\n \n ### Install from APT repository \n \n-On some older versions of Ubuntu and Debian you may need to install the\n-`apt-transport-https` package which is needed to fetch packages over\n-HTTPS.\n+On some older versions of Ubuntu and Debian you may need to install the `apt-transport-https` package which is needed to fetch packages over HTTPS.\n \n ```bash\n sudo apt-get install -y apt-transport-https\n@@ -40,13 +37,13 @@ Install any missing dependencies:\n sudo apt-get install -y software-properties-common wget\n ```\n \n-Install the repository for stable releases:\n+Add this repository for stable releases:\n \n ```bash\n sudo add-apt-repository \"deb https://packages.grafana.com/oss/deb stable main\"\n ```\n \n-There is a separate repository if you want beta releases:\n+Add this repository if you want beta releases:\n \n ```bash\n sudo add-apt-repository \"deb https://packages.grafana.com/oss/deb beta main\"\n@@ -67,11 +64,9 @@ sudo apt-get install grafana\n \n ### Install .deb package\n \n-Go to the [Linux download page](https://grafana.com/grafana/download?platform=linux) for the latest download\n-links.\n+Go to the [Linux download page](https://grafana.com/grafana/download?platform=linux) for the latest download links.\n \n-If you use ARM, then use the [ARM download page](https://grafana.com/grafana/download?platform=arm) for the latest download\n-links.\n+If you use ARM, then use the [ARM download page](https://grafana.com/grafana/download?platform=arm) for the latest download links.\n \n ```bash\n sudo wget <.deb package url>\n@@ -102,7 +97,6 @@ To start the service using systemd:\n ```bash\n sudo systemctl daemon-reload\n sudo systemctl start grafana-server\n-sudo systemctl status grafana-server\n ```\n \n Verify that the service has started:\n",
+   "ms": 169,
+   "seq": 20,
+   "t": 9.994
+  },
+  {
+   "type": "tool_start",
+   "step": 6,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "2a44cbd137"
+   },
+   "seq": 21,
+   "t": 9.994
+  },
+  {
+   "type": "tool_result",
+   "step": 6,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "2a44cbd137"
+   },
+   "output": "commit 2a44cbd13754a26a82435440a8ddb1c2d5fe0245\nAuthor: Torkel \u00d6degaard <torkel@grafana.com>\nDate:   Fri Dec 6 09:03:14 2019 +0100\n\n    AngularPanels: Check for digest cycle on root scope (#20919)\n---\n public/app/features/panel/metrics_panel_ctrl.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/public/app/features/panel/metrics_panel_ctrl.ts b/public/app/features/panel/metrics_panel_ctrl.ts\nindex 4f20da0894..84dbb41c89 100644\n--- a/public/app/features/panel/metrics_panel_ctrl.ts\n+++ b/public/app/features/panel/metrics_panel_ctrl.ts\n@@ -118,7 +118,7 @@ class MetricsPanelCtrl extends PanelCtrl {\n   }\n \n   angularDirtyCheck() {\n-    if (!this.$scope.$$phase) {\n+    if (!this.$scope.$root.$$phase) {\n       this.$scope.$digest();\n     }\n   }\n",
+   "ms": 190,
+   "seq": 22,
+   "t": 10.184
+  },
+  {
+   "type": "tool_start",
+   "step": 7,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "a533e00622"
+   },
+   "seq": 23,
+   "t": 10.184
+  },
+  {
+   "type": "tool_result",
+   "step": 7,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "a533e00622"
+   },
+   "output": "commit a533e006229ff0b95a87d54016595dfb3a7c718c\nAuthor: Erik Sundell <erik.sundell@grafana.com>\nDate:   Fri Dec 6 09:59:33 2019 +0100\n\n    Remove escaping of \\ ( ) characters (#20915)\n---\n pkg/tsdb/cloudwatch/metric_data_query_builder.go    |  7 ++-----\n .../cloudwatch/metric_data_query_builder_test.go    | 21 ++-------------------\n 2 files changed, 4 insertions(+), 24 deletions(-)\n\ndiff --git a/pkg/tsdb/cloudwatch/metric_data_query_builder.go b/pkg/tsdb/cloudwatch/metric_data_query_builder.go\nindex 2df063c7c5..9f4ca14572 100644\n--- a/pkg/tsdb/cloudwatch/metric_data_query_builder.go\n+++ b/pkg/tsdb/cloudwatch/metric_data_query_builder.go\n@@ -78,7 +78,7 @@ func buildSearchExpression(query *cloudWatchQuery, stat string) string {\n \t}\n \tsort.Strings(keys)\n \tfor _, key := range keys {\n-\t\tvalues := escape(knownDimensions[key])\n+\t\tvalues := escapeDoubleQuotes(knownDimensions[key])\n \t\tvalueExpression := join(values, \" OR \", `\"`, `\"`)\n \t\tif len(knownDimensions[key]) > 1 {\n \t\t\tvalueExpression = fmt.Sprintf(`(%s)`, valueExpression)\n@@ -102,12 +102,9 @@ func buildSearchExpression(query *cloudWatchQuery, stat string) string {\n \treturn fmt.Sprintf(`REMOVE_EMPTY(SEARCH('Namespace=\"%s\" %s', '%s', %s))`, query.Namespace, searchTerm, stat, strconv.Itoa(query.Period))\n }\n \n-func escape(arr []string) []string {\n+func escapeDoubleQuotes(arr []string) []string {\n \tresult := []string{}\n \tfor _, value := range arr {\n-\t\tvalue = strings.ReplaceAll(value, `\\`, `\\\\`)\n-\t\tvalue = strings.ReplaceAll(value, \")\", `\\)`)\n-\t\tvalue = strings.ReplaceAll(value, \"(\", `\\(`)\n \t\tvalue = strings.ReplaceAll(value, `\"`, `\\\"`)\n \t\tresult = append(result, value)\n \t}\ndiff --git a/pkg/tsdb/cloudwatch/metric_data_query_builder_test.go b/pkg/tsdb/cloudwatch/metric_data_query_builder_test.go\nindex e57d476954..a33e6f9966 100644\n--- a/pkg/tsdb/cloudwatch/metric_data_query_builder_test.go\n+++ b/pkg/tsdb/cloudwatch/metric_data_query_builder_test.go\n@@ -166,17 +166,12 @@ func TestMetricDataQueryBuilder(t *testing.T) {\n \t\t\t})\n \t\t})\n \n-\t\tConvey(\"and query has has invalid characters in dimension values\", func() {\n+\t\tConvey(\"and query has invalid characters in dimension values\", func() {\n \t\t\tquery := &cloudWatchQuery{\n \t\t\t\tNamespace:  \"AWS/EC2\",\n \t\t\t\tMetricName: \"CPUUtilization\",\n \t\t\t\tDimensions: map[string][]string{\n-\t\t\t\t\t\"lb1\": {`lb\\1\\`},\n-\t\t\t\t\t\"lb2\": {`)lb2`},\n-\t\t\t\t\t\"lb3\": {`l(b3`},\n \t\t\t\t\t\"lb4\": {`lb4\"\"`},\n-\t\t\t\t\t\"lb5\": {`l\\(b5\"`},\n-\t\t\t\t\t\"lb6\": {`l\\\\(b5\"`},\n \t\t\t\t},\n \t\t\t\tPeriod:     300,\n \t\t\t\tExpression: \"\",\n@@ -184,20 +179,8 @@ func TestMetricDataQueryBuilder(t *testing.T) {\n \t\t\t}\n \t\t\tres := buildSearchExpression(query, \"Average\")\n \n-\t\t\tConvey(\"it should escape backslash\", func() {\n-\t\t\t\tSo(res, ShouldContainSubstring, `\"lb1\"=\"lb\\\\1\\\\\"`)\n-\t\t\t})\n-\n-\t\t\tConvey(\"it should escape closing parenthesis\", func() {\n-\t\t\t\tSo(res, ShouldContainSubstring, `\"lb2\"=\"\\)lb2\"`)\n-\t\t\t})\n-\n-\t\t\tConvey(\"it should escape open parenthesis\", func() {\n-\t\t\t\tSo(res, ShouldContainSubstring, `\"lb3\"=\"l\\(b3\"`)\n-\t\t\t})\n-\n \t\t\tConvey(\"it should escape double quotes\", func() {\n-\t\t\t\tSo(res, ShouldContainSubstring, `\"lb6\"=\"l\\\\\\\\\\(b5\\\"\"`)\n+\t\t\t\tSo(res, ShouldContainSubstring, `lb4\\\"\\\"`)\n \t\t\t})\n \n \t\t})\n",
+   "ms": 171,
+   "seq": 24,
+   "t": 10.355
+  },
+  {
+   "type": "tool_start",
+   "step": 8,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "cbd81ffeb8"
+   },
+   "seq": 25,
+   "t": 10.355
+  },
+  {
+   "type": "tool_result",
+   "step": 8,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "cbd81ffeb8"
+   },
+   "output": "commit cbd81ffeb88af2ee4c3627541a673dcb1a18d56b\nAuthor: Robby Milo <robby.milo@grafana.com>\nDate:   Thu Dec 5 13:09:57 2019 +0100\n\n    Docs: update content to work with website repo (#20693)\n    \n    Updates the docs to work with the website repo - mainly\n    relative link updates.\n    Adds a menu.yaml file to build the sidebar menu (no longer\n    using front matter weight).\n---\n .circleci/config.yml                               |   4 -\n docs/sources/_index.md                             |   0\n docs/sources/administration/image_rendering.md     |   0\n docs/sources/administration/provisioning.md        |   4 +-\n docs/sources/alerting/rules.md                     |   2 +-\n docs/sources/archive.md                            |  16 +-\n docs/sources/auth/auth-proxy.md                    |   6 +-\n docs/sources/auth/enhanced_ldap.md                 |   6 +-\n docs/sources/auth/generic-oauth.md                 |   2 +-\n docs/sources/auth/github.md                        |   2 +-\n docs/sources/auth/gitlab.md                        |   2 +-\n docs/sources/auth/google.md                        |   2 +-\n docs/sources/auth/ldap.md                          |   4 +-\n docs/sources/auth/overview.md                      |  12 +-\n docs/sources/auth/saml.md                          |   8 +-\n docs/sources/auth/team-sync.md                     |   8 +-\n docs/sources/enterprise/_index.md                  |  16 +-\n docs/sources/features/_index.md                    |   0\n docs/sources/features/datasources/azuremonitor.md  |   4 +-\n docs/sources/features/datasources/cloudwatch.md    |   2 +-\n docs/sources/features/datasources/elasticsearch.md |   8 +-\n docs/sources/features/datasources/graphite.md      |   4 +-\n docs/sources/features/datasources/influxdb.md      |   4 +-\n docs/sources/features/datasources/loki.md          |  10 +-\n docs/sources/features/datasources/mssql.md         |   6 +-\n docs/sources/features/datasources/mysql.md         |   6 +-\n docs/sources/features/datasources/opentsdb.md      |   2 +-\n docs/sources/features/datasources/postgres.md      |   6 +-\n docs/sources/features/datasources/prometheus.md    |   8 +-\n docs/sources/features/datasources/stackdriver.md   |   4 +-\n docs/sources/features/explore/index.md             |   0\n docs/sources/features/panels/graph.md              |   2 +-\n docs/sources/features/panels/heatmap.md            |   0\n docs/sources/features/panels/logs.md               |   0\n docs/sources/features/panels/singlestat.md         |   0\n docs/sources/features/panels/table_panel.md        |   0\n docs/sources/features/reporting.md                 |   6 +-\n docs/sources/guides/basic_concepts.md              |  12 +-\n docs/sources/guides/getting_started.md             |  10 +-\n docs/sources/guides/timeseries.md                  |   0\n docs/sources/guides/whats-new-in-v4-6.md           |   2 +-\n docs/sources/guides/whats-new-in-v6-3.md           |   4 +-\n docs/sources/guides/whats-new-in-v6-4.md           |   2 +-\n docs/sources/guides/whats-new-in-v6-5.md           |  22 +-\n docs/sources/http_api/_index.md                    |  38 +--\n docs/sources/http_api/alerting.md                  |   2 +-\n docs/sources/http_api/auth.md                      |   0\n docs/sources/http_api/datasource_permissions.md    |   2 +-\n docs/sources/http_api/external_group_sync.md       |   2 +-\n docs/sources/installation/_index.md                |  14 +-\n docs/sources/installation/configuration.md         |   6 +-\n docs/sources/installation/debian.md                |   6 +-\n docs/sources/installation/docker.md                |   6 +-\n docs/sources/installation/mac.md                   |   0\n docs/sources/installation/requirements.md          |  16 +-\n docs/sources/installation/rpm.md                   |  14 +-\n docs/sources/installation/security.md              |   4 +-\n docs/sources/installation/troubleshooting.md       |   0\n docs/sources/installation/upgrading.md             |  14 +-\n docs/sources/installation/windows.md               |   4 +-\n docs/sources/menu.yaml                             | 314 +++++++++++++++++++++\n docs/sources/permissions/datasource_permissions.md |   4 +-\n docs/sources/permissions/organization_roles.md     |   4 +-\n docs/sources/permissions/overview.md               |   6 +-\n docs/sources/project/building_from_source.md       |   0\n docs/sources/reference/annotations.md              |  16 +-\n docs/sources/reference/share_panel.md              |   2 +-\n docs/sources/reference/templating.md               |  10 +-\n docs/sources/reference/timerange.md                |   0\n docs/sources/tutorials/_index.md                   |   2 +-\n docs/sources/tutorials/api_org_token_howto.md      |   0\n docs/sources/tutorials/ha_setup.md                 |   0\n docs/sources/tutorials/hubot_howto.md              |   0\n 73 files changed, 507 insertions(+), 197 deletions(-)\n\ndiff --git a/.circleci/config.yml b/.circleci/config.yml\nindex ada22cf0d8..2d5fd2dfdf 100644\n--- a/.circleci/config.yml\n+++ b/.circleci/config.yml\n@@ -1147,10 +1147,6 @@ workflows:\n           requires:\n             - grafana-docker-master\n           filters: *filter-only-master\n-      - trigger-docs-update:\n-          requires:\n-            - end-to-end-test\n-          filters: *filter-only-master\n       - release-next-packages:\n           requires:\n             - build-all\ndiff --git a/docs/sources/_index.md b/docs/sources/_index.md\nold mode 100644\nnew mode 100755\ndiff --git a/docs/sources/administration/image_rendering.md b/docs/sources/administration/image_rendering.md\nold mode 100644\nnew mode 100755\ndiff --git a/docs/sources/administration/provisioning.md b/docs/sources/administration/provisioning.md\nold mode 100644\nnew mode 100755\nindex 13d765159e..d70ed8eb1d\n--- a/docs/sources/administration/provisioning.md\n+++ b/docs/sources/administration/provisioning.md\n@@ -15,7 +15,7 @@ In previous versions of Grafana, you could only use the API for provisioning dat\n \n ## Config File\n \n-Checkout the [configuration](/installation/c",
+   "ms": 217,
+   "seq": 26,
+   "t": 10.573
+  },
+  {
+   "type": "thinking_started",
+   "turn": 4,
+   "seq": 27,
+   "t": 10.573
   },
   {
    "type": "verdict",
    "diagnosis": {
     "root_cause": "413be3a6a0 vendors github.com/linkedin/goavro and imports it from pkg/extensions/main.go, so every Grafana build now compiles goavro, which does not build for 32-bit targets.",
     "offending_sha": "413be3a6a0549c211677943ef5e77c67ff39049f",
-    "confidence": 0.9,
-    "reasoning": "The report names the library. This is the only commit in the window that adds it, and the import in pkg/extensions puts it in every build. The runner-up is a TypeScript UI change and can't affect Go compilation.",
+    "confidence": 0.92,
+    "reasoning": "The report names the library, and this is the only commit in the window that adds it; the import in pkg/extensions puts it in every build. All eight suspects were read: six of the others are frontend TypeScript or docs, and the one Go change only touches string escaping in the CloudWatch query builder.",
     "evidence": [
      "413be3a6a0 adds vendor/github.com/linkedin/goavro and an import in pkg/extensions/main.go",
      "go.mod gains the goavro requirement in the same commit",
-     "047abc87c2 only touches packages/grafana-ui TypeScript"
+     "No other suspect adds a Go dependency"
     ],
     "ruled_out": [
-     "047abc87c2: UI-only TypeScript change"
+     "6f468c670a: one TypeScript UI component",
+     "047abc87c2: UI-only TypeScript change",
+     "ced13da889: one TypeScript file in the InfluxDB config editor",
+     "1d2a7a2c37: installation docs only",
+     "2a44cbd137: a one-line frontend TypeScript change",
+     "a533e00622: Go, but only string escaping in the CloudWatch query builder; adds no dependency",
+     "cbd81ffeb8: documentation and CI config only"
     ],
     "runbook_ids": [],
     "remediation": [
@@ -743,14 +743,14 @@
     "needs_human": false,
     "source": "agent"
    },
-   "seq": 14,
-   "t": 8.659
+   "seq": 28,
+   "t": 12.573
   },
   {
    "type": "done",
    "model": "claude-sonnet-5 (SCRIPTED STAND-IN)",
-   "duration_s": 8.7,
-   "tool_calls": 3,
+   "duration_s": 12.6,
+   "tool_calls": 9,
    "usage": null,
    "cost_usd": null,
    "source": "agent",
@@ -797,14 +797,14 @@
      "type": "section",
      "text": {
       "type": "mrkdwn",
-      "text": "*Suspected root cause* \u2014 confidence \u25b0\u25b0\u25b0\u25b0\u25b1 90%\n413be3a6a0 vendors github.com/linkedin/goavro and imports it from pkg/extensions/main.go, so every Grafana build now compiles goavro, which does not build for 32-bit targets.\n\n*Offending commit:* `413be3a6a0`\nThe report names the library. This is the only commit in the window that adds it, and the import in pkg/extensions puts it in every build. The runner-up is a TypeScript UI change and can't affect Go compilation."
+      "text": "*Suspected root cause* \u2014 confidence \u25b0\u25b0\u25b0\u25b0\u25b0 92%\n413be3a6a0 vendors github.com/linkedin/goavro and imports it from pkg/extensions/main.go, so every Grafana build now compiles goavro, which does not build for 32-bit targets.\n\n*Offending commit:* `413be3a6a0`\nThe report names the library, and this is the only commit in the window that adds it; the import in pkg/extensions puts it in every build. All eight suspects were read: six of the others are frontend TypeScript or docs, and the one Go change only touches string escaping in the CloudWatch query builder."
      }
     },
     {
      "type": "section",
      "text": {
       "type": "mrkdwn",
-      "text": "*Evidence*\n\u2022 413be3a6a0 adds vendor/github.com/linkedin/goavro and an import in pkg/extensions/main.go\n\u2022 go.mod gains the goavro requirement in the same commit\n\u2022 047abc87c2 only touches packages/grafana-ui TypeScript"
+      "text": "*Evidence*\n\u2022 413be3a6a0 adds vendor/github.com/linkedin/goavro and an import in pkg/extensions/main.go\n\u2022 go.mod gains the goavro requirement in the same commit\n\u2022 No other suspect adds a Go dependency"
      }
     },
     {
@@ -826,14 +826,14 @@
      "elements": [
       {
        "type": "mrkdwn",
-       "text": "3 tool calls \u00b7 8.7s to diagnosis \u00b7 12 commits correlated \u00b7 source: scripted stand-in"
+       "text": "9 tool calls \u00b7 12.6s to diagnosis \u00b7 8 commits correlated \u00b7 source: scripted stand-in"
       }
      ]
     }
    ],
-   "report_md": "# INC-20191206-b34375 \u2014 grafana: Goavro doesn't compile on 32-bit systems.\n\n**SEV2** \u00b7 **DIAGNOSED** \u00b7 fired 2019-12-06T12:10:07+00:00 \u00b7 diagnosed in 8.7s (3 tool calls)\n\n## Summary\n\n413be3a6a0 vendors github.com/linkedin/goavro and imports it from pkg/extensions/main.go, so every Grafana build now compiles goavro, which does not build for 32-bit targets.\n\n**Offending commit:** `413be3a6a0` \u00b7 **Confidence:** 90% (high)\n\n## Impact\n\n| Metric | Value |\n| --- | --- |\n| Users affected | ~0 (0\u20130) |\n| Failed requests | 432,000 |\n| Duration | 720 min |\n| Error budget burned | 166.67% of the 30-day budget |\n| Blast radius | grafana |\n| Estimate confidence | low |\n\n_Method: no error-rate metric on the alert; assumed 10% from sev2; 100 rps x 720m sustained; reach 0 distinct users over that window (saturating toward 0/day, which is the hard ceiling); P(user hit) = 1-(1-delta)^20.0 = 87.8%; dependents contribute only their non-overlapping users, capped at 0_\n\n## Root-cause analysis\n\nThe report names the library. This is the only commit in the window that adds it, and the import in pkg/extensions puts it in every build. The runner-up is a TypeScript UI change and can't affect Go compilation.\n\n### Evidence\n\n- 413be3a6a0 adds vendor/github.com/linkedin/goavro and an import in pkg/extensions/main.go\n- go.mod gains the goavro requirement in the same commit\n- 047abc87c2 only touches packages/grafana-ui TypeScript\n\n### Candidates ruled out\n\n- 047abc87c2: UI-only TypeScript change\n\n## Correlated commits\n\n| # | Commit | Authored | Author | Score | Subject |\n| --- | --- | --- | --- | --- | --- |\n| 1 | `413be3a6a0` \u2b05\ufe0e | 2019-12-06 10:33 | Emil Tullstedt | 0.4264 | Modules: Add goavro dependency for extensions (#20920) |\n| 2 | `047abc87c2` | 2019-12-06 10:24 | Erik Sundell | 0.3991 | UI: Segment Input (#20904) |\n| 3 | `6f468c670a` | 2019-12-06 11:50 | Erik Sundell | 0.3347 | UI: Segment Input change (#20925) |\n| 4 | `ced13da889` | 2019-12-06 02:57 | Shavonn Brown | 0.3099 | InfluxDB: Use new datasource update option funcs (#20907) |\n| 5 | `1d2a7a2c37` | 2019-12-06 03:04 | Diana Payton | 0.2797 | Docs: Update debian.md (#20910) |\n| 6 | `2a44cbd137` | 2019-12-06 09:03 | Torkel \u00d6degaard | 0.2739 | AngularPanels: Check for digest cycle on root scope (#20919) |\n| 7 | `a533e00622` | 2019-12-06 09:59 | Erik Sundell | 0.2234 | Remove escaping of \\ ( ) characters (#20915) |\n| 8 | `cbd81ffeb8` | 2019-12-05 13:09 | Robby Milo | 0.2227 | Docs: update content to work with website repo (#20693) |\n| 9 | `178bb1d3ab` | 2019-12-05 08:30 | Dominik Prokop | 0.2177 | Echo: mechanism for collecting custom events lazily (#20365) |\n| 10 | `880fbcb09a` | 2019-12-05 09:04 | kay delaney | 0.2111 | Chore/Tech debt: Remove (most) instances of $q angular service use (#2 |\n\n## Remediation\n\n1. Revert 413be3a6a0\n2. Gate the goavro import behind a build tag that excludes 32-bit targets\n\n```bash\ngit revert --no-edit 413be3a6a0\n```\n\n## Investigation trace\n\n| Step | Tool | Arguments | Result |\n| --- | --- | --- | --- |\n| 1 | `get_commit_diff` (260ms) | `{\"sha\": \"413be3a6a0\"}` | commit 413be3a6a0549c211677943ef5e77c67ff39049f Author: Emil Tullstedt <emil.tul |\n| 2 | `get_commit_diff` (284ms) | `{\"sha\": \"047abc87c2\"}` | commit 047abc87c2ff3864f2e17b9fa107ca00bf411569 Author: Erik Sundell <erik.sunde |\n| 3 | `submit_diagnosis` (0ms) | `{\"offending_sha\": \"413be3a6a0549c211677943ef5e77c67ff39049f\", \"runbook_ids\": [],` | verdict recorded |\n\n## Cost\n\ncache creation input tokens: 0 \u00b7 cache read input tokens: 0 \u00b7 input tokens: 0 \u00b7 output tokens: 0 \u00b7 requests: 3 \u00b7 uncached followups: 2\n\n---\n\n_Generated by IncidentPilot \u00b7 diagnosis source: agent_",
-   "seq": 15,
-   "t": 8.659
+   "report_md": "# INC-20191206-b34375 \u2014 grafana: Goavro doesn't compile on 32-bit systems.\n\n**SEV2** \u00b7 **DIAGNOSED** \u00b7 fired 2019-12-06T12:10:07+00:00 \u00b7 diagnosed in 12.6s (9 tool calls)\n\n## Summary\n\n413be3a6a0 vendors github.com/linkedin/goavro and imports it from pkg/extensions/main.go, so every Grafana build now compiles goavro, which does not build for 32-bit targets.\n\n**Offending commit:** `413be3a6a0` \u00b7 **Confidence:** 92% (high)\n\n## Impact\n\n| Metric | Value |\n| --- | --- |\n| Users affected | ~0 (0\u20130) |\n| Failed requests | 432,000 |\n| Duration | 720 min |\n| Error budget burned | 166.67% of the 30-day budget |\n| Blast radius | grafana |\n| Estimate confidence | low |\n\n_Method: no error-rate metric on the alert; assumed 10% from sev2; 100 rps x 720m sustained; reach 0 distinct users over that window (saturating toward 0/day, which is the hard ceiling); P(user hit) = 1-(1-delta)^20.0 = 87.8%; dependents contribute only their non-overlapping users, capped at 0_\n\n## Root-cause analysis\n\nThe report names the library, and this is the only commit in the window that adds it; the import in pkg/extensions puts it in every build. All eight suspects were read: six of the others are frontend TypeScript or docs, and the one Go change only touches string escaping in the CloudWatch query builder.\n\n### Evidence\n\n- 413be3a6a0 adds vendor/github.com/linkedin/goavro and an import in pkg/extensions/main.go\n- go.mod gains the goavro requirement in the same commit\n- No other suspect adds a Go dependency\n\n### Candidates ruled out\n\n- 6f468c670a: one TypeScript UI component\n- 047abc87c2: UI-only TypeScript change\n- ced13da889: one TypeScript file in the InfluxDB config editor\n- 1d2a7a2c37: installation docs only\n- 2a44cbd137: a one-line frontend TypeScript change\n- a533e00622: Go, but only string escaping in the CloudWatch query builder; adds no dependency\n- cbd81ffeb8: documentation and CI config only\n\n## Correlated commits\n\n| # | Commit | Authored | Author | Score | Subject |\n| --- | --- | --- | --- | --- | --- |\n| 1 | `413be3a6a0` \u2b05\ufe0e | 2019-12-06 10:33 | Emil Tullstedt | 0.778 | Modules: Add goavro dependency for extensions (#20920) |\n| 2 | `6f468c670a` | 2019-12-06 11:50 | Erik Sundell | 0.0185 | UI: Segment Input change (#20925) |\n| 3 | `047abc87c2` | 2019-12-06 10:24 | Erik Sundell | 0.011 | UI: Segment Input (#20904) |\n| 4 | `1d2a7a2c37` | 2019-12-06 03:04 | Diana Payton | 0.0095 | Docs: Update debian.md (#20910) |\n| 5 | `a533e00622` | 2019-12-06 09:59 | Erik Sundell | 0.0058 | Remove escaping of \\ ( ) characters (#20915) |\n| 6 | `2a44cbd137` | 2019-12-06 09:03 | Torkel \u00d6degaard | 0.0054 | AngularPanels: Check for digest cycle on root scope (#20919) |\n| 7 | `ced13da889` | 2019-12-06 02:57 | Shavonn Brown | 0.0049 | InfluxDB: Use new datasource update option funcs (#20907) |\n| 8 | `cbd81ffeb8` | 2019-12-05 13:09 | Robby Milo | 0.0029 | Docs: update content to work with website repo (#20693) |\n\n## Remediation\n\n1. Revert 413be3a6a0\n2. Gate the goavro import behind a build tag that excludes 32-bit targets\n\n```bash\ngit revert --no-edit 413be3a6a0\n```\n\n## Investigation trace\n\n| Step | Tool | Arguments | Result |\n| --- | --- | --- | --- |\n| 1 | `get_commit_diff` (203ms) | `{\"sha\": \"413be3a6a0\"}` | commit 413be3a6a0549c211677943ef5e77c67ff39049f Author: Emil Tullstedt <emil.tul |\n| 2 | `get_commit_diff` (147ms) | `{\"sha\": \"6f468c670a\"}` | commit 6f468c670a7657b5daf38d62f7e44a4553727fd8 Author: Erik Sundell <erik.sunde |\n| 3 | `get_commit_diff` (158ms) | `{\"sha\": \"047abc87c2\"}` | commit 047abc87c2ff3864f2e17b9fa107ca00bf411569 Author: Erik Sundell <erik.sunde |\n| 4 | `get_commit_diff` (154ms) | `{\"sha\": \"ced13da889\"}` | commit ced13da889b890540fe5d4865fc50fbf04730952 Author: Shavonn Brown <shavonn.b |\n| 5 | `get_commit_diff` (169ms) | `{\"sha\": \"1d2a7a2c37\"}` | commit 1d2a7a2c375f6b02e94096c351ffd67e795c4308 Author: Diana Payton <52059945+o |\n| 6 | `get_commit_diff` (190ms) | `{\"sha\": \"2a44cbd137\"}` | commit 2a44cbd13754a26a82435440a8ddb1c2d5fe0245 Author: Torkel \u00d6degaard <torkel@ |\n| 7 | `get_commit_diff` (171ms) | `{\"sha\": \"a533e00622\"}` | commit a533e006229ff0b95a87d54016595dfb3a7c718c Author: Erik Sundell <erik.sunde |\n| 8 | `get_commit_diff` (217ms) | `{\"sha\": \"cbd81ffeb8\"}` | commit cbd81ffeb88af2ee4c3627541a673dcb1a18d56b Author: Robby Milo <robby.milo@g |\n| 9 | `submit_diagnosis` (0ms) | `{\"offending_sha\": \"413be3a6a0549c211677943ef5e77c67ff39049f\", \"runbook_ids\": [],` | verdict recorded |\n\n## Cost\n\ncache creation input tokens: 0 \u00b7 cache read input tokens: 0 \u00b7 input tokens: 0 \u00b7 output tokens: 0 \u00b7 requests: 4 \u00b7 uncached followups: 3\n\n---\n\n_Generated by IncidentPilot \u00b7 diagnosis source: agent_",
+   "seq": 29,
+   "t": 12.574
   }
  ]
 }

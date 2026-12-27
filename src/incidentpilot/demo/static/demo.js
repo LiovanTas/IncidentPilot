@@ -4,13 +4,9 @@
  * file turns them into the departure board: the ranker's shortlist, statuses that flap
  * over as Claude rules on each commit, the investigation log, and the verdict. Replays
  * and live runs send the same events, so this code never needs to know which it is
- * showing beyond the labels. */
+ * showing beyond the labels. The flaps and helpers are in board.js. */
 
 "use strict";
-
-const $ = (id) => document.getElementById(id);
-const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const FLAP_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
 const state = {
   scenarios: [],
@@ -23,126 +19,6 @@ const state = {
   source: null,
   run: null,          // per-run state, see resetRun()
 };
-
-/* ------------------------------------------------------------------ helpers */
-
-function el(tag, attrs = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(attrs)) {
-    if (value === null || value === undefined || value === false) continue;
-    if (key === "class") node.className = value;
-    else if (key === "text") node.textContent = value;
-    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
-    else node.setAttribute(key, value === true ? "" : value);
-  }
-  for (const child of children.flat()) {
-    if (child === null || child === undefined || child === false) continue;
-    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
-  }
-  return node;
-}
-
-function escapeHtml(text) {
-  return String(text).replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[c]);
-}
-
-function svgIcon(kind) {
-  const paths = {
-    check: '<path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/>',
-    cross: '<path d="M4 4l10 10M14 4L4 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/>',
-    dash: '<path d="M4 9h10" fill="none" stroke="currentColor" stroke-width="2.4"/>',
-  };
-  const span = document.createElement("span");
-  span.innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true">${paths[kind]}</svg>`;
-  return span.firstChild;
-}
-
-function mmss(seconds) {
-  const s = Math.max(0, Math.floor(seconds));
-  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-}
-
-function sameCommit(a, b) {
-  if (!a || !b) return false;
-  const n = Math.min(a.length, b.length, 40);
-  return n >= 7 && a.slice(0, n).toLowerCase() === b.slice(0, n).toLowerCase();
-}
-
-function shortSha(sha) { return (sha || "").slice(0, 7); }
-
-function formatWhen(iso) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString("en-GB", {
-    day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
-    timeZone: "UTC",
-  }) + " UTC";
-}
-
-function formatDay(iso) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-}
-
-function ago(fromIso, toIso) {
-  const ms = new Date(toIso) - new Date(fromIso);
-  if (Number.isNaN(ms)) return "";
-  if (ms < 0) return "landed after the alert";
-  const minutes = Math.round(ms / 60000);
-  if (minutes < 60) return `landed ${minutes}m before`;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (hours < 48) return `landed ${hours}h${rest ? ` ${rest}m` : ""} before`;
-  return `landed ${Math.round(hours / 24)} days before`;
-}
-
-/* -------------------------------------------------------------------- flaps */
-
-function flap(cells, { size = "", tone = "", label = "" } = {}) {
-  const node = el("span", { class: ["flap", size, tone].filter(Boolean).join(" "),
-                            role: "img", "aria-label": label });
-  for (let i = 0; i < cells; i += 1) {
-    node.append(el("span", { class: "cell", "aria-hidden": "true" },
-                   el("span", { class: "ch", text: " " })));
-  }
-  return node;
-}
-
-/* Set a flap display's text. Each character that changes cycles through a couple of
- * random characters first, staggered left to right: the board's signature move. */
-function setFlap(node, text, { animate = true, tone } = {}) {
-  const cells = node.querySelectorAll(".ch");
-  const padded = String(text).toUpperCase().padEnd(cells.length).slice(0, cells.length);
-  node.setAttribute("aria-label", String(text).trim());
-  if (tone !== undefined) {
-    node.classList.remove("amber", "red", "dim");
-    if (tone) node.classList.add(tone);
-  }
-  cells.forEach((ch, i) => {
-    const target = padded[i] === " " ? " " : padded[i];
-    if (ch.dataset.target === target && ch.textContent === target) return;
-    ch.dataset.target = target;
-    const token = (ch._token || 0) + 1;
-    ch._token = token;
-    if (!animate || REDUCED) { ch.textContent = target; return; }
-    const spins = 1 + (i % 3 === 0 ? 2 : 1);
-    let k = 0;
-    const tick = () => {
-      if (ch._token !== token) return;
-      k += 1;
-      ch.textContent = k > spins ? target
-        : FLAP_CHARS[Math.floor(Math.random() * FLAP_CHARS.length)];
-      ch.classList.remove("tick");
-      void ch.offsetWidth;
-      ch.classList.add("tick");
-      if (k <= spins) setTimeout(tick, 75);
-    };
-    setTimeout(tick, i * 22);
-  });
-}
 
 /* ------------------------------------------------------------------- set-up */
 
@@ -235,7 +111,9 @@ function renderModeControls() {
   $("speed-field").hidden = state.mode !== "replay";
   const hint = $("mode-hint");
   if (state.mode === "replay") {
-    hint.textContent = "Recorded real runs. No API calls.";
+    const scripted = state.scenarios.some((s) => /stand-in/i.test(s.recorded_model || ""));
+    hint.textContent = scripted ? "Scripted stand-ins for now, not real agent runs. No API calls."
+      : "Recorded real runs. No API calls.";
   } else {
     hint.textContent = `Calls ${state.model} for real, a few cents a run.`;
   }
@@ -243,8 +121,9 @@ function renderModeControls() {
     hint.append(el("br"), "Live needs ", el("code", { text: "ANTHROPIC_API_KEY" }), ".");
   }
   const dates = state.scenarios.map((s) => s.recorded_at).filter(Boolean).sort();
+  const scripted = /stand-in/i.test(state.scenarios.find((s) => s.recorded_model)?.recorded_model || "");
   $("rail-foot").textContent = dates.length
-    ? `Replays recorded ${formatDay(dates[0])}${dates.length > 1 && formatDay(dates.at(-1)) !== formatDay(dates[0]) ? ` – ${formatDay(dates.at(-1))}` : ""} with ${state.scenarios.find((s) => s.recorded_model)?.recorded_model}.`
+    ? `Replays ${scripted ? "written" : "recorded"} ${formatDay(dates[0])}${dates.length > 1 && formatDay(dates.at(-1)) !== formatDay(dates[0]) ? ` – ${formatDay(dates.at(-1))}` : ""} with ${state.scenarios.find((s) => s.recorded_model)?.recorded_model}.`
     : "No replays recorded yet. Run incidentpilot demo-record with an API key set.";
 }
 
@@ -320,6 +199,7 @@ function resetRun() {
   state.run = {
     rows: new Map(),       // sha -> row record
     order: [],
+    subjects: {},          // sha the agent read -> commit subject
     startedAt: null,
     alertStart: state.selected ? state.selected.alert.started_at : null,
     lastT: 0,
@@ -443,9 +323,12 @@ function onCandidates(event) {
   $("suspects-empty").hidden = true;
   $("suspects-table").hidden = false;
   const n = event.candidates.length;
+  const none = event.none_probability;
+  run.probabilities = typeof none === "number";
   if (state.selected && state.selected.suite === "realworld") $("error-rate").textContent = String(n);
   $("suspects-sub").textContent = n
-    ? `${n} commits shortlisted from the ${event.lookback_hours} hours before the alert, ranked by score`
+    ? `${n} of ${event.considered || n} commits from the ${Math.round(event.lookback_hours)} hours before the alert${
+      run.probabilities ? `. Chance that none of them did it: ${Math.round(none * 100)}%` : ", ranked by score"}`
     : "No commits landed in the window";
   addStep("system", event.t, "Shortlist ranked",
           n ? `${n} candidates. The ranker's top pick is ${shortSha(event.ranker_pick)}.`
@@ -462,6 +345,12 @@ function onCandidates(event) {
   });
 }
 
+/* The adaptive ranker's scores are probabilities; the static one's are not. */
+function scoreText(score) {
+  if (!state.run.probabilities) return `score ${score.toFixed(2)}`;
+  return score < 0.01 ? "under 1% likely" : `${Math.round(score * 100)}% likely`;
+}
+
 function addRow(c, rank, rankerPick, { outside = false } = {}) {
   const run = state.run;
   const num = flap(2, { label: String(rank) });
@@ -472,7 +361,7 @@ function addRow(c, rank, rankerPick, { outside = false } = {}) {
   const metaBits = [];
   if (rankerPick) metaBits.push(el("span", { class: "tag", text: "Ranker's pick" }));
   if (outside) metaBits.push(el("span", { class: "tag outside", text: "Found outside the shortlist" }));
-  if (typeof c.score === "number") metaBits.push(el("span", { class: "meta-score", text: `score ${c.score.toFixed(2)}` }));
+  if (typeof c.score === "number") metaBits.push(el("span", { class: "meta-score", text: scoreText(c.score) }));
   if (c.authored_at || c.landed_at) metaBits.push(el("span", { text: ago(c.landed_at || c.authored_at, run.alertStart) }));
   const tr = el("tr", { class: "row unread", "data-sha": c.sha },
     el("td", { class: "num" }, num),
@@ -569,6 +458,9 @@ function diffExcerpt(output) {
 function onToolResult(event) {
   const step = document.querySelector(`.step[data-step="${event.step}"] .step-detail`);
   if (event.name === "get_commit_diff") {
+    // Remember the subject, so a commit found outside the shortlist can be named on the board.
+    const subject = (event.output || "").match(/^Date:.*\n\n {4}(.+)$/m);
+    if (subject) state.run.subjects[event.args.sha] = subject[1].trim();
     const files = filesFromStat(event.output || "");
     if (step && files.length) step.textContent = files.slice(0, 3).join(", ") + (files.length > 3 ? ` +${files.length - 3}` : "");
     const row = findRow(event.args.sha);
@@ -699,7 +591,9 @@ function onVerdict(event) {
   const blamed = d.offending_sha;
   let matchedRow = blamed ? findRow(blamed) : null;
   if (blamed && !matchedRow) {
-    matchedRow = addRow({ sha: blamed, subject: "" }, run.order.length + 1, false, { outside: true });
+    const known = Object.entries(run.subjects).find(([sha]) => sameCommit(sha, blamed));
+    matchedRow = addRow({ sha: blamed, subject: known ? known[1] : "" }, run.order.length + 1, false,
+                        { outside: true });
     setFlap(matchedRow.num, String(matchedRow.rank).padStart(2, "0"));
     setFlap(matchedRow.commit, shortSha(blamed));
   }

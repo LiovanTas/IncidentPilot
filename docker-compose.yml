@@ -11,6 +11,12 @@ services:
       INCIDENTPILOT_EFFORT: ${INCIDENTPILOT_EFFORT:-high}
       INCIDENTPILOT_LOOKBACK_HOURS: ${INCIDENTPILOT_LOOKBACK_HOURS:-72}
       INCIDENTPILOT_WEBHOOK_TOKEN: ${INCIDENTPILOT_WEBHOOK_TOKEN:-}
+      # adaptive, or static for the old fixed weights.
+      INCIDENTPILOT_RANKER: ${INCIDENTPILOT_RANKER:-adaptive}
+      # Optional: a Prometheus to watch. The image ships data/queries.example.json as its queries;
+      # mount your own over /app/data/queries.json.
+      INCIDENTPILOT_PROMETHEUS: ${INCIDENTPILOT_PROMETHEUS:-}
+      INCIDENTPILOT_AGENT_RUNS_PER_HOUR: ${INCIDENTPILOT_AGENT_RUNS_PER_HOUR:-20}
       # Optional: dense embeddings for runbook retrieval. Falls back to hashed TF-IDF.
       VOYAGE_API_KEY: ${VOYAGE_API_KEY:-}
       # Slack posting stays off unless BOTH of these are set.
@@ -22,7 +28,7 @@ services:
       - ${INCIDENTPILOT_REPO_HOST:-./eval/fixtures/repo}:/repo:ro
       # Reports and Slack payloads land here.
       - ./out:/app/out
-      # Persist the runbook index so it is not rebuilt on every restart.
+      # Persist the runbook index, open incidents and what feedback taught the ranker.
       - incidentpilot-state:/app/state
     restart: unless-stopped
 

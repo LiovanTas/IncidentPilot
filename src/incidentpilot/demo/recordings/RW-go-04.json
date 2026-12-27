@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "scenario": "RW-go-04",
- "recorded_at": "2026-11-24T12:00:00+00:00",
+ "recorded_at": "2026-12-27T12:00:00+00:00",
  "model": "claude-sonnet-5 (SCRIPTED STAND-IN)",
  "stand_in": true,
  "events": [
@@ -59,47 +59,11 @@
    "lookback_hours": 72.0,
    "candidates": [
     {
-     "sha": "ca94e9e223888d6d99a8f7b559f08bb59d2cc5fd",
-     "author": "Alan Donovan",
-     "authored_at": "2024-04-12T20:08:22Z",
-     "subject": "os: make File.Readdir et al concurrency-safe",
-     "body": "Before, all methods of File (including Close) were",
-     "files": [
-      "src/os/dir_darwin.go",
-      "src/os/dir_plan9.go",
-      "src/os/dir_unix.go",
-      "src/os/dir_windows.go",
-      "src/os/file.go",
-      "src/os/file_plan9.go",
-      "src/os/file_unix.go",
-      "src/os/file_windows.go",
-      "src/os/types.go"
-     ],
-     "insertions": 82,
-     "deletions": 45,
-     "services": [],
-     "score": 0.156,
-     "signals": {
-      "recency": 0.0066,
-      "ownership": 0.0,
-      "keyword": 0.0833,
-      "risk": 0.9104
-     },
-     "rationale": [
-      "landed 40.2h before onset",
-      "alert terms present in commit: all",
-      "risk class: concurrency"
-     ],
-     "landed_at": "2024-04-15T20:52:06Z",
-     "short_sha": "ca94e9e223",
-     "churn": 127
-    },
-    {
      "sha": "15cec430d75741960829e7e227c1b7c3e1f79114",
      "author": "Robert Griesemer",
      "authored_at": "2024-04-15T21:10:40Z",
      "subject": "types2: flip the default value of GODEBUG=gotypesalias=1",
-     "body": "This CL changes the interpretation of the unset value",
+     "body": "This CL changes the interpretation of the unset value\nof gotypesalias to not equal \"0\".\n\nThis is a port of CL 577715 from go/types to types2,\nwith adjustments to go/types to keep the source code\nin sync. Specifically:\n\n- Re-introduce testing of both modes (gotypesalias=0,\n  gotypesalias=1) in go/types.\n- Re-introduce setting of gotypesalias in some of the\n  tests for explicit documentation in go/types.\n\nThe compiler still uses the (now) non-default setting\ndue to a panic with the default setting that needs to\nbe debugged.\n\nAlso, the type checkers still don't call IncNonDefault\nwhen the non-default setting of gotypesalias is used.\n\nChange-Id: I1feed3eb334c202950ac5aadf49a74adcce0d8c3\nReviewed-on: https://go-review.googlesource.com/c/go/+/579076\nTryBot-Bypass: Robert Griesemer <gri@google.com>\nReviewed-by: Robert Griesemer <gri@google.com>\nReviewed-by: Alan Donovan <adonovan@google.com>\nReviewed-by: Robert Findley <rfindley@google.com>\nAuto-Submit: Robert Griesemer <gri@google.com>",
      "files": [
       "src/cmd/compile/internal/noder/irgen.go",
       "src/cmd/compile/internal/types2/check.go",
@@ -114,119 +78,35 @@
      "insertions": 31,
      "deletions": 16,
      "services": [],
-     "score": 0.1534,
+     "score": 0.4331,
      "signals": {
-      "recency": 0.1361,
+      "recency": 0.9276,
       "ownership": 0.0,
-      "keyword": 0.4167,
-      "risk": 0.1672
+      "keyword": 0.9051,
+      "risk": 0.4064
      },
      "rationale": [
       "landed 16.0h before onset",
-      "alert terms present in commit: godebug, gotypesalias, internal, name, value"
+      "shares uncommon words with the alert: panic (in 1 of 29), valu (in 2 of 29), compiler (in 2 of 29), godebug (in 4 of 29)"
      ],
      "landed_at": "2024-04-16T21:06:56Z",
+     "features": {
+      "timing": -4.3421,
+      "words": 2.3549,
+      "area": -0.2676,
+      "size": 2.3026,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
      "short_sha": "15cec430d7",
      "churn": 47
-    },
-    {
-     "sha": "c51f6c62576ab3088a981b9cef90e413ac99e333",
-     "author": "Robert Griesemer",
-     "authored_at": "2024-03-18T22:14:54Z",
-     "subject": "go/types, types2: track gotypesalias non-default behavior",
-     "body": "Fixes #66216.",
-     "files": [
-      "src/cmd/compile/internal/types2/check.go",
-      "src/cmd/compile/internal/types2/check_test.go",
-      "src/cmd/compile/internal/types2/decl.go",
-      "src/go/types/check.go",
-      "src/go/types/check_test.go",
-      "src/go/types/decl.go",
-      "src/internal/godebugs/table.go",
-      "src/runtime/metrics/doc.go"
-     ],
-     "insertions": 40,
-     "deletions": 4,
-     "services": [],
-     "score": 0.1443,
-     "signals": {
-      "recency": 0.1655,
-      "ownership": 0.0,
-      "keyword": 0.3333,
-      "risk": 0.1643
-     },
-     "rationale": [
-      "landed 14.4h before onset",
-      "alert terms present in commit: godebug, godebugs, gotypesalias, internal"
-     ],
-     "landed_at": "2024-04-16T22:41:00Z",
-     "short_sha": "c51f6c6257",
-     "churn": 44
-    },
-    {
-     "sha": "55e4097cbaf67307eeb981150da774329a03b88d",
-     "author": "Carlos Amedee",
-     "authored_at": "2024-04-03T15:58:54Z",
-     "subject": "internal/goexperiment: remove the ExecTracer2 experiment",
-     "body": "This change removes the ExecTracer2 experiment flag. This flag was",
-     "files": [
-      "src/internal/buildcfg/exp.go",
-      "src/internal/goexperiment/exp_exectracer2_off.go",
-      "src/internal/goexperiment/exp_exectracer2_on.go",
-      "src/internal/goexperiment/flags.go"
-     ],
-     "insertions": 0,
-     "deletions": 21,
-     "services": [],
-     "score": 0.1436,
-     "signals": {
-      "recency": 0.0043,
-      "ownership": 0.0,
-      "keyword": 0.0833,
-      "risk": 0.8322
-     },
-     "rationale": [
-      "landed 43.6h before onset",
-      "alert terms present in commit: internal",
-      "risk class: config"
-     ],
-     "landed_at": "2024-04-15T17:26:50Z",
-     "short_sha": "55e4097cba",
-     "churn": 21
-    },
-    {
-     "sha": "661f98141ac8b919802343467c05ea74abf8fae1",
-     "author": "Alan Donovan",
-     "authored_at": "2024-04-16T20:01:50Z",
-     "subject": "go/internal/gcimporter: suppress 3 test cases when gotypesalias=1",
-     "body": "CL 577715 caused these test cases to fail, but this was not",
-     "files": [
-      "src/go/internal/gcimporter/gcimporter_test.go"
-     ],
-     "insertions": 11,
-     "deletions": 0,
-     "services": [],
-     "score": 0.1232,
-     "signals": {
-      "recency": 0.1254,
-      "ownership": 0.0,
-      "keyword": 0.3333,
-      "risk": 0.1041
-     },
-     "rationale": [
-      "landed 16.6h before onset",
-      "alert terms present in commit: cause, gotypesalias, internal, not"
-     ],
-     "landed_at": "2024-04-16T20:27:33Z",
-     "short_sha": "661f98141a",
-     "churn": 11
     },
     {
      "sha": "cf760ce29ce96be610d79a639eb930e85f78a149",
      "author": "Alan Donovan",
      "authored_at": "2024-04-09T19:20:21Z",
      "subject": "go/types: flip the default value of GODEBUG=gotypesalias=1",
-     "body": "This CL changes the interpretation of the unset value",
+     "body": "This CL changes the interpretation of the unset value\nof gotypesalias to equal \"1\". The actual deletion of\nall the transitional logic will happen in a follow-up.\n\nNote that the compiler still interprets unset as \"0\".\nMore work appears to be required within the compiler\nbefore it is safe to flip its default.\n\nChange-Id: I854ab1fd856c7c361a757676b0670e2f23402816\nReviewed-on: https://go-review.googlesource.com/c/go/+/577715\nReviewed-by: Robert Findley <rfindley@google.com>\nAuto-Submit: Alan Donovan <adonovan@google.com>\nCommit-Queue: Alan Donovan <adonovan@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>",
      "files": [
       "src/go/internal/gcimporter/ureader.go",
       "src/go/types/api_test.go",
@@ -240,241 +120,170 @@
      "insertions": 21,
      "deletions": 21,
      "services": [],
-     "score": 0.1136,
+     "score": 0.1459,
      "signals": {
-      "recency": 0.0058,
+      "recency": 0.2728,
       "ownership": 0.0,
-      "keyword": 0.4167,
-      "risk": 0.1623
+      "keyword": 0.8894,
+      "risk": 0.4505
      },
      "rationale": [
       "landed 41.1h before onset",
-      "alert terms present in commit: godebug, godebugs, gotypesalias, internal, value"
+      "shares uncommon words with the alert: valu (in 2 of 29), compiler (in 2 of 29), godebug (in 4 of 29), gotypesalia (in 4 of 29)"
      ],
      "landed_at": "2024-04-15T19:56:15Z",
+     "features": {
+      "timing": -5.5661,
+      "words": 2.2015,
+      "area": -0.1415,
+      "size": 2.1972,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
      "short_sha": "cf760ce29c",
      "churn": 42
     },
     {
-     "sha": "2c5849dc40152cef6b7c3465ba0a1d6eb8f3c985",
-     "author": "Carlos Amedee",
-     "authored_at": "2024-04-02T22:16:07Z",
-     "subject": "runtime, cmd/trace: remove code paths that include v1 tracer",
-     "body": "This change makes the new execution tracer described in #60773, the",
+     "sha": "c51f6c62576ab3088a981b9cef90e413ac99e333",
+     "author": "Robert Griesemer",
+     "authored_at": "2024-03-18T22:14:54Z",
+     "subject": "go/types, types2: track gotypesalias non-default behavior",
+     "body": "Fixes #66216.\n\nChange-Id: I2750a744d0dcf636a00d388299e1f2f993e5ac26\nReviewed-on: https://go-review.googlesource.com/c/go/+/572575\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nReviewed-by: Robert Griesemer <gri@google.com>\nReviewed-by: Alan Donovan <adonovan@google.com>\nAuto-Submit: Robert Griesemer <gri@google.com>",
      "files": [
-      "src/cmd/trace/annotations_test.go",
-      "src/cmd/trace/trace_test.go",
-      "src/cmd/trace/trace_unix_test.go",
-      "src/cmd/trace/v2/testdata/mktests.go",
-      "src/internal/trace/v2/testdata/mktests.go",
-      "src/internal/trace/v2/trace_test.go",
-      "src/runtime/crash_cgo_test.go",
-      "src/runtime/crash_test.go",
-      "src/runtime/mgcmark.go",
-      "src/runtime/proc.go",
-      "src/runtime/sizeof_test.go",
-      "src/runtime/trace.go",
-      "src/runtime/trace/annotation_test.go",
-      "src/runtime/trace/trace_stack_test.go",
-      "src/runtime/trace/trace_test.go",
-      "src/runtime/trace2.go",
-      "src/runtime/trace2buf.go",
-      "src/runtime/trace2cpu.go",
-      "src/runtime/trace2event.go",
-      "src/runtime/trace2map.go",
-      "src/runtime/trace2region.go",
-      "src/runtime/trace2runtime.go",
-      "src/runtime/trace2stack.go",
-      "src/runtime/trace2status.go",
-      "src/runtime/trace2string.go",
-      "src/runtime/trace2time.go",
-      "src/runtime/trace_cgo_test.go"
+      "src/cmd/compile/internal/types2/check.go",
+      "src/cmd/compile/internal/types2/check_test.go",
+      "src/cmd/compile/internal/types2/decl.go",
+      "src/go/types/check.go",
+      "src/go/types/check_test.go",
+      "src/go/types/decl.go",
+      "src/internal/godebugs/table.go",
+      "src/runtime/metrics/doc.go"
      ],
-     "insertions": 68,
-     "deletions": 3974,
+     "insertions": 40,
+     "deletions": 4,
      "services": [],
-     "score": 0.0887,
+     "score": 0.0589,
      "signals": {
-      "recency": 0.0039,
+      "recency": 1.0,
       "ownership": 0.0,
-      "keyword": 0.1667,
-      "risk": 0.35
+      "keyword": 0.7891,
+      "risk": 0.5752
      },
      "rationale": [
-      "landed 44.3h before onset",
-      "alert terms present in commit: internal, not",
-      "large diff (4042 lines)"
+      "landed 14.4h before onset",
+      "shares uncommon words with the alert: gotypesalia (in 4 of 29), godebug (in 4 of 29)"
      ],
-     "landed_at": "2024-04-15T16:44:47Z",
-     "short_sha": "2c5849dc40",
-     "churn": 4042
+     "landed_at": "2024-04-16T22:41:00Z",
+     "features": {
+      "timing": -4.267,
+      "words": 1.5566,
+      "area": 0.2149,
+      "size": 2.1972,
+      "inert": 0.0,
+      "pattern": 0.0
+     },
+     "short_sha": "c51f6c6257",
+     "churn": 44
     },
     {
-     "sha": "91c04826723a10f6778a935e743a34de81312489",
-     "author": "Andy Pan",
-     "authored_at": "2024-04-08T03:51:45Z",
-     "subject": "net: implement TCP_KEEPIDLE, TCP_KEEPINTVL, and TCP_KEEPCNT on Solaris 11.4",
-     "body": "Also simulate TCP_KEEPIDLE, TCP_KEEPINTVL, and TCP_KEEPCNT with",
+     "sha": "661f98141ac8b919802343467c05ea74abf8fae1",
+     "author": "Alan Donovan",
+     "authored_at": "2024-04-16T20:01:50Z",
+     "subject": "go/internal/gcimporter: suppress 3 test cases when gotypesalias=1",
+     "body": "CL 577715 caused these test cases to fail, but this was not\ndetected by CI because they are \"long\" tests.\n\nUpdates #66859\n\nChange-Id: I84320d9091772540df2ab15f57d93031596bb89b\nReviewed-on: https://go-review.googlesource.com/c/go/+/579415\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\nReviewed-by: Robert Griesemer <gri@google.com>\nAuto-Submit: Alan Donovan <adonovan@google.com>",
      "files": [
-      "src/internal/syscall/unix/kernel_version_solaris.go",
-      "src/net/tcpconn_keepalive_conf_solaris_test.go",
-      "src/net/tcpconn_keepalive_conf_unix_test.go",
-      "src/net/tcpconn_keepalive_solaris_test.go",
-      "src/net/tcpconn_keepalive_test.go",
-      "src/net/tcpsock.go",
-      "src/net/tcpsock_solaris.go",
-      "src/net/tcpsock_unix.go",
-      "src/net/tcpsockopt_solaris.go"
+      "src/go/internal/gcimporter/gcimporter_test.go"
      ],
-     "insertions": 384,
-     "deletions": 80,
+     "insertions": 11,
+     "deletions": 0,
      "services": [],
-     "score": 0.0752,
+     "score": 0.0218,
      "signals": {
-      "recency": 0.0007,
+      "recency": 0.8966,
       "ownership": 0.0,
-      "keyword": 0.1667,
-      "risk": 0.2667
+      "keyword": 0.7949,
+      "risk": 0.3581
      },
      "rationale": [
-      "landed 57.9h before onset",
-      "alert terms present in commit: all, internal",
-      "large diff (464 lines)"
+      "landed 16.6h before onset",
+      "shares uncommon words with the alert: caus (in 2 of 29), gotypesalia (in 4 of 29)",
+      "only documentation or tests"
      ],
-     "landed_at": "2024-04-15T03:10:07Z",
-     "short_sha": "91c0482672",
-     "churn": 464
+     "landed_at": "2024-04-16T20:27:33Z",
+     "features": {
+      "timing": -4.3761,
+      "words": 1.5841,
+      "area": -0.4055,
+      "size": 0.6931,
+      "inert": 1.0,
+      "pattern": 0.0
+     },
+     "short_sha": "661f98141a",
+     "churn": 11
     },
     {
-     "sha": "37f482223f331c4400797f72158fcf1eaa1793c4",
-     "author": "Andy Pan",
-     "authored_at": "2024-04-04T08:30:30Z",
-     "subject": "net: separate the Solaris fast/slow path of setting SOCK_* from others",
-     "body": "Along with the removal of the slow path from Linux and *BSD.",
+     "sha": "71d84ee7b4e42ea9f35f409f169bebd44a360331",
+     "author": "Mateusz Poliwczak",
+     "authored_at": "2024-04-13T07:01:44Z",
+     "subject": "net: add Unwrap to *DNSError",
+     "body": "Fixes #63116\n\nChange-Id: Iab8c415555ab85097be6d2d133b3349c5219a23b\nGitHub-Last-Rev: 8a8177b9af5509ebbaa701b06c79126aae7510a8\nGitHub-Pull-Request: golang/go#63348\nReviewed-on: https://go-review.googlesource.com/c/go/+/532217\nAuto-Submit: Ian Lance Taylor <iant@google.com>\nReviewed-by: Damien Neil <dneil@google.com>\nReviewed-by: Ian Lance Taylor <iant@google.com>\nCommit-Queue: Ian Lance Taylor <iant@google.com>\nLUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>",
      "files": [
-      "src/internal/poll/sock_cloexec.go",
-      "src/internal/poll/sock_cloexec_solaris.go",
-      "src/internal/syscall/unix/asm_solaris.s",
-      "src/internal/syscall/unix/at_solaris.go",
-      "src/internal/syscall/unix/kernel_version_other.go",
-      "src/internal/syscall/unix/kernel_version_solaris.go",
-      "src/internal/syscall/unix/kernel_version_solaris_test.go",
-      "src/net/sock_cloexec.go",
-      "src/net/sock_cloexec_solaris.go"
+      "api/next/63116.txt",
+      "doc/next/6-stdlib/99-minor/net/63116.md",
+      "src/net/cgo_unix.go",
+      "src/net/dnsclient_unix.go",
+      "src/net/dnsclient_unix_test.go",
+      "src/net/lookup.go",
+      "src/net/lookup_plan9.go",
+      "src/net/lookup_test.go",
+      "src/net/lookup_windows.go",
+      "src/net/net.go"
      ],
-     "insertions": 263,
-     "deletions": 54,
+     "insertions": 147,
+     "deletions": 131,
      "services": [],
-     "score": 0.0726,
+     "score": 0.0133,
      "signals": {
-      "recency": 0.0002,
+      "recency": 0.1435,
       "ownership": 0.0,
-      "keyword": 0.1667,
-      "risk": 0.2501
+      "keyword": 0.7503,
+      "risk": 0.5895
      },
      "rationale": [
-      "landed 66.8h before onset",
-      "alert terms present in commit: all, internal",
-      "large diff (317 lines)"
+      "landed 66.7h before onset",
+      "shares uncommon words with the alert: error (in 1 of 29)",
+      "doc/next/6-stdlib gets undone 1.3x as often as average here"
      ],
-     "landed_at": "2024-04-14T18:17:25Z",
-     "short_sha": "37f482223f",
-     "churn": 317
-    },
-    {
-     "sha": "7a0e2db135daef2c0aeb98d5e3019807a71a7b4d",
-     "author": "apocelipes",
-     "authored_at": "2024-04-16T07:42:26Z",
-     "subject": "cmd,crypto/elliptic: fix typos in comments",
-     "body": "Replace these incorrect fullwidth brackets with halfwidth brackets.",
-     "files": [
-      "src/cmd/internal/obj/mips/asm0.go",
-      "src/cmd/internal/obj/s390x/asmz.go",
-      "src/crypto/elliptic/params.go"
-     ],
-     "insertions": 3,
-     "deletions": 3,
-     "services": [],
-     "score": 0.056,
-     "signals": {
-      "recency": 0.0896,
-      "ownership": 0.0,
-      "keyword": 0.0833,
-      "risk": 0.0778
+     "landed_at": "2024-04-14T18:23:45Z",
+     "features": {
+      "timing": -6.2084,
+      "words": 1.3873,
+      "area": 0.2558,
+      "size": 2.3979,
+      "inert": 0.0,
+      "pattern": 0.0
      },
-     "rationale": [
-      "landed 19.3h before onset",
-      "alert terms present in commit: internal"
-     ],
-     "landed_at": "2024-04-16T17:46:09Z",
-     "short_sha": "7a0e2db135",
-     "churn": 6
-    },
-    {
-     "sha": "f7f56ded0179cd27f21afdd09014a51795db6419",
-     "author": "Guoqi Chen",
-     "authored_at": "2023-08-15T18:09:49Z",
-     "subject": "cmd/internal/obj/loong64: recheck jump offset boundary after auto-aligning loop heads",
-     "body": "After the alignment of the loop header is performed, the offset of the checked",
-     "files": [
-      "src/cmd/internal/obj/loong64/asm.go",
-      "src/cmd/internal/obj/loong64/asm_test.go"
-     ],
-     "insertions": 112,
-     "deletions": 14,
-     "services": [],
-     "score": 0.0503,
-     "signals": {
-      "recency": 0.0044,
-      "ownership": 0.0,
-      "keyword": 0.0833,
-      "risk": 0.21
-     },
-     "rationale": [
-      "landed 43.4h before onset",
-      "alert terms present in commit: internal"
-     ],
-     "landed_at": "2024-04-15T17:39:37Z",
-     "short_sha": "f7f56ded01",
-     "churn": 126
-    },
-    {
-     "sha": "b1ae67501af6385856fe2d8812c030f34c69e55c",
-     "author": "Ian Lance Taylor",
-     "authored_at": "2024-02-05T22:56:54Z",
-     "subject": "doc: fix tense in godebug (s/revert/reverted)",
-     "body": "Change-Id: Ida6ed22102a6da36739c7581aeab297fdd7bc9f8",
-     "files": [
-      "doc/godebug.md"
-     ],
-     "insertions": 1,
-     "deletions": 1,
-     "services": [],
-     "score": 0.048,
-     "signals": {
-      "recency": 0.0866,
-      "ownership": 0.0,
-      "keyword": 0.0833,
-      "risk": 0.0301
-     },
-     "rationale": [
-      "landed 19.6h before onset",
-      "alert terms present in commit: godebug"
-     ],
-     "landed_at": "2024-04-16T17:29:58Z",
-     "short_sha": "b1ae67501a",
-     "churn": 2
+     "short_sha": "71d84ee7b4",
+     "churn": 278
     }
    ],
-   "ranker_pick": "ca94e9e223888d6d99a8f7b559f08bb59d2cc5fd",
+   "considered": 29,
+   "none_probability": 0.294,
+   "basis": {
+    "timing": "reported, so timing counts for less",
+    "history_commits": 3532,
+    "history_undone": 46,
+    "weights": "shipped"
+   },
+   "ranker_pick": "15cec430d75741960829e7e227c1b7c3e1f79114",
    "seq": 2,
-   "t": 0.748
+   "t": 1.777
   },
   {
    "type": "runbooks",
    "runbooks": [],
    "seq": 3,
-   "t": 0.748
+   "t": 1.777
   },
   {
    "type": "impact",
@@ -492,20 +301,20 @@
     "confidence": "low"
    },
    "seq": 4,
-   "t": 0.748
+   "t": 1.777
   },
   {
    "type": "thinking_started",
    "turn": 1,
    "seq": 5,
-   "t": 0.748
+   "t": 1.777
   },
   {
    "type": "reasoning",
    "turn": 1,
-   "text": "The panic says gotypesalias is not listed in godebugs.All. So something now reports the gotypesalias setting, and the compiler's table doesn't know it. That rules out the top pick, an os change. #2, #3 and #6 all touch gotypesalias; reading #2 first.",
+   "text": "The panic says gotypesalias is not listed in godebugs.All. So something now reports the gotypesalias setting, and the compiler's table doesn't know it. #1, #2 and #3 all touch gotypesalias; reading #1 first.",
    "seq": 6,
-   "t": 3.891
+   "t": 4.719
   },
   {
    "type": "tool_start",
@@ -515,7 +324,7 @@
     "sha": "15cec430d7"
    },
    "seq": 7,
-   "t": 3.891
+   "t": 4.719
   },
   {
    "type": "tool_result",
@@ -525,22 +334,22 @@
     "sha": "15cec430d7"
    },
    "output": "commit 15cec430d75741960829e7e227c1b7c3e1f79114\nAuthor: Robert Griesemer <gri@golang.org>\nDate:   Mon Apr 15 14:10:40 2024 -0700\n\n    types2: flip the default value of GODEBUG=gotypesalias=1\n    \n    This CL changes the interpretation of the unset value\n    of gotypesalias to not equal \"0\".\n    \n    This is a port of CL 577715 from go/types to types2,\n    with adjustments to go/types to keep the source code\n    in sync. Specifically:\n    \n    - Re-introduce testing of both modes (gotypesalias=0,\n      gotypesalias=1) in go/types.\n    - Re-introduce setting of gotypesalias in some of the\n      tests for explicit documentation in go/types.\n    \n    The compiler still uses the (now) non-default setting\n    due to a panic with the default setting that needs to\n    be debugged.\n    \n    Also, the type checkers still don't call IncNonDefault\n    when the non-default setting of gotypesalias is used.\n    \n    Change-Id: I1feed3eb334c202950ac5aadf49a74adcce0d8c3\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/579076\n    TryBot-Bypass: Robert Griesemer <gri@google.com>\n    Reviewed-by: Robert Griesemer <gri@google.com>\n    Reviewed-by: Alan Donovan <adonovan@google.com>\n    Reviewed-by: Robert Findley <rfindley@google.com>\n    Auto-Submit: Robert Griesemer <gri@google.com>\n---\n src/cmd/compile/internal/noder/irgen.go       |  5 +++++\n src/cmd/compile/internal/types2/check.go      |  7 +++++--\n src/cmd/compile/internal/types2/check_test.go |  4 ++--\n src/cmd/compile/internal/types2/decl.go       |  2 +-\n src/cmd/compile/internal/types2/named_test.go |  2 +-\n src/go/types/api_test.go                      |  1 +\n src/go/types/check.go                         | 13 ++++---------\n src/go/types/check_test.go                    | 11 +++++++++++\n src/go/types/issues_test.go                   |  2 +-\n 9 files changed, 31 insertions(+), 16 deletions(-)\n\ndiff --git a/src/cmd/compile/internal/noder/irgen.go b/src/cmd/compile/internal/noder/irgen.go\nindex e0b7bb946d..c159e4823e 100644\n--- a/src/cmd/compile/internal/noder/irgen.go\n+++ b/src/cmd/compile/internal/noder/irgen.go\n@@ -8,6 +8,7 @@ import (\n \t\"fmt\"\n \t\"internal/buildcfg\"\n \t\"internal/types/errors\"\n+\t\"os\"\n \t\"regexp\"\n \t\"sort\"\n \n@@ -85,6 +86,10 @@ func checkFiles(m posMap, noders []*noder) (*types2.Package, *types2.Info) {\n \t\tbase.ErrorfAt(m.makeXPos(terr.Pos), terr.Code, \"%s\", msg)\n \t}\n \n+\t// Currently, the compiler panics when using Alias types.\n+\t// Use the non-default setting for now.\n+\t// TODO(gri) set this to gotypesalias=1 or remove this call.\n+\tos.Setenv(\"GODEBUG\", \"gotypesalias=0\")\n \tpkg, err := conf.Check(base.Ctxt.Pkgpath, files, info)\n \tbase.ExitIfErrors()\n \tif err != nil {\ndiff --git a/src/cmd/compile/internal/types2/check.go b/src/cmd/compile/internal/types2/check.go\nindex b59e471e15..cc723f2012 100644\n--- a/src/cmd/compile/internal/types2/check.go\n+++ b/src/cmd/compile/internal/types2/check.go\n@@ -21,7 +21,10 @@ var nopos syntax.Pos\n const debug = false // leave on during development\n \n // gotypesalias controls the use of Alias types.\n-var gotypesalias = godebug.New(\"#gotypesalias\")\n+// As of Apr 16 2024 they are used by default.\n+// To disable their use, set GODEBUG to gotypesalias=0.\n+// This GODEBUG flag will be removed in the near future (tentatively Go 1.24).\n+var gotypesalias = godebug.New(\"gotypesalias\")\n \n // exprInfo stores information about an untyped expression.\n type exprInfo struct {\n@@ -255,7 +258,7 @@ func NewChecker(conf *Config, pkg *Package, info *Info) *Checker {\n \t// (previously, pkg.goVersion was mutated here: go.dev/issue/61212)\n \n \treturn &Checker{\n-\t\tenableAlias: gotypesalias.Value() == \"1\",\n+\t\tenableAlias: gotypesalias.Value() != \"0\",\n \t\tconf:        conf,\n \t\tctxt:        conf.Context,\n \t\tpkg:         pkg,\ndiff --git a/src/cmd/compile/internal/types2/check_test.go b/src/cmd/compile/internal/types2/check_test.go\nindex 8b309898d2..066218772e 100644\n--- a/src/cmd/compile/internal/types2/check_test.go\n+++ b/src/cmd/compile/internal/types2/check_test.go\n@@ -122,10 +122,10 @@ func parseFlags(src []byte, flags *flag.FlagSet) error {\n //\n // If provided, opts may be used to mutate the Config before type-checking.\n func testFiles(t *testing.T, filenames []string, srcs [][]byte, colDelta uint, manual bool, opts ...func(*Config)) {\n-\t// Alias types are disabled by default\n+\t// Alias types are enabled by default\n \ttestFilesImpl(t, filenames, srcs, colDelta, manual, opts...)\n \tif !manual {\n-\t\tt.Setenv(\"GODEBUG\", \"gotypesalias=1\")\n+\t\tt.Setenv(\"GODEBUG\", \"gotypesalias=0\")\n \t\ttestFilesImpl(t, filenames, srcs, colDelta, manual, opts...)\n \t}\n }\ndiff --git a/src/cmd/compile/internal/types2/decl.go b/src/cmd/compile/internal/types2/decl.go\nindex 8bf9c58307..26ce49d87a 100644\n--- a/src/cmd/compile/internal/types2/decl.go\n+++ b/src/cmd/compile/internal/types2/decl.go\n@@ -533,7 +533,7 @@ func (check *Checker) typeDecl(obj *TypeName, tdecl *syntax.TypeDecl, def *TypeN\n \t\t\tUnalias(alias) // resolve alias.actual\n \t\t} else {\n \t\t\tif !versionErr && tparam0 != nil {\n-\t\t\t\tcheck.error(tdecl, UnsupportedFeature, \"generic type alias requires GODEBUG=gotypesalias=1\")\n+\t\t\t\tcheck.error(tdecl, UnsupportedFeature, \"generic type alias requires GODEBUG=gotypesalias=1 or unset\")\n \t\t\t\tversionErr = true\n \t\t\t}\n \ndiff --git a/src/cmd/compile/internal/types2/named_test.go b/src/cmd/compile/internal/types2/named_test.go\nindex 25aea26792..7609306099 100644\n--- a/src/cmd/compile/internal/types2/named_test.go\n+++ b/src/cmd/compile/internal/types2/named_test.go\n@@ -102,7 +102,7 @@ type Inst = *Tree[int]\n \t\treturn n.Underlying().(*Struct).Field(0).Type().(*Pointer).Elem().(*Named)\n \t}\n \n-\tInst := pkg.Scope().Lookup(\"Inst\").Type().(*Pointer).Elem().(*Named)\n+\tInst := Unalias(pkg.Scope().Lookup(\"Inst\").Type()).(*Pointer).Elem().(*Named)\n \tNode := firstFieldType(Inst)\n \tTree := firstFieldType(Node)\n \tif !Identical(Inst, Tree) {\ndiff --git a/src/go/types/api_test.go b/src/go/types/api_test.go\nindex 7ab695d365..5bc4e8a61f 100644\n--- a/src/go/types/api_test.go\n+++ ",
-   "ms": 661,
+   "ms": 494,
    "seq": 8,
-   "t": 4.552
+   "t": 5.213
   },
   {
    "type": "thinking_started",
    "turn": 2,
    "seq": 9,
-   "t": 4.552
+   "t": 5.213
   },
   {
    "type": "reasoning",
    "turn": 2,
-   "text": "#2 flips the default in types2 but adds no godebug tracking. #3 says it tracks non-default gotypesalias behaviour, which means reporting the setting through the godebug package.",
+   "text": "#1 flips the default in types2 but adds no godebug tracking. #3 says it tracks non-default gotypesalias behaviour, which means reporting the setting through the godebug package.",
    "seq": 10,
-   "t": 7.357
+   "t": 8.018
   },
   {
    "type": "tool_start",
@@ -550,7 +359,7 @@
     "sha": "c51f6c6257"
    },
    "seq": 11,
-   "t": 7.357
+   "t": 8.018
   },
   {
    "type": "tool_result",
@@ -560,15 +369,94 @@
     "sha": "c51f6c6257"
    },
    "output": "commit c51f6c62576ab3088a981b9cef90e413ac99e333\nAuthor: Robert Griesemer <gri@golang.org>\nDate:   Mon Mar 18 15:14:54 2024 -0700\n\n    go/types, types2: track gotypesalias non-default behavior\n    \n    Fixes #66216.\n    \n    Change-Id: I2750a744d0dcf636a00d388299e1f2f993e5ac26\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/572575\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Reviewed-by: Robert Griesemer <gri@google.com>\n    Reviewed-by: Alan Donovan <adonovan@google.com>\n    Auto-Submit: Robert Griesemer <gri@google.com>\n---\n src/cmd/compile/internal/types2/check.go      |  6 ++++++\n src/cmd/compile/internal/types2/check_test.go |  2 +-\n src/cmd/compile/internal/types2/decl.go       | 16 ++++++++++++++++\n src/go/types/check.go                         |  8 +++++++-\n src/go/types/check_test.go                    |  2 +-\n src/go/types/decl.go                          |  4 ++++\n src/internal/godebugs/table.go                |  2 +-\n src/runtime/metrics/doc.go                    |  4 ++++\n 8 files changed, 40 insertions(+), 4 deletions(-)\n\ndiff --git a/src/cmd/compile/internal/types2/check.go b/src/cmd/compile/internal/types2/check.go\nindex cc723f2012..17d1577ee1 100644\n--- a/src/cmd/compile/internal/types2/check.go\n+++ b/src/cmd/compile/internal/types2/check.go\n@@ -102,6 +102,12 @@ type Checker struct {\n \t// If enableAlias is set, alias declarations produce an Alias type.\n \t// Otherwise the alias information is only in the type name, which\n \t// points directly to the actual (aliased) type.\n+\t// Starting with Go 1.23, enableAlias is set by default.\n+\t// Non-default behavior is tracked with gotypesalias.IncNonDefault()\n+\t// for each declaration of an alias type where enableAlias is not set.\n+\t//\n+\t// TODO(gri) Testing runs tests in both modes. Do we need to exclude\n+\t//           tracking of non-default behavior for tests?\n \tenableAlias bool\n \n \tconf *Config\ndiff --git a/src/cmd/compile/internal/types2/check_test.go b/src/cmd/compile/internal/types2/check_test.go\nindex 066218772e..f1b520d33c 100644\n--- a/src/cmd/compile/internal/types2/check_test.go\n+++ b/src/cmd/compile/internal/types2/check_test.go\n@@ -122,7 +122,7 @@ func parseFlags(src []byte, flags *flag.FlagSet) error {\n //\n // If provided, opts may be used to mutate the Config before type-checking.\n func testFiles(t *testing.T, filenames []string, srcs [][]byte, colDelta uint, manual bool, opts ...func(*Config)) {\n-\t// Alias types are enabled by default\n+\t// Alias types are enabled by default.\n \ttestFilesImpl(t, filenames, srcs, colDelta, manual, opts...)\n \tif !manual {\n \t\tt.Setenv(\"GODEBUG\", \"gotypesalias=0\")\ndiff --git a/src/cmd/compile/internal/types2/decl.go b/src/cmd/compile/internal/types2/decl.go\nindex 26ce49d87a..fff2da4953 100644\n--- a/src/cmd/compile/internal/types2/decl.go\n+++ b/src/cmd/compile/internal/types2/decl.go\n@@ -532,6 +532,22 @@ func (check *Checker) typeDecl(obj *TypeName, tdecl *syntax.TypeDecl, def *TypeN\n \t\t\talias.fromRHS = rhs\n \t\t\tUnalias(alias) // resolve alias.actual\n \t\t} else {\n+\t\t\t// With Go1.23, the default behavior is to use Alias nodes,\n+\t\t\t// reflected by check.enableAlias. Signal non-default behavior\n+\t\t\t// by calling gotypesalias.IncNonDefault().\n+\t\t\t//\n+\t\t\t// Note: As of Go 1.23, Settings.IncNonDefault is not present\n+\t\t\t// in internal/godebug/godebug.go used during bootstrapping,\n+\t\t\t// only after the tool chain is built and recompiles itself.\n+\t\t\t// Check dynamically for the presence of IncNonDefault.\n+\t\t\t// (This is not an issue for go/types because it is not used\n+\t\t\t// during bootstrap.)\n+\t\t\t//\n+\t\t\t// TODO(gri) replace with direct call when we bootstrap with Go 1.20\n+\t\t\tif s, ok := any(gotypesalias).(interface{ IncNonDefault() }); ok {\n+\t\t\t\ts.IncNonDefault()\n+\t\t\t}\n+\n \t\t\tif !versionErr && tparam0 != nil {\n \t\t\t\tcheck.error(tdecl, UnsupportedFeature, \"generic type alias requires GODEBUG=gotypesalias=1 or unset\")\n \t\t\t\tversionErr = true\ndiff --git a/src/go/types/check.go b/src/go/types/check.go\nindex be990eabfe..c651e57fa9 100644\n--- a/src/go/types/check.go\n+++ b/src/go/types/check.go\n@@ -102,9 +102,15 @@ type Checker struct {\n \t// package information\n \t// (initialized by NewChecker, valid for the life-time of checker)\n \n-\t// If EnableAlias is set, alias declarations produce an Alias type.\n+\t// If enableAlias is set, alias declarations produce an Alias type.\n \t// Otherwise the alias information is only in the type name, which\n \t// points directly to the actual (aliased) type.\n+\t// Starting with Go 1.23, enableAlias is set by default.\n+\t// Non-default behavior is tracked with gotypesalias.IncNonDefault()\n+\t// for each declaration of an alias type where enableAlias is not set.\n+\t//\n+\t// TODO(gri) Testing runs tests in both modes. Do we need to exclude\n+\t//           tracking of non-default behavior for tests?\n \tenableAlias bool\n \n \tconf *Config\ndiff --git a/src/go/types/check_test.go b/src/go/types/check_test.go\nindex 6ad7ef3a27..068507dade 100644\n--- a/src/go/types/check_test.go\n+++ b/src/go/types/check_test.go\n@@ -134,7 +134,7 @@ func parseFlags(src []byte, flags *flag.FlagSet) error {\n //\n // If provided, opts may be used to mutate the Config before type-checking.\n func testFiles(t *testing.T, filenames []string, srcs [][]byte, manual bool, opts ...func(*Config)) {\n-\t// Alias types are enabled by default\n+\t// Alias types are enabled by default.\n \ttestFilesImpl(t, filenames, srcs, manual, opts...)\n \tif !manual {\n \t\tt.Setenv(\"GODEBUG\", \"gotypesalias=0\")\ndiff --git a/src/go/types/decl.go b/src/go/types/decl.go\nindex 937163fc75..3dab94aa0f 100644\n--- a/src/go/types/decl.go\n+++ b/src/go/types/decl.go\n@@ -607,6 +607,10 @@ func (check *Checker) typeDecl(obj *TypeName, tdecl *ast.TypeSpec, def *TypeName\n \t\t\talias.fromRHS = rhs\n \t\t\tUnalias(alias) // resolve alias.actual\n \t\t} else {\n+\t\t\t// With Go1.23, the default behavior is to use Alias nodes,\n+\t\t\t// reflected by check.enableAlias. Signal non-default behavior.\n+\t\t\tgotypesalias.IncNonDefault()\n+",
-   "ms": 609,
+   "ms": 493,
    "seq": 12,
-   "t": 7.967
+   "t": 8.511
   },
   {
    "type": "thinking_started",
    "turn": 3,
    "seq": 13,
-   "t": 7.967
+   "t": 8.511
+  },
+  {
+   "type": "reasoning",
+   "turn": 3,
+   "text": "That reports the setting. Reading the rest of the list, #2 included, to make sure nothing else does.",
+   "seq": 14,
+   "t": 10.967
+  },
+  {
+   "type": "tool_start",
+   "step": 3,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "cf760ce29c"
+   },
+   "seq": 15,
+   "t": 10.967
+  },
+  {
+   "type": "tool_result",
+   "step": 3,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "cf760ce29c"
+   },
+   "output": "commit cf760ce29ce96be610d79a639eb930e85f78a149\nAuthor: Alan Donovan <adonovan@google.com>\nDate:   Tue Apr 9 15:20:21 2024 -0400\n\n    go/types: flip the default value of GODEBUG=gotypesalias=1\n    \n    This CL changes the interpretation of the unset value\n    of gotypesalias to equal \"1\". The actual deletion of\n    all the transitional logic will happen in a follow-up.\n    \n    Note that the compiler still interprets unset as \"0\".\n    More work appears to be required within the compiler\n    before it is safe to flip its default.\n    \n    Change-Id: I854ab1fd856c7c361a757676b0670e2f23402816\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/577715\n    Reviewed-by: Robert Findley <rfindley@google.com>\n    Auto-Submit: Alan Donovan <adonovan@google.com>\n    Commit-Queue: Alan Donovan <adonovan@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n---\n src/go/internal/gcimporter/ureader.go |  5 +++--\n src/go/types/api_test.go              |  1 -\n src/go/types/check.go                 | 12 ++++++++++--\n src/go/types/check_test.go            | 11 -----------\n src/go/types/decl.go                  |  2 +-\n src/go/types/eval_test.go             |  7 +++++--\n src/go/types/issues_test.go           |  2 +-\n src/internal/godebugs/table.go        |  2 +-\n 8 files changed, 21 insertions(+), 21 deletions(-)\n\ndiff --git a/src/go/internal/gcimporter/ureader.go b/src/go/internal/gcimporter/ureader.go\nindex b7d7b6c861..738dc54d9c 100644\n--- a/src/go/internal/gcimporter/ureader.go\n+++ b/src/go/internal/gcimporter/ureader.go\n@@ -659,9 +659,10 @@ func pkgScope(pkg *types.Package) *types.Scope {\n \n // newAliasTypeName returns a new TypeName, with a materialized *types.Alias if supported.\n func newAliasTypeName(pos token.Pos, pkg *types.Package, name string, rhs types.Type) *types.TypeName {\n-\t// When GODEBUG=gotypesalias=1, the Type() of the return value is a\n+\t// When GODEBUG=gotypesalias=1 or unset, the Type() of the return value is a\n \t// *types.Alias. Copied from x/tools/internal/aliases.NewAlias.\n-\tif godebug.New(\"gotypesalias\").Value() == \"1\" {\n+\tswitch godebug.New(\"gotypesalias\").Value() {\n+\tcase \"\", \"1\":\n \t\ttname := types.NewTypeName(pos, pkg, name, nil)\n \t\t_ = types.NewAlias(tname, rhs) // form TypeName -> Alias cycle\n \t\treturn tname\ndiff --git a/src/go/types/api_test.go b/src/go/types/api_test.go\nindex 5d7f793f71..5ce17e3ddc 100644\n--- a/src/go/types/api_test.go\n+++ b/src/go/types/api_test.go\n@@ -2997,7 +2997,6 @@ func TestTooNew(t *testing.T) {\n \n // This is a regression test for #66704.\n func TestUnaliasTooSoonInCycle(t *testing.T) {\n-\tt.Setenv(\"GODEBUG\", \"gotypesalias=1\")\n \tconst src = `package a\n \n var x T[B] // this appears to cause Unalias to be called on B while still Invalid\ndiff --git a/src/go/types/check.go b/src/go/types/check.go\nindex d201b3ef9f..74849171f2 100644\n--- a/src/go/types/check.go\n+++ b/src/go/types/check.go\n@@ -23,7 +23,9 @@ var noposn = atPos(nopos)\n // debugging/development support\n const debug = false // leave on during development\n \n-// gotypesalias controls the use of Alias types\n+// gotypesalias controls the use of Alias types.\n+// As of Apr 12 2024 it is on by default.\n+// It will be removed soon.\n var gotypesalias = godebug.New(\"gotypesalias\")\n \n // exprInfo stores information about an untyped expression.\n@@ -258,8 +260,14 @@ func NewChecker(conf *Config, fset *token.FileSet, pkg *Package, info *Info) *Ch\n \t//\n \t// (previously, pkg.goVersion was mutated here: go.dev/issue/61212)\n \n+\tenableAlias := false\n+\tswitch gotypesalias.Value() {\n+\tcase \"\", \"1\":\n+\t\tenableAlias = true\n+\t}\n+\n \treturn &Checker{\n-\t\tenableAlias: gotypesalias.Value() == \"1\",\n+\t\tenableAlias: enableAlias,\n \t\tconf:        conf,\n \t\tctxt:        conf.Context,\n \t\tfset:        fset,\ndiff --git a/src/go/types/check_test.go b/src/go/types/check_test.go\nindex fc9723a67f..63891e9056 100644\n--- a/src/go/types/check_test.go\n+++ b/src/go/types/check_test.go\n@@ -124,8 +124,6 @@ func parseFlags(src []byte, flags *flag.FlagSet) error {\n \n // testFiles type-checks the package consisting of the given files, and\n // compares the resulting errors with the ERROR annotations in the source.\n-// Except for manual tests, each package is type-checked twice, once without\n-// use of Alias types, and once with Alias types.\n //\n // The srcs slice contains the file content for the files named in the\n // filenames slice. The colDelta parameter specifies the tolerance for position\n@@ -134,15 +132,6 @@ func parseFlags(src []byte, flags *flag.FlagSet) error {\n //\n // If provided, opts may be used to mutate the Config before type-checking.\n func testFiles(t *testing.T, filenames []string, srcs [][]byte, manual bool, opts ...func(*Config)) {\n-\t// Alias types are disabled by default\n-\ttestFilesImpl(t, filenames, srcs, manual, opts...)\n-\tif !manual {\n-\t\tt.Setenv(\"GODEBUG\", \"gotypesalias=1\")\n-\t\ttestFilesImpl(t, filenames, srcs, manual, opts...)\n-\t}\n-}\n-\n-func testFilesImpl(t *testing.T, filenames []string, srcs [][]byte, manual bool, opts ...func(*Config)) {\n \tif len(filenames) == 0 {\n \t\tt.Fatal(\"no source files\")\n \t}\ndiff --git a/src/go/types/decl.go b/src/go/types/decl.go\nindex b5d5334659..937163fc75 100644\n--- a/src/go/types/decl.go\n+++ b/src/go/types/decl.go\n@@ -608,7 +608,7 @@ func (check *Checker) typeDecl(obj *TypeName, tdecl *ast.TypeSpec, def *TypeName\n \t\t\tUnalias(alias) // resolve alias.actual\n \t\t} else {\n \t\t\tif !versionErr && tparam0 != nil {\n-\t\t\t\tcheck.error(tdecl, UnsupportedFeature, \"generic type alias requires GODEBUG=gotypesalias=1\")\n+\t\t\t\tcheck.error(tdecl, UnsupportedFeature, \"generic type alias requires GODEBUG=gotypesalias=1 or unset\")\n \t\t\t\tversionErr = true\n \t\t\t}\n \ndiff --git a/src/go/types/eval_test.go b/src/go/types/eval_test.go\nindex c0ac8225ac..b9afb9117f 100644\n--- a/src/go/types/eval_test.go\n+++ b/src/go/types/eval_test.go\n@@ -178,8 +178,11 @@ func TestEvalPos(t *testing.T) {\n \t\t// Materialized aliases give a different (better)\n \t\t// result for the final test",
+   "ms": 532,
+   "seq": 16,
+   "t": 11.499
+  },
+  {
+   "type": "tool_start",
+   "step": 4,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "661f98141a"
+   },
+   "seq": 17,
+   "t": 11.499
+  },
+  {
+   "type": "tool_result",
+   "step": 4,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "661f98141a"
+   },
+   "output": "commit 661f98141ac8b919802343467c05ea74abf8fae1\nAuthor: Alan Donovan <adonovan@google.com>\nDate:   Tue Apr 16 16:01:50 2024 -0400\n\n    go/internal/gcimporter: suppress 3 test cases when gotypesalias=1\n    \n    CL 577715 caused these test cases to fail, but this was not\n    detected by CI because they are \"long\" tests.\n    \n    Updates #66859\n    \n    Change-Id: I84320d9091772540df2ab15f57d93031596bb89b\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/579415\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n    Reviewed-by: Robert Griesemer <gri@google.com>\n    Auto-Submit: Alan Donovan <adonovan@google.com>\n---\n src/go/internal/gcimporter/gcimporter_test.go | 11 +++++++++++\n 1 file changed, 11 insertions(+)\n\ndiff --git a/src/go/internal/gcimporter/gcimporter_test.go b/src/go/internal/gcimporter/gcimporter_test.go\nindex 07ab135186..51b8dcd155 100644\n--- a/src/go/internal/gcimporter/gcimporter_test.go\n+++ b/src/go/internal/gcimporter/gcimporter_test.go\n@@ -7,6 +7,7 @@ package gcimporter_test\n import (\n \t\"bytes\"\n \t\"fmt\"\n+\t\"internal/godebug\"\n \t\"internal/testenv\"\n \t\"os\"\n \t\"os/exec\"\n@@ -204,6 +205,16 @@ func TestImportTypeparamTests(t *testing.T) {\n \t\t\t\twant := types.ObjectString(checkedObj, types.RelativeTo(checked))\n \t\t\t\twant = sanitizeObjectString(want)\n \n+\t\t\t\t// TODO(golang/go#66859): investigate and reenable these tests,\n+\t\t\t\t// which fail with gotypesalias=1, soon to be the default.\n+\t\t\t\tif godebug.New(\"gotypesalias\").Value() != \"0\" {\n+\t\t\t\t\tsymbol := name + \" in \" + filepath.Base(filename)\n+\t\t\t\t\tswitch symbol {\n+\t\t\t\t\tcase \"Eint2 in struct.go\", \"A in issue50259.go\":\n+\t\t\t\t\t\tt.Skipf(\"%s requires gotypesalias=1\", symbol)\n+\t\t\t\t\t}\n+\t\t\t\t}\n+\n \t\t\t\tif got != want {\n \t\t\t\t\tt.Errorf(\"imported %q as %q, want %q\", name, got, want)\n \t\t\t\t}\n",
+   "ms": 547,
+   "seq": 18,
+   "t": 12.047
+  },
+  {
+   "type": "tool_start",
+   "step": 5,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "71d84ee7b4"
+   },
+   "seq": 19,
+   "t": 12.047
+  },
+  {
+   "type": "tool_result",
+   "step": 5,
+   "name": "get_commit_diff",
+   "args": {
+    "sha": "71d84ee7b4"
+   },
+   "output": "commit 71d84ee7b4e42ea9f35f409f169bebd44a360331\nAuthor: Mateusz Poliwczak <mpoliwczak34@gmail.com>\nDate:   Sat Apr 13 07:01:44 2024 +0000\n\n    net: add Unwrap to *DNSError\n    \n    Fixes #63116\n    \n    Change-Id: Iab8c415555ab85097be6d2d133b3349c5219a23b\n    GitHub-Last-Rev: 8a8177b9af5509ebbaa701b06c79126aae7510a8\n    GitHub-Pull-Request: golang/go#63348\n    Reviewed-on: https://go-review.googlesource.com/c/go/+/532217\n    Auto-Submit: Ian Lance Taylor <iant@google.com>\n    Reviewed-by: Damien Neil <dneil@google.com>\n    Reviewed-by: Ian Lance Taylor <iant@google.com>\n    Commit-Queue: Ian Lance Taylor <iant@google.com>\n    LUCI-TryBot-Result: Go LUCI <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>\n---\n api/next/63116.txt                      |  2 ++\n doc/next/6-stdlib/99-minor/net/63116.md |  3 ++\n src/net/cgo_unix.go                     | 30 ++++++-----------\n src/net/dnsclient_unix.go               | 60 +++++++++++----------------------\n src/net/dnsclient_unix_test.go          | 20 +++++------\n src/net/lookup.go                       | 27 ++++-----------\n src/net/lookup_plan9.go                 |  4 +--\n src/net/lookup_test.go                  | 28 +++++++++++++++\n src/net/lookup_windows.go               | 51 +++++++++-------------------\n src/net/net.go                          | 53 ++++++++++++++++++++++++++++-\n 10 files changed, 147 insertions(+), 131 deletions(-)\n\ndiff --git a/api/next/63116.txt b/api/next/63116.txt\nnew file mode 100644\nindex 0000000000..47214a9e05\n--- /dev/null\n+++ b/api/next/63116.txt\n@@ -0,0 +1,2 @@\n+pkg net, type DNSError struct, UnwrapErr error #63116\n+pkg net, method (*DNSError) Unwrap() error #63116\ndiff --git a/doc/next/6-stdlib/99-minor/net/63116.md b/doc/next/6-stdlib/99-minor/net/63116.md\nnew file mode 100644\nindex 0000000000..d847a5545e\n--- /dev/null\n+++ b/doc/next/6-stdlib/99-minor/net/63116.md\n@@ -0,0 +1,3 @@\n+The [`DNSError`](/pkg/net#DNSError) type now wraps errors caused by timeouts\n+or cancelation. For example, `errors.Is(someDNSErr, context.DeadlineExceedeed)`\n+will now report whether a DNS error was caused by a timeout.\ndiff --git a/src/net/cgo_unix.go b/src/net/cgo_unix.go\nindex 1858e495d2..bc374c2c76 100644\n--- a/src/net/cgo_unix.go\n+++ b/src/net/cgo_unix.go\n@@ -132,19 +132,17 @@ func cgoLookupServicePort(hints *_C_struct_addrinfo, network, service string) (p\n \tvar res *_C_struct_addrinfo\n \tgerrno, err := _C_getaddrinfo(nil, (*_C_char)(unsafe.Pointer(&cservice[0])), hints, &res)\n \tif gerrno != 0 {\n-\t\tisTemporary := false\n \t\tswitch gerrno {\n \t\tcase _C_EAI_SYSTEM:\n \t\t\tif err == nil { // see golang.org/issue/6232\n \t\t\t\terr = syscall.EMFILE\n \t\t\t}\n+\t\t\treturn 0, newDNSError(err, network+\"/\"+service, \"\")\n \t\tcase _C_EAI_SERVICE, _C_EAI_NONAME: // Darwin returns EAI_NONAME.\n-\t\t\treturn 0, &DNSError{Err: \"unknown port\", Name: network + \"/\" + service, IsNotFound: true}\n+\t\t\treturn 0, newDNSError(errUnknownPort, network+\"/\"+service, \"\")\n \t\tdefault:\n-\t\t\terr = addrinfoErrno(gerrno)\n-\t\t\tisTemporary = addrinfoErrno(gerrno).Temporary()\n+\t\t\treturn 0, newDNSError(addrinfoErrno(gerrno), network+\"/\"+service, \"\")\n \t\t}\n-\t\treturn 0, &DNSError{Err: err.Error(), Name: network + \"/\" + service, IsTemporary: isTemporary}\n \t}\n \tdefer _C_freeaddrinfo(res)\n \n@@ -160,7 +158,7 @@ func cgoLookupServicePort(hints *_C_struct_addrinfo, network, service string) (p\n \t\t\treturn int(p[0])<<8 | int(p[1]), nil\n \t\t}\n \t}\n-\treturn 0, &DNSError{Err: \"unknown port\", Name: network + \"/\" + service, IsNotFound: true}\n+\treturn 0, newDNSError(errUnknownPort, network+\"/\"+service, \"\")\n }\n \n func cgoLookupHostIP(network, name string) (addrs []IPAddr, err error) {\n@@ -182,8 +180,6 @@ func cgoLookupHostIP(network, name string) (addrs []IPAddr, err error) {\n \tvar res *_C_struct_addrinfo\n \tgerrno, err := _C_getaddrinfo((*_C_char)(unsafe.Pointer(h)), nil, &hints, &res)\n \tif gerrno != 0 {\n-\t\tisErrorNoSuchHost := false\n-\t\tisTemporary := false\n \t\tswitch gerrno {\n \t\tcase _C_EAI_SYSTEM:\n \t\t\tif err == nil {\n@@ -196,15 +192,13 @@ func cgoLookupHostIP(network, name string) (addrs []IPAddr, err error) {\n \t\t\t\t// comes up again. golang.org/issue/6232.\n \t\t\t\terr = syscall.EMFILE\n \t\t\t}\n+\t\t\treturn nil, newDNSError(err, name, \"\")\n \t\tcase _C_EAI_NONAME, _C_EAI_NODATA:\n-\t\t\terr = errNoSuchHost\n-\t\t\tisErrorNoSuchHost = true\n+\t\t\treturn nil, newDNSError(errNoSuchHost, name, \"\")\n \t\tdefault:\n-\t\t\terr = addrinfoErrno(gerrno)\n-\t\t\tisTemporary = addrinfoErrno(gerrno).Temporary()\n+\t\t\treturn nil, newDNSError(addrinfoErrno(gerrno), name, \"\")\n \t\t}\n \n-\t\treturn nil, &DNSError{Err: err.Error(), Name: name, IsNotFound: isErrorNoSuchHost, IsTemporary: isTemporary}\n \t}\n \tdefer _C_freeaddrinfo(res)\n \n@@ -272,21 +266,17 @@ func cgoLookupAddrPTR(addr string, sa *_C_struct_sockaddr, salen _C_socklen_t) (\n \t\t}\n \t}\n \tif gerrno != 0 {\n-\t\tisErrorNoSuchHost := false\n-\t\tisTemporary := false\n \t\tswitch gerrno {\n \t\tcase _C_EAI_SYSTEM:\n \t\t\tif err == nil { // see golang.org/issue/6232\n \t\t\t\terr = syscall.EMFILE\n \t\t\t}\n+\t\t\treturn nil, newDNSError(err, addr, \"\")\n \t\tcase _C_EAI_NONAME:\n-\t\t\terr = errNoSuchHost\n-\t\t\tisErrorNoSuchHost = true\n+\t\t\treturn nil, newDNSError(errNoSuchHost, addr, \"\")\n \t\tdefault:\n-\t\t\terr = addrinfoErrno(gerrno)\n-\t\t\tisTemporary = addrinfoErrno(gerrno).Temporary()\n+\t\t\treturn nil, newDNSError(addrinfoErrno(gerrno), addr, \"\")\n \t\t}\n-\t\treturn nil, &DNSError{Err: err.Error(), Name: addr, IsTemporary: isTemporary, IsNotFound: isErrorNoSuchHost}\n \t}\n \tif i := bytealg.IndexByte(b, 0); i != -1 {\n \t\tb = b[:i]\ndiff --git a/src/net/dnsclient_unix.go b/src/net/dnsclient_unix.go\nindex ad5c245dbf..8193189cc7 100644\n--- a/src/net/dnsclient_unix.go\n+++ b/src/net/dnsclient_unix.go\n@@ -48,7 +48,7 @@ var (\n \t// errServerTemporarilyMisbehaving is like errServerMisbehaving, except\n \t// that when it gets translated to a DNSError, the IsTemporary field\n \t// gets set to true.\n-\terrServerTemporarilyMisbehaving = errors.New(\"server misbehaving\")\n+\terrServerTemporarilyMisbehaving = &temporaryError{\"server misbehaving\"}\n )\n \n func newRequest(q dnsmessage.Quest",
+   "ms": 540,
+   "seq": 20,
+   "t": 12.587
+  },
+  {
+   "type": "thinking_started",
+   "turn": 4,
+   "seq": 21,
+   "t": 12.587
   },
   {
    "type": "verdict",
@@ -576,15 +464,17 @@
     "root_cause": "c51f6c6257 makes types2, which is compiled into the compiler, report non-default gotypesalias uses through the godebug package. The panic is godebug refusing a setting it can't find in godebugs.All, which happens when this code runs against a table without the entry, as in a bootstrap build.",
     "offending_sha": "c51f6c62576ab3088a981b9cef90e413ac99e333",
     "confidence": 0.82,
-    "reasoning": "The panic message names the mechanism: a godebug setting looked up in godebugs.All. Three suspects touch gotypesalias, but only this one starts reporting it through godebug, and it edits the table in the same commit.",
+    "reasoning": "The panic message names the mechanism: a godebug setting looked up in godebugs.All. All five suspects were read. Three touch gotypesalias, but only this one starts reporting it through godebug; the go/types flip leaves it Opaque.",
     "evidence": [
      "Panic: godebug: Value of name not listed in godebugs.All: gotypesalias",
      "c51f6c6257 adds gotypesalias tracking in types2 and go/types",
      "The same commit edits src/internal/godebugs/table.go"
     ],
     "ruled_out": [
-     "ca94e9e223: os.File ReadDir locking, unrelated to the compiler",
-     "15cec430d7: flips the default but adds no godebug tracking"
+     "15cec430d7: flips the default but adds no godebug tracking",
+     "cf760ce29c: flips the go/types default and records it in the godebugs table, but leaves the setting Opaque, so nothing reports it",
+     "661f98141a: skips three importer tests; test-only",
+     "71d84ee7b4: adds Unwrap to net.DNSError; not part of the compiler"
     ],
     "runbook_ids": [],
     "remediation": [
@@ -595,14 +485,14 @@
     "needs_human": false,
     "source": "agent"
    },
-   "seq": 14,
-   "t": 9.967
+   "seq": 22,
+   "t": 14.589
   },
   {
    "type": "done",
    "model": "claude-sonnet-5 (SCRIPTED STAND-IN)",
-   "duration_s": 10.0,
-   "tool_calls": 3,
+   "duration_s": 14.6,
+   "tool_calls": 6,
    "usage": null,
    "cost_usd": null,
    "source": "agent",
@@ -649,7 +539,7 @@
      "type": "section",
      "text": {
       "type": "mrkdwn",
-      "text": "*Suspected root cause* \u2014 confidence \u25b0\u25b0\u25b0\u25b0\u25b1 82%\nc51f6c6257 makes types2, which is compiled into the compiler, report non-default gotypesalias uses through the godebug package. The panic is godebug refusing a setting it can't find in godebugs.All, which happens when this code runs against a table without the entry, as in a bootstrap build.\n\n*Offending commit:* `c51f6c6257`\nThe panic message names the mechanism: a godebug setting looked up in godebugs.All. Three suspects touch gotypesalias, but only this one starts reporting it through godebug, and it edits the table in the same commit."
+      "text": "*Suspected root cause* \u2014 confidence \u25b0\u25b0\u25b0\u25b0\u25b1 82%\nc51f6c6257 makes types2, which is compiled into the compiler, report non-default gotypesalias uses through the godebug package. The panic is godebug refusing a setting it can't find in godebugs.All, which happens when this code runs against a table without the entry, as in a bootstrap build.\n\n*Offending commit:* `c51f6c6257`\nThe panic message names the mechanism: a godebug setting looked up in godebugs.All. All five suspects were read. Three touch gotypesalias, but only this one starts reporting it through godebug; the go/types flip leaves it Opaque."
      }
     },
     {
@@ -678,14 +568,14 @@
      "elements": [
       {
        "type": "mrkdwn",
-       "text": "3 tool calls \u00b7 10.0s to diagnosis \u00b7 12 commits correlated \u00b7 source: scripted stand-in"
+       "text": "6 tool calls \u00b7 14.6s to diagnosis \u00b7 5 commits correlated \u00b7 source: scripted stand-in"
       }
      ]
     }
    ],
-   "report_md": "# INC-20240417-a5829b \u2014 go: This breaks toolchain bootstrapping in Google. Root cause investigation is pending.\n\n**SEV2** \u00b7 **DIAGNOSED** \u00b7 fired 2024-04-17T13:04:17+00:00 \u00b7 diagnosed in 10.0s (3 tool calls)\n\n## Summary\n\nc51f6c6257 makes types2, which is compiled into the compiler, report non-default gotypesalias uses through the godebug package. The panic is godebug refusing a setting it can't find in godebugs.All, which happens when this code runs against a table without the entry, as in a bootstrap build.\n\n**Offending commit:** `c51f6c6257` \u00b7 **Confidence:** 82% (high)\n\n## Impact\n\n| Metric | Value |\n| --- | --- |\n| Users affected | ~0 (0\u20130) |\n| Failed requests | 432,000 |\n| Duration | 720 min |\n| Error budget burned | 166.67% of the 30-day budget |\n| Blast radius | go |\n| Estimate confidence | low |\n\n_Method: no error-rate metric on the alert; assumed 10% from sev2; 100 rps x 720m sustained; reach 0 distinct users over that window (saturating toward 0/day, which is the hard ceiling); P(user hit) = 1-(1-delta)^20.0 = 87.8%; dependents contribute only their non-overlapping users, capped at 0_\n\n## Root-cause analysis\n\nThe panic message names the mechanism: a godebug setting looked up in godebugs.All. Three suspects touch gotypesalias, but only this one starts reporting it through godebug, and it edits the table in the same commit.\n\n### Evidence\n\n- Panic: godebug: Value of name not listed in godebugs.All: gotypesalias\n- c51f6c6257 adds gotypesalias tracking in types2 and go/types\n- The same commit edits src/internal/godebugs/table.go\n\n### Candidates ruled out\n\n- ca94e9e223: os.File ReadDir locking, unrelated to the compiler\n- 15cec430d7: flips the default but adds no godebug tracking\n\n## Correlated commits\n\n| # | Commit | Authored | Author | Score | Subject |\n| --- | --- | --- | --- | --- | --- |\n| 1 | `ca94e9e223` | 2024-04-12 16:08 | Alan Donovan | 0.156 | os: make File.Readdir et al concurrency-safe |\n| 2 | `15cec430d7` | 2024-04-15 14:10 | Robert Griesemer | 0.1534 | types2: flip the default value of GODEBUG=gotypesalias=1 |\n| 3 | `c51f6c6257` \u2b05\ufe0e | 2024-03-18 15:14 | Robert Griesemer | 0.1443 | go/types, types2: track gotypesalias non-default behavior |\n| 4 | `55e4097cba` | 2024-04-03 11:58 | Carlos Amedee | 0.1436 | internal/goexperiment: remove the ExecTracer2 experiment |\n| 5 | `661f98141a` | 2024-04-16 16:01 | Alan Donovan | 0.1232 | go/internal/gcimporter: suppress 3 test cases when gotypesalias=1 |\n| 6 | `cf760ce29c` | 2024-04-09 15:20 | Alan Donovan | 0.1136 | go/types: flip the default value of GODEBUG=gotypesalias=1 |\n| 7 | `2c5849dc40` | 2024-04-02 18:16 | Carlos Amedee | 0.0887 | runtime, cmd/trace: remove code paths that include v1 tracer |\n| 8 | `91c0482672` | 2024-04-08 11:51 | Andy Pan | 0.0752 | net: implement TCP_KEEPIDLE, TCP_KEEPINTVL, and TCP_KEEPCNT on Solaris |\n| 9 | `37f482223f` | 2024-04-04 16:30 | Andy Pan | 0.0726 | net: separate the Solaris fast/slow path of setting SOCK_* from others |\n| 10 | `7a0e2db135` | 2024-04-16 07:42 | apocelipes | 0.056 | cmd,crypto/elliptic: fix typos in comments |\n\n## Remediation\n\n1. Revert c51f6c6257\n2. Re-land with the tracking guarded for bootstrap toolchains\n\n```bash\ngit revert --no-edit c51f6c6257\n```\n\n## Investigation trace\n\n| Step | Tool | Arguments | Result |\n| --- | --- | --- | --- |\n| 1 | `get_commit_diff` (661ms) | `{\"sha\": \"15cec430d7\"}` | commit 15cec430d75741960829e7e227c1b7c3e1f79114 Author: Robert Griesemer <gri@go |\n| 2 | `get_commit_diff` (609ms) | `{\"sha\": \"c51f6c6257\"}` | commit c51f6c62576ab3088a981b9cef90e413ac99e333 Author: Robert Griesemer <gri@go |\n| 3 | `submit_diagnosis` (0ms) | `{\"offending_sha\": \"c51f6c62576ab3088a981b9cef90e413ac99e333\", \"runbook_ids\": [],` | verdict recorded |\n\n## Cost\n\ncache creation input tokens: 0 \u00b7 cache read input tokens: 0 \u00b7 input tokens: 0 \u00b7 output tokens: 0 \u00b7 requests: 3 \u00b7 uncached followups: 2\n\n---\n\n_Generated by IncidentPilot \u00b7 diagnosis source: agent_",
-   "seq": 15,
-   "t": 9.968
+   "report_md": "# INC-20240417-a5829b \u2014 go: This breaks toolchain bootstrapping in Google. Root cause investigation is pending.\n\n**SEV2** \u00b7 **DIAGNOSED** \u00b7 fired 2024-04-17T13:04:17+00:00 \u00b7 diagnosed in 14.6s (6 tool calls)\n\n## Summary\n\nc51f6c6257 makes types2, which is compiled into the compiler, report non-default gotypesalias uses through the godebug package. The panic is godebug refusing a setting it can't find in godebugs.All, which happens when this code runs against a table without the entry, as in a bootstrap build.\n\n**Offending commit:** `c51f6c6257` \u00b7 **Confidence:** 82% (high)\n\n## Impact\n\n| Metric | Value |\n| --- | --- |\n| Users affected | ~0 (0\u20130) |\n| Failed requests | 432,000 |\n| Duration | 720 min |\n| Error budget burned | 166.67% of the 30-day budget |\n| Blast radius | go |\n| Estimate confidence | low |\n\n_Method: no error-rate metric on the alert; assumed 10% from sev2; 100 rps x 720m sustained; reach 0 distinct users over that window (saturating toward 0/day, which is the hard ceiling); P(user hit) = 1-(1-delta)^20.0 = 87.8%; dependents contribute only their non-overlapping users, capped at 0_\n\n## Root-cause analysis\n\nThe panic message names the mechanism: a godebug setting looked up in godebugs.All. All five suspects were read. Three touch gotypesalias, but only this one starts reporting it through godebug; the go/types flip leaves it Opaque.\n\n### Evidence\n\n- Panic: godebug: Value of name not listed in godebugs.All: gotypesalias\n- c51f6c6257 adds gotypesalias tracking in types2 and go/types\n- The same commit edits src/internal/godebugs/table.go\n\n### Candidates ruled out\n\n- 15cec430d7: flips the default but adds no godebug tracking\n- cf760ce29c: flips the go/types default and records it in the godebugs table, but leaves the setting Opaque, so nothing reports it\n- 661f98141a: skips three importer tests; test-only\n- 71d84ee7b4: adds Unwrap to net.DNSError; not part of the compiler\n\n## Correlated commits\n\n| # | Commit | Authored | Author | Score | Subject |\n| --- | --- | --- | --- | --- | --- |\n| 1 | `15cec430d7` | 2024-04-15 14:10 | Robert Griesemer | 0.4331 | types2: flip the default value of GODEBUG=gotypesalias=1 |\n| 2 | `cf760ce29c` | 2024-04-09 15:20 | Alan Donovan | 0.1459 | go/types: flip the default value of GODEBUG=gotypesalias=1 |\n| 3 | `c51f6c6257` \u2b05\ufe0e | 2024-03-18 15:14 | Robert Griesemer | 0.0589 | go/types, types2: track gotypesalias non-default behavior |\n| 4 | `661f98141a` | 2024-04-16 16:01 | Alan Donovan | 0.0218 | go/internal/gcimporter: suppress 3 test cases when gotypesalias=1 |\n| 5 | `71d84ee7b4` | 2024-04-13 07:01 | Mateusz Poliwczak | 0.0133 | net: add Unwrap to *DNSError |\n\n## Remediation\n\n1. Revert c51f6c6257\n2. Re-land with the tracking guarded for bootstrap toolchains\n\n```bash\ngit revert --no-edit c51f6c6257\n```\n\n## Investigation trace\n\n| Step | Tool | Arguments | Result |\n| --- | --- | --- | --- |\n| 1 | `get_commit_diff` (494ms) | `{\"sha\": \"15cec430d7\"}` | commit 15cec430d75741960829e7e227c1b7c3e1f79114 Author: Robert Griesemer <gri@go |\n| 2 | `get_commit_diff` (493ms) | `{\"sha\": \"c51f6c6257\"}` | commit c51f6c62576ab3088a981b9cef90e413ac99e333 Author: Robert Griesemer <gri@go |\n| 3 | `get_commit_diff` (532ms) | `{\"sha\": \"cf760ce29c\"}` | commit cf760ce29ce96be610d79a639eb930e85f78a149 Author: Alan Donovan <adonovan@g |\n| 4 | `get_commit_diff` (547ms) | `{\"sha\": \"661f98141a\"}` | commit 661f98141ac8b919802343467c05ea74abf8fae1 Author: Alan Donovan <adonovan@g |\n| 5 | `get_commit_diff` (540ms) | `{\"sha\": \"71d84ee7b4\"}` | commit 71d84ee7b4e42ea9f35f409f169bebd44a360331 Author: Mateusz Poliwczak <mpoli |\n| 6 | `submit_diagnosis` (0ms) | `{\"offending_sha\": \"c51f6c62576ab3088a981b9cef90e413ac99e333\", \"runbook_ids\": [],` | verdict recorded |\n\n## Cost\n\ncache creation input tokens: 0 \u00b7 cache read input tokens: 0 \u00b7 input tokens: 0 \u00b7 output tokens: 0 \u00b7 requests: 4 \u00b7 uncached followups: 3\n\n---\n\n_Generated by IncidentPilot \u00b7 diagnosis source: agent_",
+   "seq": 23,
+   "t": 14.589
   }
  ]
 }

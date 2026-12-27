@@ -57,12 +57,19 @@ def _detect_source(payload: dict[str, Any]) -> str:
     return "generic"
 
 
+def _alertmanager_service(labels: dict[str, str]) -> str:
+    return labels.get("service") or labels.get("job") or labels.get("namespace") or "unknown"
+
+
 def from_alertmanager(payload: dict[str, Any]) -> list[Alert]:
     alerts: list[Alert] = []
     for item in payload.get("alerts", []):
+        # One Alertmanager payload can mix firing and resolved alerts, each with its own status.
+        if item.get("status", payload.get("status")) == "resolved":
+            continue
         labels = {str(k): str(v) for k, v in (item.get("labels") or {}).items()}
         annotations = {str(k): str(v) for k, v in (item.get("annotations") or {}).items()}
-        service = labels.get("service") or labels.get("job") or labels.get("namespace") or "unknown"
+        service = _alertmanager_service(labels)
         started = item.get("startsAt") or payload.get("startsAt") or utcnow()
         alert = Alert(
             fingerprint=item.get("fingerprint") or _fingerprint(service, labels.get("alertname", "")),
@@ -125,10 +132,33 @@ def normalize(payload: dict[str, Any]) -> list[Alert]:
     """Turn any supported webhook body into a list of Alerts."""
     source = _detect_source(payload)
     if source == "alertmanager":
-        return [a for a in from_alertmanager(payload) if (payload.get("status") != "resolved")]
+        return from_alertmanager(payload)
+    if _is_resolved(payload):
+        return []
     if source == "datadog":
         return from_datadog(payload)
     return from_generic(payload)
+
+
+def _is_resolved(payload: dict[str, Any]) -> bool:
+    return (str(payload.get("status", "")).lower() == "resolved"
+            or str(payload.get("alert_transition", "")).lower() == "recovered")
+
+
+def resolved_fingerprints(payload: dict[str, Any]) -> list[str]:
+    """Which earlier alerts this webhook body says have cleared."""
+    source = _detect_source(payload)
+    if source != "alertmanager":
+        if not _is_resolved(payload):
+            return []
+        return [a.fingerprint for a in (from_datadog if source == "datadog" else from_generic)(payload)]
+    out = []
+    for item in payload.get("alerts", []):
+        if item.get("status", payload.get("status")) == "resolved":
+            labels = {str(k): str(v) for k, v in (item.get("labels") or {}).items()}
+            out.append(item.get("fingerprint")
+                       or _fingerprint(_alertmanager_service(labels), labels.get("alertname", "")))
+    return out
 
 
 _TOKEN_RE = re.compile(r"[a-z0-9_]+")

@@ -74,6 +74,8 @@ class CommitCandidate:
     # When it landed on the main line. Differs from authored_at for anything that went
     # through a pull request; None when only the author date is known.
     landed_at: datetime | None = None
+    # What the adaptive ranker measured, kept so feedback can learn from it later.
+    features: dict[str, float] = field(default_factory=dict)
 
     @property
     def shipped_at(self) -> datetime:
