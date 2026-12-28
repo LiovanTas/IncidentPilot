@@ -87,6 +87,7 @@ class IncidentPilot:
                 enable_read_file=self.config.enable_read_file,
                 escalate_below=self.config.escalate_below,
                 show_reasoning=self.config.show_reasoning,
+                check_verdicts=self.config.check_verdicts,
             )
         except AgentUnavailable as exc:
             log.warning("agent unavailable, falling back to heuristic: %s", exc)
@@ -204,6 +205,7 @@ class IncidentPilot:
                 alert=alert, repo=repo, index=self.index, topology=topology,
                 candidates=candidates, lookback_hours=ranking.lookback_hours,
                 keywords=alert_keywords(alert), none_probability=ranking.none_probability,
+                considered=ranking.considered,
                 rank=lambda probe, hours, limit: self.rank(repo, probe, hours, limit, found, shipped, topology),
                 telemetry=self.telemetry if found else None, findings=found, shipped=shipped, now=now,
                 recall=(lambda query: self.recall(alert, query, incident_id)) if self.recall else None,

@@ -18,8 +18,9 @@ import time
 from typing import Any, Callable
 
 from ..models import Alert, CommitCandidate, Diagnosis, RunbookChunk, ToolCall
-from . import investigator
-from .prompts import SYSTEM_PROMPT, build_incident_prompt
+from . import checks, investigator
+from .prompts import (CHECKED_PROMPT, READING_TOOL, SECOND_READER_PROMPT, SYSTEM_PROMPT, build_incident_prompt,
+                      second_reader_prompt)
 from .tools import TERMINAL_TOOL, ToolContext, dispatch, tools_for
 
 log = logging.getLogger("incidentpilot.agent")
@@ -41,7 +42,8 @@ class AgentUnavailable(RuntimeError):
     """Raised when the Anthropic SDK or credentials are missing."""
 
 
-def _accumulate(usage: dict[str, int], response: Any) -> None:
+def _accumulate(usage: dict[str, int], response: Any, follows: bool = True) -> None:
+    """Add one response's tokens. `follows` is False for a request that starts a conversation."""
     src = getattr(response, "usage", None)
     if not src:
         return
@@ -56,7 +58,7 @@ def _accumulate(usage: dict[str, int], response: Any) -> None:
     # partial miss that a whole-run total would hide: something in the prefix changed,
     # or the conversation outgrew the 20-block lookback window.
     usage["requests"] = usage.get("requests", 0) + 1
-    if usage["requests"] > 1 and not getattr(src, "cache_read_input_tokens", 0):
+    if follows and usage["requests"] > 1 and not getattr(src, "cache_read_input_tokens", 0):
         usage["uncached_followups"] = usage.get("uncached_followups", 0) + 1
 
 
@@ -173,7 +175,7 @@ class DiagnosisAgent:
     def __init__(self, model: str, effort: str = "high", max_tokens: int = 16000,
                  max_turns: int = 14, client: Any = None, prefetch_diffs: int = 0,
                  enable_read_file: bool = False, escalate_below: float = 0.0,
-                 show_reasoning: bool = False):
+                 show_reasoning: bool = False, check_verdicts: bool = False):
         self.model = model
         self.effort = effort
         self.show_reasoning = show_reasoning
@@ -182,7 +184,8 @@ class DiagnosisAgent:
         self.prefetch_diffs = max(0, prefetch_diffs)
         self.escalate_below = escalate_below
         # Fixed for the agent's lifetime, so every request it sends shares one cache prefix.
-        self.tools = tools_for(enable_read_file)
+        self.check_verdicts = check_verdicts
+        self.tools = tools_for(enable_read_file, check_verdicts)
         self._use_fallbacks = model in FALLBACK_MODELS
         if client is not None:
             self.client = client
@@ -191,13 +194,14 @@ class DiagnosisAgent:
                 import anthropic
             except ImportError as exc:  # pragma: no cover - depends on install
                 raise AgentUnavailable("the `anthropic` package is not installed") from exc
-            self.client = anthropic.Anthropic()
+            # Waiting out a rate limit beats answering an incident without the model.
+            self.client = anthropic.Anthropic(max_retries=5)
 
     # ------------------------------------------------------------------ requests
 
     def _request_kwargs(self, messages: list[dict[str, Any]], system: str = SYSTEM_PROMPT,
                         tools: list[dict[str, Any]] | None = None,
-                        max_tokens: int | None = None) -> dict[str, Any]:
+                        max_tokens: int | None = None, cached: bool = True) -> dict[str, Any]:
         # Two cache breakpoints, each doing a different job:
         #
         # * On the system prompt: covers tools + system, which are identical for every
@@ -210,17 +214,15 @@ class DiagnosisAgent:
         thinking: dict[str, Any] = {"type": "adaptive"}
         if self.show_reasoning:
             thinking["display"] = "summarized"
+        # A request that nothing will follow is not worth writing to the cache.
+        cache: dict[str, Any] = {"cache_control": {"type": "ephemeral"}} if cached else {}
         return {
             "model": self.model,
             "max_tokens": max_tokens or self.max_tokens,
             "thinking": thinking,
             "output_config": {"effort": self.effort},
-            "cache_control": {"type": "ephemeral"},
-            "system": [{
-                "type": "text",
-                "text": system,
-                "cache_control": {"type": "ephemeral"},
-            }],
+            **cache,
+            "system": [{"type": "text", "text": system, **cache}],
             "tools": self.tools if tools is None else tools,
             "messages": messages,
         }
@@ -254,6 +256,23 @@ class DiagnosisAgent:
             )
         return verdict
 
+    def _read_again(self, ctx: ToolContext, diffs: dict[str, str],
+                    usage: dict[str, int]) -> dict[str, Any] | None:
+        """What a reader who has seen none of the investigation makes of the same diffs. None when
+        there is no usable answer, which must not cost the verdict it was meant to check."""
+        messages = [{"role": "user", "content": second_reader_prompt(ctx.alert, diffs)}]
+        try:
+            response = self._create(messages, system=SECOND_READER_PROMPT, tools=[READING_TOOL],
+                                    max_tokens=2 * self.max_tokens, cached=False)
+        except Exception as exc:
+            log.warning("the second reading failed (%s: %s)", type(exc).__name__, exc)
+            return None
+        _accumulate(usage, response, follows=False)
+        if getattr(response, "stop_reason", None) != "tool_use":
+            return None
+        return next((dict(b.input) for b in response.content
+                     if getattr(b, "type", None) == "tool_use" and isinstance(b.input, dict)), None)
+
     # ---------------------------------------------------------------------- loop
 
     def run(self, ctx: ToolContext, runbooks: list[RunbookChunk], impact: dict,
@@ -266,8 +285,12 @@ class DiagnosisAgent:
         # With telemetry it is a different investigation: other tools, another prompt, and a
         # verdict whose evidence is checked. Without, everything is as it was measured.
         full = ctx.telemetry is not None
+        checked = self.check_verdicts and not full
         setup: dict[str, Any] = {"system": investigator.INVESTIGATOR_PROMPT,
                                  "tools": investigator.INVESTIGATOR_TOOLS} if full else {}
+        if checked:
+            setup["system"] = CHECKED_PROMPT
+        trail = checks.Trail()
         shown: dict[str, str] = {"E0": investigator.in_words(ctx.findings)} if full and ctx.findings else {}
         handed_back = 0
 
@@ -286,8 +309,11 @@ class DiagnosisAgent:
         else:
             prefetched = {c.sha: dispatch("get_commit_diff", {"sha": c.sha}, ctx)
                           for c in ctx.candidates[: self.prefetch_diffs]}
+            for sha, diff in prefetched.items():
+                trail.saw("get_commit_diff", {"sha": sha}, diff, len(ctx.candidates))
             prompt = build_incident_prompt(ctx.alert, ctx.candidates, runbooks, impact,
-                                           topology_summary, prefetched=prefetched or None)
+                                           topology_summary, prefetched=prefetched or None,
+                                           considered=ctx.considered if checked else None)
         messages: list[dict[str, Any]] = [{"role": "user", "content": prompt}]
         transcript: list[ToolCall] = []
         usage: dict[str, int] = {}
@@ -338,18 +364,21 @@ class DiagnosisAgent:
             for block in tool_uses:
                 args = dict(block.input) if isinstance(block.input, dict) else json.loads(block.input)
                 if block.name == TERMINAL_TOOL:
+                    answer = None if full else _diagnosis_from_tool_input(args)
+                    wrong = investigator.problems(args, shown, ctx) if full else \
+                        checks.problems(answer, trail, ctx) if checked else []
+                    if wrong and handed_back < checks.RESUBMITS and turn < self.max_turns - 1:
+                        handed_back += 1
+                        emit({"type": "note", "turn": turn + 1, "text": "Verdict handed back: " + "; ".join(wrong)})
+                        results.append({"type": "tool_result", "tool_use_id": block.id, "is_error": True,
+                                        "content": "Not recorded. Fix these and submit again:\n- "
+                                                   + "\n- ".join(wrong)})
+                        continue
                     if full:
-                        wrong = investigator.problems(args, shown, ctx)
-                        if wrong and handed_back < investigator.RESUBMITS and turn < self.max_turns - 1:
-                            handed_back += 1
-                            emit({"type": "note", "turn": turn + 1, "text": "Verdict handed back: " + "; ".join(wrong)})
-                            results.append({"type": "tool_result", "tool_use_id": block.id, "is_error": True,
-                                            "content": "Not recorded. Fix these and submit again:\n- "
-                                                       + "\n- ".join(wrong)})
-                            continue
                         verdict = investigator.to_diagnosis(args, shown, ctx, wrong)
                     else:
-                        verdict = _diagnosis_from_tool_input(args)
+                        verdict = checks.unsettled(answer, "Not checked as it should be: " + "; ".join(wrong)) \
+                            if wrong else answer
                     transcript.append(ToolCall(
                         name=block.name, arguments=args,
                         result_preview="verdict recorded", duration_ms=0,
@@ -369,6 +398,8 @@ class DiagnosisAgent:
                 else:
                     output = dispatch(block.name, args, ctx)
                     failed = output.startswith(("tool error", "git error"))
+                    if not failed:
+                        trail.saw(block.name, args, output, len(ctx.candidates))
                 elapsed = int((time.perf_counter() - started) * 1000)
                 emit({"type": "tool_result", "step": step, "name": block.name, "args": args,
                       "output": output[:6000], "ms": elapsed})
@@ -380,6 +411,15 @@ class DiagnosisAgent:
                                 **({"is_error": True} if failed else {})})
 
             if verdict is not None:
+                if checked and not verdict.needs_human and trail.diffs:
+                    emit({"type": "note", "turn": turn + 1, "text": "Reading the same diffs again, without the answer."})
+                    diffs, started = checks.to_read_again(verdict, trail), time.perf_counter()
+                    reading = self._read_again(ctx, diffs, usage)
+                    verdict = checks.compare(verdict, reading, trail)
+                    transcript.append(ToolCall(
+                        name="second_reading", arguments={"commits": [sha[:10] for sha in diffs]},
+                        result_preview=json.dumps(reading)[:280],
+                        duration_ms=int((time.perf_counter() - started) * 1000)))
                 return self._apply_escalation_policy(verdict), transcript, usage
 
             messages.append({"role": "user", "content": results})

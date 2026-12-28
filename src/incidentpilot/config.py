@@ -61,6 +61,10 @@ class Config:
     enable_read_file: bool = _env_bool("INCIDENTPILOT_ENABLE_READ_FILE", False)
     # Force human review whenever the agent's own confidence is below this. 0 disables.
     escalate_below: float = _env_float("INCIDENTPILOT_ESCALATE_BELOW", 0.0)
+    # Without telemetry: hand back a verdict that rests on too few diffs or never looked past the
+    # shortlist, and have a second reader confirm one that is sure of itself. See agent/checks.py.
+    # Off until measured, because the published agent scores are without it.
+    check_verdicts: bool = _env_bool("INCIDENTPILOT_CHECK_VERDICTS", False)
     # Ask the API for readable summaries of the model's reasoning. Visibility only: the
     # model thinks, and is billed, the same either way. The demo turns it on.
     show_reasoning: bool = _env_bool("INCIDENTPILOT_SHOW_REASONING", False)

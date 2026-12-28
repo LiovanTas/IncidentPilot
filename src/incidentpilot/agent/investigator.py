@@ -24,10 +24,9 @@ from ..models import Alert, CommitCandidate, Diagnosis, RunbookChunk
 from ..redact import redact
 from ..traces import Dist, Span
 from .prompts import build_incident_prompt
-from .tools import READ_FILE_TOOL, TOOLS, ToolContext, dispatch
+from .tools import CHECKED_TOOLS, READ_FILE_TOOL, ToolContext, dispatch
 
 MAX_OUTPUT = 9000               # characters of one tool result
-RESUBMITS = 2                   # times a verdict that fails its checks is handed back
 
 CAUSES = ("code", "config", "flag", "infrastructure", "traffic", "dependency", "capacity", "unknown")
 
@@ -150,7 +149,7 @@ _SUBMIT: dict[str, Any] = {
     },
 }
 
-INVESTIGATOR_TOOLS = [*TELEMETRY_TOOLS, *TOOLS[:-1], READ_FILE_TOOL, _SUBMIT]
+INVESTIGATOR_TOOLS = [*TELEMETRY_TOOLS, *CHECKED_TOOLS[:-1], READ_FILE_TOOL, _SUBMIT]
 _TELEMETRY_NAMES = frozenset(t["name"] for t in TELEMETRY_TOOLS)
 # Written by this program or by the team, not by whoever sends traffic.
 _TRUSTED = frozenset({"get_service_topology", "estimate_user_impact", "search_runbooks"})
@@ -451,6 +450,8 @@ def problems(verdict: dict[str, Any], results: dict[str, str], ctx: ToolContext)
         try:
             full = ctx.repo._run("rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}").strip()
             ctx.repo._require_visible(full)
+            if not any(f"commit {full}" in text for text in results.values()):
+                out.append(f"commit {sha[:10]} is blamed without its diff having been read; use get_commit_diff")
         except GitError:
             out.append(f"commit {sha} does not exist as of this incident")
     if verdict["change_id"].strip():
@@ -493,7 +494,7 @@ def to_diagnosis(verdict: dict[str, Any], results: dict[str, str], ctx: ToolCont
     if left:
         d.needs_human = True
         d.confidence = min(d.confidence, 0.5)
-        d.reasoning += f" (Parts of this verdict could not be verified and were removed: {'; '.join(left)}.)"
+        d.reasoning += f" (Parts of this verdict could not be verified: {'; '.join(left)}.)"
     return d
 
 

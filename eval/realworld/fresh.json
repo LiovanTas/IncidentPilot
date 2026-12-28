@@ -1,0 +1,784 @@
+[
+  {
+    "incident_id": "RF-go-01",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "a41e37f56a4fc2523ac88a76bf54ba3e45dcf533",
+    "ground_truth_subject": "cmd/internal/notsha256: fix ppc64 build",
+    "revert_sha": "d24c65d8bfb24b7064d49ec49b418ef273dc17f2",
+    "hours_to_revert": 8.3,
+    "window_commits": 98,
+    "alert": {
+      "fingerprint": "go-d24c65d8bf",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "XXLOR is broken on 1.8, but XXLORQ is identical and still supported",
+      "description": "for using VR's in place of VSR arguments.\nThe following transformations are made\nXXLOR Vx, Vx, VSy -> XXLORQ VSx+32, VSx+32, VSy\nXXLOR VSx, VSx, Vy -> XXLORQ VSx, VSx, VSy+32\nXXLOR is broken on 1.8, but XXLORQ is identical and still supported",
+      "started_at": "2022-05-03T19:54:41Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-02",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "759eaa22adb0ab883959e4a36c19f2dfe77b5895",
+    "ground_truth_subject": "cmd/compile/internal/types2: remove most asX converters (cleanup)",
+    "revert_sha": "5e6475598c4c78fe5404ea273041552e65463a21",
+    "hours_to_revert": 1.9,
+    "window_commits": 56,
+    "alert": {
+      "fingerprint": "go-5e6475598c",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "lazy resolution APIs at this moment. And it consistently failed after",
+      "description": "Though the unified IR is not for go1.18, it's the only user of types2\nlazy resolution APIs at this moment. And it consistently failed after\nis the sign that the change was wrong somehow.",
+      "started_at": "2021-11-08T17:06:16Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-03",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "066c47ca5fac1c49f754029f1e61323f74f6d93d",
+    "ground_truth_subject": "cmd/compile: use cheaper implementation of oneBit",
+    "revert_sha": "925516309128f20bb11a38f3e5265f23360a28ba",
+    "hours_to_revert": 3.8,
+    "window_commits": 40,
+    "alert": {
+      "fingerprint": "go-9255163091",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "This appears to have broken a bunch of builders.",
+      "description": "This appears to have broken a bunch of builders.",
+      "started_at": "2020-04-21T03:28:59Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-04",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "7485050c0f55492c0fdfc41f7564f3da37a1a308",
+    "ground_truth_subject": "reflect: when Converting between float32s, don't lose signal NaNs",
+    "revert_sha": "0d6b317ee6f232191eadee7ec8c1d4fe98458752",
+    "hours_to_revert": 3.5,
+    "window_commits": 51,
+    "alert": {
+      "fingerprint": "go-0d6b317ee6",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "Breaking some builders (387, mips, mips64)",
+      "description": "Breaking some builders (387, mips, mips64)",
+      "started_at": "2020-02-25T05:22:21Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-05",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "8adc1e00aa1a92a85b9d6f3526419d49dd7859dd",
+    "ground_truth_subject": "cmd/link: skip symbol references when looking for missing symbols",
+    "revert_sha": "9d3d4461a5bca9f3df76873473eeccf5bc66fe4c",
+    "hours_to_revert": 51.8,
+    "window_commits": 18,
+    "alert": {
+      "fingerprint": "go-9d3d4461a5",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "The test added in this commit fails on several",
+      "description": "The test added in this commit fails on several",
+      "started_at": "2020-01-06T14:56:20Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-06",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "2da9c3e0f99b72cf8f3bdca01b57e7a68a546c5b",
+    "ground_truth_subject": "cmd/compile: improve errors for invalid conversions of consts",
+    "revert_sha": "e6ba19f9138dfaa981b281105fafabbf55250a18",
+    "hours_to_revert": 4.7,
+    "window_commits": 27,
+    "alert": {
+      "fingerprint": "go-e6ba19f913",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "while the new error messages are more informative,",
+      "description": "while the new error messages are more informative,\nthey're not strictly correct.",
+      "started_at": "2019-09-06T21:44:48Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-07",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "27b9571de800c05a41081ea80cd934e48e0a8f70",
+    "ground_truth_subject": "androidtest.bash: wait for device to be ready before using it",
+    "revert_sha": "f5aecc1d1dfab8ad3397915f13920825e2ce6701",
+    "hours_to_revert": 50.4,
+    "window_commits": 14,
+    "alert": {
+      "fingerprint": "go-f5aecc1d1d",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "broke the multi-device Android builder. And the wait logic is moving to the exec wrapper anyway.",
+      "description": "broke the multi-device Android builder. And the wait logic is moving to the exec wrapper anyway.",
+      "started_at": "2019-02-24T20:54:04Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-08",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "85143d355493c6bba994d49ed154b4df8b78874b",
+    "ground_truth_subject": "os: add support for long path names on unix RemoveAll",
+    "revert_sha": "0e0f7986241ad035ff5469d424a8c87bcb5b3873",
+    "hours_to_revert": 1.6,
+    "window_commits": 39,
+    "alert": {
+      "fingerprint": "go-0e0f798624",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "Breaking all Darwin and FreeBSD builds. Trybots did not pass for this.",
+      "description": "Breaking all Darwin and FreeBSD builds. Trybots did not pass for this.",
+      "started_at": "2018-10-30T15:54:49Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-09",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "d2170040617231a26ab0722d093ecb19e2ba8302",
+    "ground_truth_subject": "runtime: skip TestLldbPython when lldb is too old",
+    "revert_sha": "430b9cb92f1291f2bef3c99d21925b3204cead90",
+    "hours_to_revert": 27.6,
+    "window_commits": 63,
+    "alert": {
+      "fingerprint": "go-430b9cb92f",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "It broke all the darwin builders; it's also not",
+      "description": "It broke all the darwin builders; it's also not\nobvious how the weird darwin versions (900, 1000) relate to the > 3.9\nrequisite, so I'm not sure how to decide about skipping in a robust",
+      "started_at": "2018-10-05T21:24:04Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-10",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "067bb443af6b44cb026ab182a26d157dbd1b2dd6",
+    "ground_truth_subject": "compress: move benchmark text from src/testdata to src/compress/testdata",
+    "revert_sha": "43cd90701725278ff403c03e9304bbfc76f8bc0c",
+    "hours_to_revert": 69.6,
+    "window_commits": 10,
+    "alert": {
+      "fingerprint": "go-43cd907017",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "Failing Darwin-arm builds because that testing environment does not access testdata",
+      "description": "Failing Darwin-arm builds because that testing environment does not access testdata\nfrom sibling directories. A future change will likely be made to move this testdata\nout of src/testdata to create a solution that doesn't require the single-file directory.",
+      "started_at": "2018-10-01T15:16:21Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-11",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "1a27f048ad25f151d2a17ce7f2d73d0d2dbe94cf",
+    "ground_truth_subject": "cmd/compile: make OpAddr depend on VarDef in storeOrder",
+    "revert_sha": "d4d8237a5bfee5965382ee43da9e70417e9516af",
+    "hours_to_revert": 4.5,
+    "window_commits": 37,
+    "alert": {
+      "fingerprint": "go-d4d8237a5b",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "Broke the ssacheck and -N-l builders, and the -N-l fix looks like it will take some time and take a different route enti",
+      "description": "Broke the ssacheck and -N-l builders, and the -N-l fix looks like it will take some time and take a different route entirely.",
+      "started_at": "2018-06-29T18:48:48Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-12",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "bd83774593bca66cc899d5180c77680bc907fab8",
+    "ground_truth_subject": "cmd/link: separate virtual address layout from file layout",
+    "revert_sha": "a1b85ee754f84899b1bd7460c0a51630541dc3da",
+    "hours_to_revert": 21.3,
+    "window_commits": 50,
+    "alert": {
+      "fingerprint": "go-a1b85ee754",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "This broke ELF layout on arm, arm64, mips*, mips64*, ppc64*, and s390x.",
+      "description": "This broke ELF layout on arm, arm64, mips*, mips64*, ppc64*, and s390x.",
+      "started_at": "2018-06-13T16:55:32Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-13",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "1764609b8b245323210eab39c4b586291d3a45a5",
+    "ground_truth_subject": "internal/trace: change Less to make sorting events deterministice",
+    "revert_sha": "b0b0921220b2584eec8ee31b40b213d9f9322fce",
+    "hours_to_revert": 27.8,
+    "window_commits": 68,
+    "alert": {
+      "fingerprint": "go-b0b0921220",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "It breaks the dragonfly trybot, in which there are sometimes (non-deterministically) Events with the same timestamp that",
+      "description": "It breaks the dragonfly trybot, in which there are sometimes (non-deterministically) Events with the same timestamp that have to occur in a specific order.",
+      "started_at": "2018-05-24T17:03:21Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-14",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "76e92d1c9e2943de7093af14d58663fa2993e608",
+    "ground_truth_subject": "runtime: use fixed TLS offsets on darwin/amd64 and darwin/386",
+    "revert_sha": "8bb8eaff626796908938e7f0da102dc51a265237",
+    "hours_to_revert": 4.2,
+    "window_commits": 34,
+    "alert": {
+      "fingerprint": "go-8bb8eaff62",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "Seems to have broken the darwin/386 builder, the toolchain is barfing on the new inline assembly.",
+      "description": "Seems to have broken the darwin/386 builder, the toolchain is barfing on the new inline assembly.",
+      "started_at": "2018-04-10T17:40:19Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-15",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "080187f4f72bd6594e3c2efc35cf51bf61378552",
+    "ground_truth_subject": "cmd/compile: implement CMOV on amd64",
+    "revert_sha": "644d14ea0f3d99863a033f66543ce0346bf20831",
+    "hours_to_revert": 51.3,
+    "window_commits": 35,
+    "alert": {
+      "fingerprint": "go-644d14ea0f",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "It broke build of golang.org/x/exp/shiny/iconvg",
+      "description": "It broke build of golang.org/x/exp/shiny/iconvg\nSee issue 24395 for details",
+      "started_at": "2018-03-14T20:21:23Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-16",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "dcac984b97470c4f047f0d3d87b0af40f5246ed2",
+    "ground_truth_subject": "cmd/compile: cleanup nodpc and nodfp",
+    "revert_sha": "b55eedd1737cd10a51818436e2f0a048d546297c",
+    "hours_to_revert": 3.0,
+    "window_commits": 61,
+    "alert": {
+      "fingerprint": "go-b55eedd173",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "broke LR architectures (arm64, ppc64, s390x)",
+      "description": "broke LR architectures (arm64, ppc64, s390x)",
+      "started_at": "2018-03-08T20:23:01Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-17",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "7365fac2dbd01960268ee051ed03d961258d4ef4",
+    "ground_truth_subject": "runtime: use bytes.IndexByte in findnull",
+    "revert_sha": "1fadbc1a76b2d9a11453ef4e21b77c353493ac2c",
+    "hours_to_revert": 1.8,
+    "window_commits": 61,
+    "alert": {
+      "fingerprint": "go-1fadbc1a76",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "breaks the build on some architectures, reading unmapped pages?",
+      "description": "breaks the build on some architectures, reading unmapped pages?",
+      "started_at": "2018-03-01T21:22:51Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-18",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "a631daba5fe9d91ebdddd4148e8af82e07c1ae3e",
+    "ground_truth_subject": "os: remove skipped test on netbsd",
+    "revert_sha": "8064f82a158e4416e9f32ed7017642ace4280b4f",
+    "hours_to_revert": 2.3,
+    "window_commits": 41,
+    "alert": {
+      "fingerprint": "go-8064f82a15",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "I was wrong. It still fails on the builders.",
+      "description": "I was wrong. It still fails on the builders.\nI don't know what's different about my VMWare VM, but on GCE it fails.",
+      "started_at": "2017-11-30T02:32:05Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-19",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "f0b36269041eff3b8bbdd18e2ff41b06557235d1",
+    "ground_truth_subject": "cmd/compile: discard duplicate inline method bodies",
+    "revert_sha": "f612cd704a260cf362e5b6307b7ace4eb83f5f56",
+    "hours_to_revert": 3.6,
+    "window_commits": 42,
+    "alert": {
+      "fingerprint": "go-f612cd704a",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "this change caused the runtime tests on all linux/amd64 and linux/386 builders to timeout",
+      "description": "this change caused the runtime tests on all linux/amd64 and linux/386 builders to timeout",
+      "started_at": "2017-08-10T00:35:28Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-20",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "c8b889cc4824f4dbd64a51a3f7b5b6dce4b87ed2",
+    "ground_truth_subject": "cmd/compile: output DWARF lexical blocks for local variables",
+    "revert_sha": "3cf1ce40bde952c0ca0ac2af7737bfae5841f0c4",
+    "hours_to_revert": 1.6,
+    "window_commits": 43,
+    "alert": {
+      "fingerprint": "go-3cf1ce40bd",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "broke noopt build, compiler performance regression, new Curfn uses",
+      "description": "broke noopt build, compiler performance regression, new Curfn uses\nLet's fix those and then try this again.",
+      "started_at": "2017-04-07T18:52:26Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-21",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "041ecb697f0e867a2bb0bf219cc2fd5f77057c2e",
+    "ground_truth_subject": "cmd/compile: automatically handle commuting ops in rewrite rules",
+    "revert_sha": "68da265c8e6b32753fb5788716953bac16b374c0",
+    "hours_to_revert": 1.7,
+    "window_commits": 38,
+    "alert": {
+      "fingerprint": "go-68da265c8e",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "I have a guess why the S390x is failing. No clue on the 386 yet.",
+      "description": "Not working on S390x and some 386 archs.\nI have a guess why the S390x is failing. No clue on the 386 yet.",
+      "started_at": "2017-03-29T17:06:44Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-22",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "b744a11a966ad3999c190fea9909ec8df0570b87",
+    "ground_truth_subject": "go/types: enforce Check path restrictions via panics",
+    "revert_sha": "d83af90a894cc6edaed97cea0edac62dfe8ba69a",
+    "hours_to_revert": 3.4,
+    "window_commits": 47,
+    "alert": {
+      "fingerprint": "go-d83af90a89",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "Broke trybots. (misc-vetall builder is busted)",
+      "description": "Broke trybots. (misc-vetall builder is busted)",
+      "started_at": "2017-03-17T22:53:27Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-23",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "4e0c7c3f61475116c4ae8d11ef796819d9c404f0",
+    "ground_truth_subject": "cmd/compile: de-virtualize interface calls",
+    "revert_sha": "b59a405656bbd79aefe3620553bee771628f9209",
+    "hours_to_revert": 2.8,
+    "window_commits": 21,
+    "alert": {
+      "fingerprint": "go-b59a405656",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "The presence-of-optimization test program is fragile, breaks under noopt, and might break if the Go libraries are tweake",
+      "description": "The presence-of-optimization test program is fragile, breaks under noopt, and might break if the Go libraries are tweaked. It needs to be (re)written without reference to other packages.",
+      "started_at": "2017-03-13T20:15:32Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-24",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "794fb71d9c1018c4beae1657baca5229e6a02ad0",
+    "ground_truth_subject": "text/template: efficient reporting of line numbers",
+    "revert_sha": "b83350a2e05d63eaae8da9ff4f957ab44e4cb9d9",
+    "hours_to_revert": 3.7,
+    "window_commits": 27,
+    "alert": {
+      "fingerprint": "go-b83350a2e0",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "submitted without TryBots and it broke all three race builders.",
+      "description": "submitted without TryBots and it broke all three race builders.",
+      "started_at": "2016-11-14T21:23:24Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-25",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "c6185aa63217c84a1a73c578c155e7d4dec6cec8",
+    "ground_truth_subject": "crypto/tls: add CloseWrite method to Conn",
+    "revert_sha": "d1bfa3c68d11c861f3e3629e525b2515aa1ef68f",
+    "hours_to_revert": 7.1,
+    "window_commits": 51,
+    "alert": {
+      "fingerprint": "go-d1bfa3c68d",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "commit seems to be causing flaky failures on the builders. See",
+      "description": "commit seems to be causing flaky failures on the builders. See\ndiscussion on the original thread",
+      "started_at": "2016-10-17T20:33:09Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-26",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "59320c396e6448132a52cb5a5d96491eee1e0ad8",
+    "ground_truth_subject": "net/http: improve performance for parsePostForm",
+    "revert_sha": "f6b4c88941f88380caf59a050c1e9805664aa2fa",
+    "hours_to_revert": 25.7,
+    "window_commits": 67,
+    "alert": {
+      "fingerprint": "go-f6b4c88941",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "This CL was causing failures on a large regression test that we run",
+      "description": "This CL was causing failures on a large regression test that we run\nwithin Google. The issues arises from two bugs in the CL\nThe CL dropped support for ';' as a delimiter (see\nThe handling of an empty string caused an empty record to be added when\nno record was added (see for my attempted fix)\nThe logic being added is essentially a variation of url.ParseQuery,\nbut altered to accept an io.Reader instead of a string.\nSince it is duplicated (but modified) logic, there needs to be good\nfrom url.ParseQuery. Fixing the above issues and adding the associated\nregression tests leads to >100 lines of codes.\nFor a 4% reduction in CPU time, I think this complexity and duplicated\nlogic is not worth the effort.",
+      "started_at": "2016-10-05T20:48:27Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-27",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "7af2ce3f159760033c903b3730bfb5995b4edd40",
+    "ground_truth_subject": "cmd/build: reject non-existant directories in ImportDir",
+    "revert_sha": "2cc0f2209653f9f6931e0c3a1fb63e581a0fe87f",
+    "hours_to_revert": 21.1,
+    "window_commits": 37,
+    "alert": {
+      "fingerprint": "go-2cc0f22096",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "The commit had a wrong prefix in the description line, probably",
+      "description": "The commit had a wrong prefix in the description line, probably\nmisreconginized something. As a result it broke golang.org/x/tools/godoc\nand golang.org/x/tools/cmd/godoc like the following\nFAIL golang.org/x/tools/cmd/godoc 36.428s\nFAIL golang.org/x/tools/godoc 0.068s",
+      "started_at": "2016-05-13T16:30:23Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-28",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "3b02c5b1b66df9cdb23d5a3243bb37b2c312ea1b",
+    "ground_truth_subject": "runtime: merge lfstack{Pack,Unpack} into one file",
+    "revert_sha": "9cc9e95b288648d796d92f0b92cb713b35f20062",
+    "hours_to_revert": 4.8,
+    "window_commits": 88,
+    "alert": {
+      "fingerprint": "go-9cc9e95b28",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "This broke solaris, which apparently does use the upper 17 bits of the address space.",
+      "description": "This broke solaris, which apparently does use the upper 17 bits of the address space.",
+      "started_at": "2016-04-07T13:05:24Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-29",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "3e9f0636709de7cd86a08785f2e64487580bf5ea",
+    "ground_truth_subject": "cmd/go: allow omitted user name in git ssh repo syntax",
+    "revert_sha": "9f0055a232384453c07aff702fcbe15820140d50",
+    "hours_to_revert": 3.4,
+    "window_commits": 87,
+    "alert": {
+      "fingerprint": "go-9f0055a232",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "but I don't need the fix myself.",
+      "description": "This caused .\nI was trying to be helpful by fixing ,\nbut I don't need the fix myself.\nWill leave for someone with more motivation.",
+      "started_at": "2015-12-17T19:25:42Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-30",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "bc1f9d20b40998b87c9a5f56f2b22595de65c2d4",
+    "ground_truth_subject": "cmd/go: use shallow clones for new git checkouts",
+    "revert_sha": "b619d5573e4ed02780018cad845a941f2a1c374e",
+    "hours_to_revert": 27.0,
+    "window_commits": 76,
+    "alert": {
+      "fingerprint": "go-b619d5573e",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "The current go-get strategy doesn't support cases that servers",
+      "description": "The current go-get strategy doesn't support cases that servers\ncannot handle shallow clients.\nAlso, `go get -u` is broken and is not compatible with already\ngo-getted unshallow repos.",
+      "started_at": "2015-11-12T16:27:32Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-31",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "0a3c991fd330276f6876c401541dcbacbb860985",
+    "ground_truth_subject": "cmd/internal/obj: fix pc/sp information for prologue",
+    "revert_sha": "08dbd8ae6d16ed9eaaca241024a4f92fd2184e2c",
+    "hours_to_revert": 19.3,
+    "window_commits": 77,
+    "alert": {
+      "fingerprint": "go-08dbd8ae6d",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "This seems to have broken arm64 in a mysterious way. Will try again later.",
+      "description": "This seems to have broken arm64 in a mysterious way. Will try again later.",
+      "started_at": "2015-07-15T22:28:42Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-32",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "c26fc88d56ee4f93c98fc8923fe256121e6199cf",
+    "ground_truth_subject": "runtime/pprof: write heap statistics to heap profile always",
+    "revert_sha": "7bebccb9725977e7730f0ff11db8c6641902d0b3",
+    "hours_to_revert": 45.8,
+    "window_commits": 75,
+    "alert": {
+      "fingerprint": "go-7bebccb972",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "This broke pprof. See the comments at 9491.",
+      "description": "This broke pprof. See the comments at 9491.",
+      "started_at": "2015-05-01T14:56:20Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-33",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "9fa9f966e99eb514f9b6f61821f83d5f9178a4a2",
+    "ground_truth_subject": "misc/cgo/testso: add test for fixed issue 4339",
+    "revert_sha": "f8bcebe47cfbb2fc442fee7d2aafe9cd5ffebd11",
+    "hours_to_revert": 5.4,
+    "window_commits": 24,
+    "alert": {
+      "fingerprint": "go-f8bcebe47c",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "The change has broken darwin and netbsd builders. It needs to be tested properly.",
+      "description": "The change has broken darwin and netbsd builders. It needs to be tested properly.",
+      "started_at": "2015-04-07T10:50:28Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  },
+  {
+    "incident_id": "RF-go-34",
+    "repo": "go",
+    "repo_url": "https://github.com/golang/go.git",
+    "ground_truth_sha": "87a0d395c3d454c6efa560c406b5b3d8ad71c8f6",
+    "ground_truth_subject": "os: set TMPDIR on darwin/arm",
+    "revert_sha": "2adc3bd6ef84aa8b3d730f5d0d96a30427f2ecc2",
+    "hours_to_revert": 1.6,
+    "window_commits": 74,
+    "alert": {
+      "fingerprint": "go-2adc3bd6ef",
+      "source": "generic",
+      "service": "go",
+      "severity": "sev2",
+      "title": "No actual bug in this CL AFAIK, but I'll fix the other bug later and then roll this forward.",
+      "description": "Looks like introducing file_darwin_arm.go is confusing something in the API checker (probably go/types) into ignoring file.go, so the O_SYNC symbol is being lost.\nNo actual bug in this CL AFAIK, but I'll fix the other bug later and then roll this forward.",
+      "started_at": "2015-02-28T01:40:03Z",
+      "labels": {
+        "repo": "go"
+      },
+      "metrics": {}
+    }
+  }
+]

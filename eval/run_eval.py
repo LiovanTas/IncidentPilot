@@ -1,16 +1,19 @@
 """Replay incidents and score root-cause accuracy.
 
-Three suites, reported separately so a saturated one cannot mask a hard one:
+Four suites, reported separately so a saturated one cannot mask a hard one:
 
   synthetic  20 scripted incidents in a synthetic monorepo, one guilty commit each
   negatives  8 alerts with NO guilty commit -- the right answer is to name nothing
   realworld  regressions mined from revert commits in grafana, moby and prometheus
+  fresh      older golang/go reverts, kept unread to compare two versions of the agent on
 
-Two arms:
+Three arms:
 
   heuristic -- the correlation ranker alone, no model calls. Free, deterministic, and
                the control the agent has to beat.
   agent     -- the full Claude tool-use loop on top of the same ranker.
+  checked   -- the same with its verdicts checked. `--mode compare` runs it beside `agent` and
+               applies the rule in checked.py.
 
 Scored metrics:
 
@@ -26,28 +29,37 @@ they bound what the agent can possibly get right. The headline number is top1.
     py -3.13 eval/run_eval.py --mode both --limit 5
     py -3.13 eval/run_eval.py --mode agent --suite realworld
     py -3.13 eval/run_eval.py --mode agent --suite all
+    py -3.13 eval/run_eval.py --mode compare --suite fresh --jobs 3
+
+A run that stops halfway picks up where it left off when the same command is given again.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 # Point the whole system at the fixture corpus before anything reads config.
 os.environ.setdefault("INCIDENTPILOT_REPO", str(ROOT / "eval" / "fixtures" / "repo"))
 os.environ.setdefault("INCIDENTPILOT_INDEX", str(ROOT / "data" / "runbooks.db"))
 os.environ.setdefault("INCIDENTPILOT_OUT", str(ROOT / "eval" / "results" / "reports"))
 
+import checked  # noqa: E402
 from incidentpilot.config import load_config, load_env_file  # noqa: E402
 from incidentpilot.ingest import normalize  # noqa: E402
 from incidentpilot.pipeline import AgentConfigError, IncidentPilot  # noqa: E402
@@ -61,11 +73,15 @@ SUITES = {
     "synthetic": INCIDENTS_JSON,
     "negatives": ROOT / "eval" / "negatives.json",
     "realworld": ROOT / "eval" / "realworld" / "incidents.json",
+    "fresh": ROOT / "eval" / "realworld" / "fresh.json",
 }
+# Good for one comparison, so it has to be asked for by name.
+NOT_IN_ALL = {"fresh"}
 SUITE_BUILDERS = {
     "synthetic": "py -3.13 eval/build_fixture_repo.py",
     "negatives": "py -3.13 eval/make_negatives.py",
     "realworld": "py -3.13 eval/realworld/build.py",
+    "fresh": "py -3.13 eval/realworld/build.py --fresh",
 }
 SUITE_INTRO = {
     "synthetic": (
@@ -93,6 +109,12 @@ SUITE_INTRO = {
         "hard test. Many of these reverts were for broken builds or features rather than "
         "production outages, so read the alerts as bug reports. See "
         "`eval/realworld/FUNNEL.md` for how every incident was selected."
+    ),
+    "fresh": (
+        "{n} regressions from golang/go that developers later reverted, older than the ones in the "
+        "`realworld` suite and chosen by the same rules and two more. Nobody had read them, and no agent had "
+        "answered them, when both versions of the agent and the rule for choosing between them were "
+        "fixed. See `eval/realworld/FRESH.md`."
     ),
 }
 
@@ -158,6 +180,9 @@ def score_one(record: dict, pilot: IncidentPilot, use_agent: bool) -> dict:
         "seconds": round(elapsed, 2),
         "usage": result.usage,
         "root_cause": result.diagnosis.root_cause,
+        "reasoning": getattr(result.diagnosis, "reasoning", ""),
+        "steps": [{"tool": c.name, "arguments": c.arguments, "result": c.result_preview} for c in result.tool_calls
+                  if c.name != "submit_diagnosis"],
     }
 
 
@@ -272,6 +297,7 @@ def calibration(rows: list[dict]) -> dict:
 ARM_LABEL = {
     "heuristic": "Correlation ranker only (no AI model)",
     "agent": "Full agent (Claude reads the diffs)",
+    "checked": "Full agent, its verdicts checked",
 }
 
 
@@ -373,7 +399,7 @@ def _arm_narrative(arm: str, summary: dict, cal: dict, rows: list[dict]) -> list
     out = [f"## {ARM_LABEL.get(arm, arm)}", ""]
 
     # An agent arm whose verdicts came from the fallback ranker is not an agent result.
-    degraded = n - summary["verdict_sources"].get("agent", 0) if arm == "agent" else 0
+    degraded = n - summary["verdict_sources"].get("agent", 0) if arm != "heuristic" else 0
     if degraded:
         out.append(f"> ⚠️ **These numbers are not an agent result.** {degraded} of {n} verdicts "
                    f"came from the fallback correlation ranker because the agent errored. "
@@ -451,7 +477,7 @@ def _arm_narrative(arm: str, summary: dict, cal: dict, rows: list[dict]) -> list
     else:
         cost_text = ", at no API cost."
     out.append(f"- Typical time to an answer: {summary['mean_seconds']}s{cost_text}")
-    if arm == "agent" and caching_problem(summary):
+    if arm != "heuristic" and caching_problem(summary):
         out.append(f"- **Warning:** {caching_problem(summary)}")
     out.append("")
     return out
@@ -479,6 +505,11 @@ def render_markdown(report: dict) -> str:
             lines.append(f"- **{ARM_LABEL.get(arm, arm)}** — right {summary['top1']} of "
                          f"{summary['n']} times, {summary['mean_seconds']}s per incident.")
         lines.append("")
+
+    if report.get("decision"):
+        lines += ["## Should the checks be on by default?", "",
+                  f"**{'Yes' if report['decision']['adopt'] else 'No'}**, by the rule in `eval/checked.py`, which was "
+                  "written before either had run:", "", *(f"- {line}" for line in report["decision"]["why"]), ""]
 
     for arm, summary in arms.items():
         lines += _arm_narrative(arm, summary, report["calibration"].get(arm, {}),
@@ -538,10 +569,12 @@ def render_markdown(report: dict) -> str:
 
 def _pilot_factory(config) -> Callable[[dict], IncidentPilot]:
     """Synthetic and negative records share the fixture repo; each real-world record lives
-    in its own clone, with no service map and no relevant runbooks to inject."""
-    pilots: dict[str, IncidentPilot] = {}
+    in its own clone, with no service map and no relevant runbooks to inject. Each thread gets its
+    own pilots, because the runbook index is a SQLite connection."""
+    mine = threading.local()
 
     def pilot_for(record: dict) -> IncidentPilot:
+        pilots: dict[str, IncidentPilot] = mine.__dict__.setdefault("pilots", {})
         key = record.get("repo") or "fixture"
         if key not in pilots:
             if key == "fixture":
@@ -561,18 +594,57 @@ def _overrides(config) -> dict:
     """The fields a caller may have overridden, carried into per-repo configs."""
     return {"model": config.model, "effort": config.effort,
             "prefetch_diffs": config.prefetch_diffs, "enable_read_file": config.enable_read_file,
-            "escalate_below": config.escalate_below, "ranker": config.ranker}
+            "escalate_below": config.escalate_below, "ranker": config.ranker,
+            "check_verdicts": config.check_verdicts}
 
 
-def run_suite(suite: str, records: list[dict], arms: list[str], config, quiet: bool) -> dict | int:
-    pilot_for = _pilot_factory(config)
+class Unfinished:
+    """Rows that were paid for, kept until the run is complete, so that stopping halfway costs nothing.
+    Rows from other code, another configuration or other incidents are not picked up, and neither are
+    ones the model did not answer."""
+
+    def __init__(self, suite: str, records: list[dict], config):
+        digest = hashlib.sha256(json.dumps([records, {**_overrides(config), "check_verdicts": None}]).encode())
+        for path in sorted((ROOT / "src" / "incidentpilot").rglob("*.py")):
+            digest.update(path.read_bytes())
+        self.key, self.path = digest.hexdigest(), RESULTS_DIR / f"unfinished-{suite}.jsonl"
+        self.rows: dict[tuple[str, str], dict] = {}
+        self._lock = threading.Lock()
+        if self.path.exists():
+            for saved in map(json.loads, self.path.read_text(encoding="utf-8").splitlines()):
+                if saved["key"] == self.key:
+                    self.rows[saved["arm"], saved["row"]["incident_id"]] = saved["row"]
+
+    def add(self, arm: str, row: dict) -> None:
+        if row["source"] == "agent":
+            with self._lock, self.path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"key": self.key, "arm": arm, "row": row}) + "\n")
+
+
+def run_suite(suite: str, records: list[dict], arms: list[str], config, quiet: bool, jobs: int = 1) -> dict | int:
+    comparing = "checked" in arms
+    pilots = {arm: _pilot_factory(replace(config, check_verdicts=arm == "checked") if comparing else config)
+              for arm in arms}
+    unfinished = Unfinished(suite, records, config)
+    if unfinished.rows:
+        print(f"[{suite}] picking up {len(unfinished.rows)} answers from a run that did not finish")
     rows: dict[str, list[dict]] = {}
     for arm in arms:
+        def answer(record: dict, arm: str = arm) -> dict:
+            row = unfinished.rows.get((arm, record["incident_id"]))
+            if row is None:
+                row = score_one(record, pilots[arm](record), use_agent=arm != "heuristic")
+                unfinished.add(arm, row)
+            return row
+
         rows[arm] = []
-        for record in records:
+        pool = ThreadPoolExecutor(max(1, jobs))
+        waiting = [pool.submit(answer, record) for record in records]
+        for future in waiting:
             try:
-                row = score_one(record, pilot_for(record), use_agent=(arm == "agent"))
+                row = future.result()
             except AgentConfigError as exc:
+                pool.shutdown(cancel_futures=True)
                 print(f"\nThe agent could not run, so there is nothing to score.\n\n  {exc}\n",
                       file=sys.stderr)
                 if "authentication" in str(exc).lower() or "401" in str(exc):
@@ -589,22 +661,29 @@ def run_suite(suite: str, records: list[dict], arms: list[str], config, quiet: b
                 print(f"[{suite}/{arm}] {row['incident_id']} {mark} "
                       f"truth={row['truth_sha'] or '(none)'} verdict={row['verdict_sha'] or '-'} "
                       f"rank={row['truth_rank']} conf={row['confidence']:.2f} "
-                      f"tools={row['tool_calls']} {row['seconds']}s")
+                      f"tools={row['tool_calls']} {row['seconds']}s", flush=True)
+        pool.shutdown()
 
-    if suite == "realworld":
+    if suite in ("realworld", "fresh"):
         commits = "real-world"
     else:
         commits = subprocess.run(
             ["git", "-C", str(config.repo_path), "rev-list", "--count", "HEAD"],
             capture_output=True, text=True,
         ).stdout.strip()
-    any_pilot = pilot_for(records[0])
+    any_pilot = pilots[arms[0]](records[0])
+    decision = {}
+    if comparing:
+        adopt, why = checked.judge(rows["agent"], rows["checked"])
+        decision = {"decision": {"adopt": adopt, "why": why}}
+    unfinished.path.unlink(missing_ok=True)
     return {
+        **decision,
         "suite": suite,
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "n_incidents": len(records),
         "repo_commits": commits,
-        "model": config.model if "agent" in arms else "n/a (heuristic only)",
+        "model": config.model if set(arms) - {"heuristic"} else "n/a (heuristic only)",
         "effort": config.effort,
         "ranker": config.ranker,
         "embedder": any_pilot.index.embedder.name,
@@ -618,16 +697,17 @@ def run_suite(suite: str, records: list[dict], arms: list[str], config, quiet: b
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--mode", choices=["heuristic", "agent", "both"], default="heuristic")
+    parser.add_argument("--mode", choices=["heuristic", "agent", "both", "compare"], default="heuristic")
     parser.add_argument("--suite", choices=[*SUITES, "all"], default="synthetic")
     parser.add_argument("--limit", type=int, help="only run the first N incidents of each suite")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--jobs", type=int, default=1, help="incidents to work on at once")
     parser.add_argument("--ranker", choices=["adaptive", "static"],
                         help="which correlation ranker to use (default: the configured one)")
     args = parser.parse_args()
     load_env_file()
 
-    suites = list(SUITES) if args.suite == "all" else [args.suite]
+    suites = [s for s in SUITES if s not in NOT_IN_ALL] if args.suite == "all" else [args.suite]
     for suite in suites:
         if not SUITES[suite].exists():
             print(f"no {SUITES[suite].relative_to(ROOT)} -- build it with: {SUITE_BUILDERS[suite]}",
@@ -635,12 +715,11 @@ def main() -> int:
             return 1
 
     config = load_config(**({"ranker": args.ranker} if args.ranker else {}))
-    arms = ["heuristic"] if args.mode == "heuristic" else (
-        ["agent"] if args.mode == "agent" else ["heuristic", "agent"]
-    )
+    arms = {"heuristic": ["heuristic"], "agent": ["agent"], "both": ["heuristic", "agent"],
+            "compare": ["agent", "checked"]}[args.mode]
     if "agent" in arms and not config.has_anthropic_key:
         print("ANTHROPIC_API_KEY is not set - the agent arm cannot run.", file=sys.stderr)
-        if args.mode == "agent":
+        if args.mode != "both":
             return 1
         arms = ["heuristic"]
 
@@ -651,7 +730,7 @@ def main() -> int:
         records = json.loads(SUITES[suite].read_text(encoding="utf-8"))
         if args.limit:
             records = records[: args.limit]
-        report = run_suite(suite, records, arms, config, args.quiet)
+        report = run_suite(suite, records, arms, config, args.quiet, args.jobs)
         if isinstance(report, int):
             return report
 
@@ -672,12 +751,16 @@ def main() -> int:
             print(f"{suite:10s} {arm:10s} top-1 {s['top1']}/{s['n']} ({s['top1_pct']}%)  "
                   f"{retrieval}{negatives}cost {_money(s['estimated_cost_usd'])}"
                   + (f"  cache hits {s['cache_hit_rate']:.0%}" if s.get("cache_hit_rate") is not None else ""))
-            if arm == "agent" and caching_problem(s):
+            if arm != "heuristic" and caching_problem(s):
                 print(f"{'':21s} WARNING: {caching_problem(s)}")
-            degraded = s["n"] - s["verdict_sources"].get("agent", 0) if arm == "agent" else 0
+            degraded = s["n"] - s["verdict_sources"].get("agent", 0) if arm != "heuristic" else 0
             if degraded:
                 print(f"{'':21s} NOT AN AGENT RESULT: {degraded}/{s['n']} verdicts came from the "
                       f"fallback ranker after agent errors. Do not quote this number.")
+
+        if report.get("decision"):
+            print(f"\nTurn the checks on by default? {'YES' if report['decision']['adopt'] else 'NO'} (eval/checked.py)")
+            print("\n".join(f"  {line}" for line in report["decision"]["why"]))
 
     (RESULTS_DIR / "latest.md").write_text("\n\n---\n\n".join(rendered), encoding="utf-8")
     print(f"\nwrote {RESULTS_DIR / 'latest.md'}")

@@ -22,7 +22,7 @@ install on hosts, and one process handles one team's traffic (see *Limits*).
   metrics ─┐                   detector ─▶ one incident ─┐
   logs ────┼─▶ SQLite store ─▶ what changed since then   │
   traces ──┤                   which service broke       ├─▶ Claude: hypotheses,  ─▶ Slack brief, report
-  deploys, │                   which deploy made it worse│   tested with 16 tools,   PagerDuty
+  deploys, │                   which deploy made it worse│   tested with 17 tools,   PagerDuty
   flags ───┘                   which commits it carried  │   verdict checked         postmortem draft
   alerts ──────────────────────────────────────────────▶─┘   against its sources     revert PR (if approved)
 ```
@@ -132,7 +132,17 @@ Without telemetry it has seven tools: `get_commit_diff`, `search_runbooks`, `lis
 `get_file_history`, `get_service_topology`, `estimate_user_impact` and `submit_diagnosis`. This is the
 agent the numbers under *The eval* are for.
 
-With telemetry it becomes an investigator, with nine more:
+With `INCIDENTPILOT_CHECK_VERDICTS=1` that agent also gets `search_commits`, over everything that landed
+and not only the shortlist, and its verdicts have to be earned (`agent/checks.py`). On real reverts its
+confident mistakes had mostly rested on a single diff, and it rarely looked past the shortlist. So one that
+blames a commit it did not read, rests on fewer than five diffs, or gives up without searching the window is
+handed back, twice at most. One that is sure of itself then goes to a second reader, who gets the same diffs
+in no particular order and is not told the answer, the ranking or that anybody has looked before. If that
+reader does not land on the same commit, the verdict goes out as a lead for a person to check, with both
+views in it. **This is off by default because it has not been measured yet**: the comparison and the rule
+for switching it on are in `eval/checked.py`, written before either version has run on the incidents it uses.
+
+With telemetry it becomes an investigator, with `search_commits` and nine more:
 
 | Tool | Purpose |
 | --- | --- |
@@ -145,9 +155,10 @@ With telemetry it becomes an investigator, with nine more:
 
 Its verdict lists every hypothesis with what supported or refuted it, can name any kind of cause, and
 can be inconclusive. **It is checked before it is accepted.** Every claim has to quote a tool result,
-and the quote has to be there; commits and changes have to exist and come before the trouble. A
-verdict that fails is handed back twice, and after that the parts that could not be verified are
-removed, the confidence is capped and a person is asked to look.
+and the quote has to be there; commits and changes have to exist and come before the trouble, and a
+commit's diff has to have been read before it is blamed. A verdict that fails is handed back twice, and
+after that quotes and changes that could not be verified are removed, the confidence is capped and a
+person is asked to look.
 
 Telemetry is untrusted: anyone who can send your application a request can write in its logs. All of
 it reaches the model as quoted data, with secrets removed. The agent has no tool with any effect, and
@@ -315,7 +326,7 @@ everything up front, handy for a screen share:
 
 ## The eval
 
-Four suites, scored and reported separately so an easy one can never mask a hard one.
+Five suites, scored and reported separately so an easy one can never mask a hard one.
 
 | Suite | What it is | Right answer |
 | --- | --- | --- |
@@ -323,11 +334,13 @@ Four suites, scored and reported separately so an easy one can never mask a hard
 | `synthetic` | 20 scripted outages in a synthetic monorepo | the one guilty commit |
 | `negatives` | 8 alerts where no commit is to blame | **name no commit** |
 | `realworld` | 15 regressions mined from revert commits in golang/go, moby, prometheus and grafana | the commit its developers reverted |
+| `fresh` | 34 older golang/go regressions, kept unread to compare two versions of the agent once. Not run yet | the same |
 
 ```bash
 python eval/run_eval.py --mode heuristic --suite all     # free, deterministic control arm
 python eval/run_eval.py --mode agent --suite realworld   # needs an API key
 python eval/run_eval.py --mode both --suite negatives
+python eval/run_eval.py --mode compare --suite fresh --jobs 3    # the agent, with and without checks
 ```
 
 Every replay is pinned to the moment the alert fired: the agent sees the repository as it
@@ -386,6 +399,12 @@ restate the change. golang/go contributes 10 of the 15, because Gerrit's revert 
 records a "Reason for revert:"; etcd, containerd and consul contribute none. That skews the
 suite towards build and compiler regressions, so read it as *regression attribution in real
 codebases*, not as replayed production incidents.
+
+The 15 have now been read closely, against the agent's answers, so they cannot judge changes made because of
+them. `build.py --fresh` makes a second set from the golang/go reverts the cap of ten left out, by the same
+rules and two more: a change undone together with another by the same person is skipped, since it has no single
+answer (RW-go-07 and RW-go-10 above would both have been), and so is an alert that says nothing once
+identifiers are scrubbed out. `eval/realworld/FRESH.md` has the counts.
 
 Scored metrics:
 
@@ -573,6 +592,7 @@ copy only the lines you need, since some of its paths are for Docker.
 | `INCIDENTPILOT_MODEL` | `claude-sonnet-5` | 40% of Opus 5's per-token price. Set `claude-opus-5` to reproduce the 18/20 result. |
 | `INCIDENTPILOT_EFFORT` | `high` | `low`–`max` |
 | `INCIDENTPILOT_MAX_TURNS` | `14` | Turn ceiling per incident; exceeding it falls back to the heuristic and flags for review |
+| `INCIDENTPILOT_CHECK_VERDICTS` | `0` | Without telemetry: hand back verdicts that rest on too little, and have a second reader confirm the sure ones. Roughly doubles the cost of an incident. |
 | `INCIDENTPILOT_REPO` | fixture repo | Repository under investigation. Read-only. |
 | `INCIDENTPILOT_LOOKBACK_HOURS` | `72` | Correlation window. Widened up to two weeks when nearly empty. |
 | `INCIDENTPILOT_RANKER` | `adaptive` | `static` for the old fixed weights, which the published agent runs used |
@@ -709,7 +729,8 @@ src/incidentpilot/
   ranking.py       the adaptive ranker (weights in ranker_weights.json)
   simulate.py      made-up telemetry for the detection eval and the watch page
   rag/             chunking, embeddings, SQLite hybrid retriever
-  agent/           prompts, tools, the loop; investigator.py is the agent with telemetry
+  agent/           prompts, tools, the loop; investigator.py is the agent with telemetry, checks.py
+                   what a verdict without it has to have done
   impact.py        affected-user and error-budget estimation
   slack.py         Block Kit brief, dry-run by default
   report.py        markdown resolution report
@@ -720,6 +741,8 @@ src/incidentpilot/
 eval/
   scenarios.py           the corpus: baseline tree + 20 incidents with decoys
   build_fixture_repo.py  materializes it as a real git repo
+  realworld/build.py     mines reverts in public repositories into incidents
+  checked.py             the rule for whether checked verdicts become the default
   make_runbooks.py       generates the runbook corpus
   run_eval.py            scores both arms
   fit_ranker.py          fits the ranker's weights and runs the golang/go comparison (needs numpy)

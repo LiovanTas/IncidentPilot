@@ -203,13 +203,60 @@ READ_FILE_TOOL: dict[str, Any] = {
 }
 
 
-def tools_for(enable_read_file: bool = False) -> list[dict[str, Any]]:
+SEARCH_TOOL: dict[str, Any] = {
+    "name": "search_commits",
+    "description": (
+        "Search every commit that landed in the window, not only the shortlist, by what it says, "
+        "which files it touches and which lines it changes. Use it when nothing on the shortlist "
+        "explains the alert: search for an identifier from it, such as a function, package, error "
+        "text, flag or platform. With no arguments it lists the whole window, one line per commit."
+    ),
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "text": {"type": "string", "description": "One identifier or short phrase, matched literally."},
+            "path": {"type": "string", "description": "Only commits touching a path that contains this."},
+            "lookback_hours": {"type": "number",
+                               "description": "Window size in hours (1-336). Default is the incident's window."},
+        },
+        "required": [],
+    },
+}
+
+DIFF_TOOL: dict[str, Any] = {
+    "name": "get_commit_diff",
+    "description": (
+        "Unified diff and stat for one commit, truncated at ~6k characters. This is your primary "
+        "evidence: read it before accepting or rejecting a candidate. When a large commit is cut "
+        "short, give `path` to see the part that matters. Call it for several commits at once."
+    ),
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "sha": {"type": "string", "description": "Commit SHA (short form is fine)."},
+            "path": {"type": "string", "description": "Only this file or directory of the commit."},
+        },
+        "required": ["sha"],
+    },
+}
+
+SEARCH_SHOWN = 80               # commits listed by one search
+
+# The tools of an agent whose verdicts are checked (checks.py): it can search the whole window.
+CHECKED_TOOLS: list[dict[str, Any]] = [
+    tool for t in TOOLS for tool in
+    ([DIFF_TOOL] if t["name"] == "get_commit_diff" else
+     [t, SEARCH_TOOL] if t["name"] == "list_commit_candidates" else [t])]
+
+
+def tools_for(enable_read_file: bool = False, check_verdicts: bool = False) -> list[dict[str, Any]]:
     """The tool list for one agent configuration. Built once per agent so its serialized
     form is byte-stable across every request that agent makes."""
+    tools = CHECKED_TOOLS if check_verdicts else TOOLS
     if not enable_read_file:
-        return TOOLS
+        return tools
     # Inserted before the terminal tool so submit_diagnosis stays last.
-    return [*TOOLS[:-1], READ_FILE_TOOL, TOOLS[-1]]
+    return [*tools[:-1], READ_FILE_TOOL, tools[-1]]
 
 
 @dataclass
@@ -228,6 +275,8 @@ class ToolContext:
     # How this incident ranks commits, so a widened search is ranked the same way:
     # (alert, lookback_hours, limit) -> Ranking. None means the static ranker.
     rank: Callable[[Alert, float, int], Any] | None = None
+    # How many commits the shortlist was chosen from, when that is known.
+    considered: int | None = None
     # Set when there is telemetry to investigate; see investigator.py.
     telemetry: Any = None               # store.Telemetry
     findings: Any = None                # investigate.Findings
@@ -273,7 +322,26 @@ def _dispatch(name: str, args: dict[str, Any], ctx: ToolContext) -> str:
 
     if name == "get_commit_diff":
         sha = str(args["sha"]).strip()
-        return ctx.repo.show(sha)
+        return ctx.repo.show(sha, path=str(args.get("path") or "").strip())
+
+    if name == "search_commits":
+        text, path = str(args.get("text") or "").strip(), str(args.get("path") or "").strip()
+        hours = max(1.0, min(float(args.get("lookback_hours") or ctx.lookback_hours), 336.0))
+        found, searched = ctx.repo.search(ctx.alert, hours, text, path)
+        if not found:
+            return (f"None of the {searched} commits in the {hours:.0f}h window match. Try a shorter or different "
+                    "word, or no arguments to list them all.")
+        listed = {c.sha for c in ctx.candidates}
+        rows = [f"{len(found)} of the {searched} commits in the {hours:.0f}h window, newest first "
+                "(* = on the shortlist):"]
+        for c in found[:SEARCH_SHOWN]:
+            files = ", ".join(c.files[:3]) + (f" and {len(c.files) - 3} more" if len(c.files) > 3 else "")
+            late = "  AFTER THE ALERT" if c.shipped_at > ctx.alert.started_at else ""
+            rows.append(f"{'*' if c.sha in listed else ' '} {c.short_sha}  {c.shipped_at:%m-%d %H:%M}  "
+                        f"{c.subject[:110]}  [{files or 'no files'}]{late}")
+        if len(found) > SEARCH_SHOWN:
+            rows.append(f"... {len(found) - SEARCH_SHOWN} more; narrow it with text or path")
+        return "\n".join(rows)
 
     if name == "list_commit_candidates":
         from ..gitctx import collect_candidates

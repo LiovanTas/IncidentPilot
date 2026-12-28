@@ -192,6 +192,40 @@ the protocol-1 baseline. Start a new campaign before running any variant.
 one, so the agent starts from different evidence. The fingerprint includes which ranker is on. The
 published 20/20 (Sonnet 5) and 18/20 (Opus 5) were measured with `INCIDENTPILOT_RANKER=static`.
 
+### Checked verdicts — written 2026-12-28, before any run
+
+The first real-world run of the agent (5 of 15) failed in two ways that its synthetic score had hidden. Of the
+nine verdicts it stood behind, four were scored wrong, and most of those rested on one diff although the
+culprit was on the shortlist. And it found none of the four culprits that were *off* the shortlist: in only two
+of those cases did it search again at all.
+
+| Change | Aimed at |
+| --- | --- |
+| A verdict needs the accused commit's diff and at least five in all | settling on the first plausible one |
+| `search_commits` covers the whole window: messages, paths and changed lines | culprits the shortlist missed |
+| Giving up, or being unsure, is only accepted after that search | the same |
+| `get_commit_diff` can show one file of a large commit | the line that truncation cut off |
+| A second reader with no view of the first answer or the ranking has to agree, or the verdict is flagged | confidence with nothing behind it |
+
+These are one variant, not five, which breaks rule 4: thirty-odd incidents could not tell five apart, and the
+question that matters is whether to switch the whole thing on. If it passes, each part can be taken out in turn
+on a later set.
+
+**Where it is judged.** Not on those 15, which suggested it, but on `eval/realworld/fresh.json`: 34 golang/go
+reverts by the same rules plus two, which no agent has answered. Nobody read their alerts or answers while this
+was built; only counts and word overlap were looked at. Both versions answer all of them, so each incident is its
+own control. The rule is in `eval/checked.py`: confident mistakes at least halved, at most one right
+answer lost, at most a tenth of the incidents newly flagged though right, and the negatives still clean.
+
+**What it cannot show.** With 34 incidents a change of two or three right answers is within luck. They are all
+from one repository, mostly broken builds and tests, and public, so the model may have seen some of them.
+Run it once: after that the set is development data like the first.
+
+```powershell
+py -3.13 eval/run_eval.py --mode compare --suite fresh --jobs 3
+py -3.13 eval/run_eval.py --mode compare --suite negatives --jobs 3
+```
+
 ### Tier 2 — Agent changes, pre-registered and ready to run
 
 | Variant | Target | Hypothesis | Risk |
@@ -212,9 +246,7 @@ Full hypotheses are in `eval/variants.py`.
 - **Multi-commit verdicts.** The terminal tool accepts exactly one SHA. Real incidents are
   sometimes two changes that are only broken in combination.
 - **Self-consistency.** Diagnose three times; disagreement triggers escalation. A strong
-  calibration signal, at triple the cost.
-- **Searching inside large diffs.** Diffs are truncated at 6,000 characters, which can cut
-  off the one line that matters.
+  calibration signal, at triple the cost. The second reader above is a cheaper form of it.
 
 ### Tier 4 — Realism gaps this benchmark can't measure at all
 

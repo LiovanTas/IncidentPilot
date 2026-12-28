@@ -181,10 +181,28 @@ class GitRepo:
                 landed.update((c, when[sha]) for c in commits)
         return landed
 
-    def show(self, sha: str, max_chars: int = 6000) -> str:
-        """Unified diff for a commit, truncated so it cannot blow up the context window."""
+    def search(self, alert: Alert, lookback_hours: float, text: str = "",
+               path: str = "") -> tuple[list[CommitCandidate], int]:
+        """Commits in the window whose message, file names or changed lines contain `text`, and
+        that touch a path containing `path`. With neither, all of them. Newest first, with the
+        number of commits searched. Case is ignored and `text` is taken literally."""
+        commits = sorted(self.commits_in_window(alert, lookback_hours),
+                         key=lambda c: c.shipped_at, reverse=True)
+        found = [c for c in commits if not path or any(path.lower() in f.lower() for f in c.files)]
+        if text and found:
+            literal = re.sub(r"([][\\.*^$+?(){}|])", r"\\\1", text)
+            in_diff = set(self._run(
+                "log", "--no-walk=unsorted", "--stdin", "--regexp-ignore-case", f"-G{literal}",
+                "--format=%H", stdin="\n".join(c.sha for c in found)).split())
+            found = [c for c in found if c.sha in in_diff
+                     or text.lower() in "\n".join([c.subject, c.body, *c.files]).lower()]
+        return found, len(commits)
+
+    def show(self, sha: str, max_chars: int = 6000, path: str = "") -> str:
+        """Unified diff for a commit, or for one path in it, truncated so it cannot blow up the
+        context window."""
         self._require_visible(sha)
-        out = self._run("show", "--stat", "--patch", "--no-color", sha)
+        out = self._run("show", "--stat", "--patch", "--no-color", sha, *(["--", path] if path else []))
         if len(out) > max_chars:
             out = out[:max_chars] + f"\n... [diff truncated at {max_chars} chars]"
         return out

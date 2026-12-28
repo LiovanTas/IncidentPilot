@@ -20,6 +20,7 @@ more like bug reports than pager messages. It is a harder and more honest test o
 
     py -3.13 eval/realworld/build.py              # clone if needed, mine, warm, write
     py -3.13 eval/realworld/build.py --per-repo 5
+    py -3.13 eval/realworld/build.py --fresh     # the second set: see `fresh` below
 """
 
 from __future__ import annotations
@@ -125,6 +126,20 @@ GENERIC_NAME_PARTS = {"bot", "renovate", "dependabot", "github", "actions", "cop
                       "gopherbot", "service", "account", "team", "release", "automation"}
 URL_RE = re.compile(r"https?://\S+")
 MENTION_RE = re.compile(r"@[\w-]+")
+
+
+# ---- further rules for the fresh set, written before any of its alerts had been read -----
+FRESH_REPO = "go"               # the only repository with incidents left over after PER_REPO
+FRESH = HERE / "fresh.json"
+FRESH_FUNNEL = HERE / "FRESH.md"
+# In RW-go-07 two changes were undone together, by one person, seconds apart, and the label is the
+# harmless one of the two. When that happens there is no single answer, so neither is used.
+COMPANION_WITHIN = timedelta(hours=1)
+# Scrubbing "Likely due to CL 564197." leaves "Likely due to .", which tells nobody anything.
+CUT_OFF = re.compile(r"\b(due to|because of|caused by|introduced (in|by)|since|after|by|in|from|of|see|"
+                     r"with|and|at|per|for|to|via|is|was|aka)\s*[.,;:)]*$", re.I)
+MIN_SENTENCE_WORDS = 3
+# -----------------------------------------------------------------------------------------
 
 
 @dataclass
@@ -364,6 +379,116 @@ def warm(repo: Path, record: dict) -> float:
     return time.perf_counter() - started
 
 
+def tidy(reason: str) -> str:
+    """The alert without the sentences that scrubbing left hanging. A line may end in "in" because it
+    is wrapped, so only a full stop, or the end of the text, marks a sentence as cut off."""
+    lines = reason.splitlines()
+    out = []
+    for i, line in enumerate(lines):
+        kept = [s for s in re.split(r"(?<=[.;])\s+", line)
+                if not (CUT_OFF.search(s) and (s.rstrip()[-1:] in ".,;:)" or i == len(lines) - 1))]
+        text = " ".join(kept).strip()
+        if len(text.split()) >= MIN_SENTENCE_WORDS:
+            out.append(text)
+    return "\n".join(out)
+
+
+def headline(reason: str) -> str:
+    """The first line that describes a failure, not merely the first."""
+    lines = reason.splitlines()
+    return next((line for line in lines if describes_symptom(line)), lines[0])[:120]
+
+
+def all_reverts(repo: Path) -> list[tuple[str, datetime, str, str]]:
+    """(sha, when, author, what it undid: a SHA or a quoted subject) of everything called a revert."""
+    out = []
+    raw = git(repo, "log", "HEAD", "--regexp-ignore-case", "--grep=revert", "--format=%H%x1f%cI%x1f%an%x1f%B%x1e")
+    for record in filter(str.strip, raw.split("\x1e")):
+        sha, when, author, body = record.strip().split("\x1f", 3)
+        subject = body.splitlines()[0] if body else ""
+        if REVERT_WORD.search(subject):
+            target, quoted = REVERTS_RE.search(body), re.search(r'"(.+)"', subject)
+            undid = target.group(1) if target else quoted.group(1) if quoted else ""
+            out.append((sha, parse_ts(when), author, undid))
+    return out
+
+
+def has_companion(record: dict, reverts: list) -> bool:
+    """True if whoever undid this change undid another at about the same time, whenever that landed:
+    in RW-go-07 it was more than 72 hours before the alert."""
+    when, author = next((w, a) for sha, w, a, _ in reverts if sha == record["revert_sha"])
+    return any(sha != record["revert_sha"] and who == author and abs(at - when) <= COMPANION_WITHIN and undid
+               and not record["ground_truth_sha"].startswith(undid) and undid != record["ground_truth_subject"]
+               for sha, at, who, undid in reverts)
+
+
+def fresh() -> tuple[list[dict], dict[str, int], set[str]]:
+    """Every incident the rules allow that is not in the first set, minus the ones with a companion
+    or an alert that says too little. Also the counts, and every commit in their windows."""
+    repo = REPOS_DIR / FRESH_REPO
+    used = {r["revert_sha"] for r in json.loads(OUT.read_text(encoding="utf-8"))}
+    found, _ = mine(FRESH_REPO, repo, per_repo=10_000)
+    left = [r for r in found if r["revert_sha"] not in used]
+    counts = {"Pass every rule of the first set": len(found), "Not in the first set": len(left),
+              "Undone on its own": 0, "The alert still says something": 0}
+    reverts, base = all_reverts(repo), GitRepo(repo)
+    records, commits = [], set()
+    for record in left:
+        if has_companion(record, reverts):
+            continue
+        counts["Undone on its own"] += 1
+        reason = tidy(record["alert"]["description"])
+        if len(reason) < MIN_REASON_CHARS or len(reason.split()) < MIN_REASON_WORDS or not describes_symptom(reason):
+            continue
+        counts["The alert still says something"] += 1
+        alert = Alert(fingerprint="", source="generic", service=FRESH_REPO, severity="sev2", title="",
+                      started_at=parse_ts(record["alert"]["started_at"]))
+        commits.update(base.at(alert.started_at + timedelta(minutes=LEAD_MINUTES)).landed_in_window(alert, LOOKBACK_HOURS))
+        records.append({**record, "incident_id": f"RF-{FRESH_REPO}-{len(records) + 1:02d}",
+                        "alert": {**record["alert"], "title": headline(reason), "description": reason}})
+    return records, counts, commits
+
+
+def missing_files(repo: Path, commits: set[str]) -> list[str]:
+    """Contents of files these commits changed, before and after, that the clone does not hold yet."""
+    raw = git(repo, "diff-tree", "--stdin", "-r", "--no-commit-id", "--no-renames", stdin="\n".join(commits) + "\n")
+    blobs = {blob for line in raw.splitlines() if line.startswith(":") for blob in line.split()[2:4]} - {"0" * 40}
+    held = git(repo, "cat-file", "--batch-check=%(objectname)", stdin="\n".join(blobs))
+    return sorted(line.split()[0] for line in held.splitlines() if line.endswith("missing"))
+
+
+def fetch_files(repo: Path, blobs: list[str], batch: int = 2000) -> None:
+    """Get them from the clone's own remote, the way git does by itself but not one commit at a time."""
+    for i in range(0, len(blobs), batch):
+        subprocess.run(["git", "-C", str(repo), "-c", "fetch.negotiationAlgorithm=noop", "fetch", "origin", "--quiet",
+                        "--no-tags", "--no-write-fetch-head", "--recurse-submodules=no", "--filter=blob:none", "--stdin"],
+                       input="\n".join(blobs[i:i + batch]) + "\n", text=True, check=True)
+        print(f"  {min(i + batch, len(blobs)):,} of {len(blobs):,} files", flush=True)
+
+
+def build_fresh(download: bool) -> int:
+    records, counts, commits = fresh()
+    repo = REPOS_DIR / FRESH_REPO
+    FRESH.write_text(json.dumps(records, indent=2), encoding="utf-8")
+    FRESH_FUNNEL.write_text("\n".join([
+        "# The fresh set: how its incidents were selected", "",
+        "Older golang/go reverts that the first set's cap left out, chosen by the rules in `build.py`. No "
+        "agent had answered any of them, and nobody had read their alerts, when the rules were fixed. The correlation "
+        "ranker had been scored on them, among 220 others, but was not fitted on them.", "",
+        "| | Incidents |", "| --- | ---: |", *(f"| {k} | {v} |" for k, v in counts.items()), "",
+        "| Incident | Reverted by | Commits in window | Hours to revert | Alert title |", "| --- | --- | ---: | ---: | --- |",
+        *(f"| {r['incident_id']} | `{r['revert_sha'][:10]}` | {r['window_commits']} | {r['hours_to_revert']} | "
+          f"{r['alert']['title'][:90].replace('|', chr(92) + '|')} |" for r in records)]) + "\n", encoding="utf-8")
+    print("\n".join(f"  {v:3d}  {k}" for k, v in counts.items()) + f"\n{len(records)} incidents -> {FRESH}")
+    blobs = missing_files(repo, commits)
+    if blobs and not download:
+        print(f"{len(blobs):,} files they need are not downloaded yet; run this again without --no-warm")
+    elif blobs:
+        fetch_files(repo, blobs)
+        print(f"still missing: {len(missing_files(repo, commits))}")
+    return 0
+
+
 def write_funnel(funnels: dict[str, Funnel], records: list[dict]) -> None:
     lines = ["# Real-world benchmark: how the incidents were selected", "",
              "Every revert in each repository, filtered by the rules in `build.py` and taken "
@@ -402,7 +527,10 @@ def main() -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--per-repo", type=int, default=PER_REPO)
     parser.add_argument("--no-warm", action="store_true", help="skip prefetching file contents")
+    parser.add_argument("--fresh", action="store_true", help="build the second set instead")
     args = parser.parse_args()
+    if args.fresh:
+        return build_fresh(download=not args.no_warm)
 
     records: list[dict] = []
     funnels: dict[str, Funnel] = {}
