@@ -170,7 +170,8 @@ none: they depend on so much that no such window exists, and an indefensible lab
 than a missing one.
 
 The static ranker blames an innocent commit on all eight. The adaptive one declines to on seven,
-so the agent now has a stronger control to beat here.
+so the agent now has a stronger control to beat here. Sonnet 5 declines on all eight (one run,
+2026-12-28), which is too close to the control to say the agent adds anything on this suite.
 
 **3. Harder synthetic cases.**
 Multi-commit causes (two changes that are only broken together), causes older than the

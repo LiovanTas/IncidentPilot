@@ -394,3 +394,16 @@ def test_impact_estimate_serializes(result):
     assert payload["impact"]["affected_users_point"] > 0
     assert isinstance(ImpactEstimate(**payload["impact"]), ImpactEstimate)
     assert payload["alert"]["started_at"].endswith("Z")
+
+
+def test_settings_come_from_a_dotenv_file_but_the_terminal_wins(tmp_path, monkeypatch):
+    from incidentpilot import config
+
+    monkeypatch.setattr(config.os, "environ", {"INCIDENTPILOT_MODEL": "from-terminal"})
+    (tmp_path / ".env").write_text("\ufeff# ANTHROPIC_API_KEY=old\n\nANTHROPIC_API_KEY = 'k-1=2'\nSLACK_CHANNEL=#ops\n"
+                                   "INCIDENTPILOT_MODEL=from-file\nnot a setting\n=x\n", encoding="utf-8")
+    config.load_env_file(tmp_path / ".env")
+    config.load_env_file(tmp_path / "missing")
+    assert config.os.environ == {"ANTHROPIC_API_KEY": "k-1=2", "SLACK_CHANNEL": "#ops",
+                                 "INCIDENTPILOT_MODEL": "from-terminal"}
+    assert config.load_config().has_anthropic_key

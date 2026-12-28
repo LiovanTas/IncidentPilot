@@ -70,8 +70,10 @@ diff.
 - Synthetic suite: correlation ranker 9/20 (7/20 before it was made adaptive); claude-opus-5 18/20; claude-sonnet-5 20/20 on both of
   two runs, $0.045/incident, median 29s, zero wrong-and-unflagged. The agent runs used the old
   ranker's shortlists.
-- Real-world suite: ranker 3/15. **Agent not yet measured** — do not show or imply an agent score.
-- Negative controls: ranker 7/8 (0/8 before). **Agent not yet measured.**
+- Real-world suite: ranker 3/15; claude-sonnet-5 5/15 in one run, $1.05 in total. Four of its ten misses were not
+  flagged for review (one of the four is a labelling mistake in the suite). Never quote the synthetic 20/20 without this next to it.
+- Negative controls: ranker 7/8 (0/8 before); claude-sonnet-5 8/8 in one run, $0.25 in total. An easy suite: most of
+  the alerts all but state the cause.
 - 220 held-out golang/go reverts: the adaptive ranker is first on 26.4%, the old one on 11.8%.
 - Detection, on simulated metrics only: 240/240 faults, median 3 minutes, 0.54 false alarms per
   service per week.

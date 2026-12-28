@@ -45,7 +45,7 @@ sys.path.insert(0, str(HERE))
 
 import run_eval  # noqa: E402  (sets the fixture-repo environment on import)
 import variants  # noqa: E402
-from incidentpilot.config import load_config  # noqa: E402
+from incidentpilot.config import load_config, load_env_file  # noqa: E402
 from incidentpilot.pipeline import AgentConfigError, IncidentPilot  # noqa: E402
 from incidentpilot.pricing import price_for  # noqa: E402
 
@@ -525,6 +525,7 @@ def main() -> int:
     p.set_defaults(func=cmd_status)
 
     args = parser.parse_args()
+    load_env_file()
     return args.func(args)
 
 

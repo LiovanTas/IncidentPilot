@@ -9,7 +9,7 @@ import sys
 from datetime import timedelta
 from pathlib import Path
 
-from .config import load_config
+from .config import load_config, load_env_file
 from .ingest import normalize
 from .models import utcnow
 from .pipeline import IncidentPilot
@@ -256,6 +256,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    load_env_file()
     args = build_parser().parse_args(argv)
     _configure_logging(args.verbose)
     return args.func(args)

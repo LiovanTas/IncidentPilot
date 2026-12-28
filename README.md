@@ -469,10 +469,14 @@ again, because a second look would no longer be a held-out one.
 | --- | --- | --- | --- |
 | ranker, static | 0/8 | 8 | 0 |
 | ranker, adaptive (default) | 7/8 | 1 | 0 |
-| agent, `claude-sonnet-5` | *not yet measured* | | |
+| agent, `claude-sonnet-5` (default) | **8/8** | 0 | 0 |
 
 Eight alerts from one synthetic repository is a small sample, and an easy one: in most of these
-windows nothing the service depends on had changed at all.
+windows nothing the service depends on had changed at all, and most of the alerts all but state the
+cause ("certificate has expired", "no space left on device"). The agent's is a single run on the
+adaptive ranker's shortlists, $0.25 for all eight and 24 seconds in the middle case. It also named the
+real cause every time. A tool that never blamed a commit would score 8/8 here too, so this only means
+something next to the synthetic score.
 
 **Real-world regressions**
 
@@ -480,7 +484,26 @@ windows nothing the service depends on had changed at all.
 | --- | --- | --- | --- | --- |
 | ranker, static | 3/15 (20%) | 5/15 | 10/15 | 0.297 |
 | ranker, adaptive (default) | 3/15 (20%) | 5/15 | 11/15 | 0.306 |
-| agent, `claude-sonnet-5` | *not yet measured* | | | |
+| agent, `claude-sonnet-5` (default) | **5/15 (33%)** | 5/15 | 11/15 | 0.306 |
+
+The last three columns are the ranker's shortlist, which the agent starts from. This is one run, on
+2026-12-28: $1.05 in all, 40 seconds in the middle case.
+
+**The agent adds a little here, and far less than the synthetic score suggests.** It kept all three
+the ranker had first and found two more, from sixth and ninth place. That is too few to rule out luck. It
+found none of the four whose culprit was missing from the shortlist.
+
+**Its confidence is not to be trusted on incidents like these.** All six verdicts it flagged for review
+were wrong, so the flag means something. But of the nine it stood behind, four were scored wrong too:
+three at 72% to 82% confidence, and RW-go-07, where the label is at fault (below). It made no such
+mistake on the synthetic suite.
+
+Two things about the suite itself. The alerts are the reasons developers gave for a revert, and some say
+almost nothing ("breaks the longtest builders for x/tools"). And at least one label is wrong: in RW-go-07
+the agent blamed the change to package initialization order, which its developers reverted for causing
+the problem less than a minute after the other, while the commit marked guilty only regenerated a file and was
+removed along with it. It is still counted as a miss. These are also public repositories, so the model may
+have seen some of the reverts in training.
 
 **On these 15 the adaptive ranker is no better than the static one.** It gains some and loses some
 (on RW-prometheus-01 the culprit drops from first to sixth). The guilty commit misses the
@@ -499,8 +522,8 @@ The gain in MRR is +0.124 (95% interval +0.073 to +0.175). On the 36 of them tha
 stricter rules of the suite above it is +0.096, with an interval that includes zero (−0.044 to
 +0.235).
 
-**The agent runs above used the static ranker's shortlists.** The agent has not been measured with
-the adaptive one. Set `INCIDENTPILOT_RANKER=static` to reproduce them.
+**The agent's synthetic runs used the static ranker's shortlists.** On those incidents it has not been
+measured with the adaptive one. Set `INCIDENTPILOT_RANKER=static` to reproduce them.
 
 **Detection** (`python eval/detection_eval.py`, simulated metrics)
 
@@ -540,7 +563,9 @@ original label was inconsistent, and the rewrite points quite directly at the ca
 
 ## Configuration
 
-All configuration is environment-driven. See `.env.example`.
+All configuration is environment-driven. The commands also read a `.env` file in the project folder,
+which git ignores; variables already set in the terminal win. `.env.example` lists what can go in it:
+copy only the lines you need, since some of its paths are for Docker.
 
 | Variable | Default | Notes |
 | --- | --- | --- |

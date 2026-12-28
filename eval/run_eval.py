@@ -48,7 +48,7 @@ os.environ.setdefault("INCIDENTPILOT_REPO", str(ROOT / "eval" / "fixtures" / "re
 os.environ.setdefault("INCIDENTPILOT_INDEX", str(ROOT / "data" / "runbooks.db"))
 os.environ.setdefault("INCIDENTPILOT_OUT", str(ROOT / "eval" / "results" / "reports"))
 
-from incidentpilot.config import load_config  # noqa: E402
+from incidentpilot.config import load_config, load_env_file  # noqa: E402
 from incidentpilot.ingest import normalize  # noqa: E402
 from incidentpilot.pipeline import AgentConfigError, IncidentPilot  # noqa: E402
 from incidentpilot.pricing import cache_hit_rate, cost_usd  # noqa: E402
@@ -79,13 +79,13 @@ SUITE_INTRO = {
     ),
     "negatives": (
         "{n} alerts in which **no commit is to blame**: a provider outage, a traffic spike, an "
-        "expired certificate, a full disk. The right answer is to name no commit and escalate. "
+        "expired certificate, a full disk. The right answer is to name no commit. "
         "Each window still contains several innocent commits, chosen as the most tempting window "
         "in which nothing the alerting service depends on changed -- so the test is whether it "
         "resists blaming a deploy that had nothing to do with it."
     ),
     "realworld": (
-        "{n} real regressions from grafana, moby and prometheus. Each is a commit that its "
+        "{n} real regressions from golang/go, grafana, moby and prometheus. Each is a commit that its "
         "developers later reverted; the alert is the revert's own stated reason with anything "
         "that names the change removed, and the repository is pinned to one hour before the "
         "revert, so the answer does not exist yet. These windows hold dozens to hundreds of "
@@ -287,8 +287,10 @@ def _negative_card(r: dict) -> list[str]:
     out.append(f"**What actually caused it:** nothing in the codebase. {r['cause']}")
     out.append("")
     if r["correct"]:
-        out.append("**IncidentPilot blamed:** no commit. **Correct** — it recognised the cause "
-                   "was outside the code and handed it to a human.")
+        out.append("**IncidentPilot blamed:** no commit. **Correct.**"
+                   + (" It asked for a human to check." if r["needs_human"] else ""))
+        out.append("")
+        out.append(f"**What it said:** {r['root_cause']}")
     else:
         out.append(f"**IncidentPilot blamed:** {r['verdict_subject'] or r['verdict_sha']} — "
                    f"**wrong**: that change had nothing to do with it.")
@@ -418,7 +420,7 @@ def _arm_narrative(arm: str, summary: dict, cal: dict, rows: list[dict]) -> list
                    f"service that alerted** — a shared library or another team's migration. Those "
                    f"are the ones a human loses hours to as well.")
 
-    abstentions = [r for r in rows if r["verdict_sha"] is None]
+    abstentions = [r for r in misses if r["verdict_sha"] is None]
     if abstentions:
         ids = ", ".join(r["incident_id"] for r in abstentions)
         out.append(f"- {len(abstentions)} of the {len(misses)} misses ({ids}) were not wrong "
@@ -623,6 +625,7 @@ def main() -> int:
     parser.add_argument("--ranker", choices=["adaptive", "static"],
                         help="which correlation ranker to use (default: the configured one)")
     args = parser.parse_args()
+    load_env_file()
 
     suites = list(SUITES) if args.suite == "all" else [args.suite]
     for suite in suites:

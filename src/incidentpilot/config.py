@@ -147,6 +147,17 @@ class Config:
         return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
 
 
+def load_env_file(path: Path = ROOT / ".env") -> None:
+    """Settings from `.env`. Anything already set in the environment wins. The commands people type
+    call this; importing does not, so a test can never pick up somebody's real key."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        name, is_setting, value = line.strip().removeprefix("export ").partition("=")
+        if is_setting and name.strip() and not name.startswith("#"):
+            os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
+
+
 def load_config(**overrides: Any) -> Config:
     """Resolve config from the environment now, then apply explicit overrides."""
     config = Config()

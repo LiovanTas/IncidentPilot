@@ -116,6 +116,8 @@ Not built here, because each one changes what the agent does and can only be jud
 
 - Run the agent on the real-world and negative suites. **It has never been run on either**, and that
   is the biggest gap in the project. It has not been run with the new ranker on any suite.
+  *Update, 2026-12-28: run once on each, with the new ranker. Negatives 8 of 8, real-world 5 of 15
+  against the ranker's 3.*
 - Let the agent query metric history as a tool.
 - Spend turns in proportion to uncertainty instead of a fixed 14.
 - Verdicts that name two commits which only break together.

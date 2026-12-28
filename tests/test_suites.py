@@ -60,6 +60,17 @@ def test_blaming_any_commit_is_wrong_on_a_negative():
     assert not row["correct"]
 
 
+def test_the_negatives_report_says_only_what_happened():
+    rows = [run_eval.score_one(NEGATIVE, FakePilot(None, flagged), True) for flagged in (True, False)]
+    text = run_eval.render_markdown({
+        "suite": "negatives", "run_at": "now", "n_incidents": 2, "repo_commits": "9", "model": "m", "effort": "high",
+        "embedder": "hashed", "runbook_chunks": 1, "arms": {"agent": run_eval.aggregate(rows, "claude-sonnet-5")},
+        "calibration": {"agent": run_eval.calibration(rows)}, "rows": {"agent": rows}})
+    assert "no commit in 2 of 2" in text
+    assert text.count("asked for a human") == 1         # one verdict was flagged, the other was not
+    assert "misses" not in text                         # and there were none
+
+
 def test_negative_aggregate_separates_flagged_from_confident_blame():
     rows = [
         run_eval.score_one(NEGATIVE, FakePilot(None, True), True),
