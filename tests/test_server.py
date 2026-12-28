@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import time
 from datetime import timedelta
 from pathlib import Path
 
@@ -32,7 +33,7 @@ def client(tmp_path, monkeypatch):
                   "core.hooksPath=", "commit", "-q", "-m", "shrink the ledger connection pool"]):
         subprocess.run(["git", "-C", str(repo), *args], check=True, env=env, capture_output=True)
     for name, value in {"REPO": repo, "OUT": tmp_path / "out", "INDEX": tmp_path / "rb.db",
-                        "STATE": tmp_path / "state.json", "WEBHOOK_TOKEN": "test-token",
+                        "STATE": tmp_path / "state.json", "TELEMETRY": tmp_path / "telemetry.db", "WEBHOOK_TOKEN": "test-token",
                         "SLACK_POST": "0", "PROMETHEUS": ""}.items():
         monkeypatch.setenv(f"INCIDENTPILOT_{name}", str(value))
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
@@ -48,6 +49,16 @@ def firing(service="ledger", name="PoolExhausted", status="firing") -> dict:
             "startsAt": utcnow().isoformat()}
 
 
+def when_diagnosed(client) -> list[dict]:
+    """The incidents, once the first has a verdict. The watch thread may have got to it first."""
+    for _ in range(100):
+        listed = client.get("/incidents", headers=TOKEN).json()["incidents"]
+        if listed and listed[0]["verdict"]:
+            break
+        time.sleep(0.1)
+    return listed
+
+
 def test_an_outage_from_first_alert_to_feedback(client):
     body = {"status": "firing", "alerts": [firing(), firing("payments-worker", "Errors")]}
     response = client.post("/alerts", json=body, headers=TOKEN)
@@ -57,12 +68,12 @@ def test_an_outage_from_first_alert_to_feedback(client):
     assert actions == ["opened", "joined"] and len(ids) == 1
 
     incident_id = ids.pop()
-    listed = client.get("/incidents", headers=TOKEN).json()["incidents"]
+    listed = when_diagnosed(client)
     assert [i["id"] for i in listed] == [incident_id]
     assert listed[0]["service"] == "ledger" and listed[0]["diagnoses"] == 1
     sha = listed[0]["verdict"]["offending_sha"]
     assert sha and listed[0]["verdict"]["source"] == "heuristic"
-    assert sha[:10] in client.get(f"/incidents/{incident_id}").text
+    assert sha[:10] in client.get(f"/incidents/{incident_id}", headers=TOKEN).text
 
     done = client.post(f"/incidents/{incident_id}/feedback", json={"verdict": "confirmed"}, headers=TOKEN)
     assert done.status_code == 200 and sha[:10] in " ".join(done.json()["effects"])
@@ -82,7 +93,7 @@ def test_metrics_open_an_incident_without_any_alert(client):
     response = client.post("/telemetry", json={"samples": samples}, headers=TOKEN)
     assert response.status_code == 202
     assert [d["service"] for d in response.json()["declared"]] == ["ledger"]
-    incident = client.get("/incidents", headers=TOKEN).json()["incidents"][0]
+    incident = when_diagnosed(client)[0]
     assert incident["service"] == "ledger" and incident["severity"] == "sev1" and incident["verdict"]
 
 
@@ -103,7 +114,7 @@ def test_bad_telemetry_is_refused(client, body):
 def test_reports_cannot_be_used_to_read_other_files(client, tmp_path):
     (tmp_path / "secret.md").write_text("secret", encoding="utf-8")
     for name in ("..%2Fsecret", "../secret", "secret", "INC-20260810-abcdef%2F..%2F..%2Fsecret"):
-        response = client.get(f"/incidents/{name}")
+        response = client.get(f"/incidents/{name}", headers=TOKEN)
         assert response.status_code == 404 and "secret" != response.text
     assert client.post("/incidents/INC-20260810-abcdef/feedback", json={"verdict": "wrong"},
                        headers=TOKEN).status_code == 404

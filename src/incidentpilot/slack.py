@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from .models import IncidentResult
+from .models import Diagnosis, IncidentResult
 
 log = logging.getLogger("incidentpilot.slack")
 
@@ -27,8 +27,19 @@ def _confidence_bar(confidence: float) -> str:
 
 
 def _truncate(text: str, limit: int = 280) -> str:
+    """Shortened, and with Slack's control characters escaped: an alert or a log line saying
+    <!channel> must not notify everybody."""
     text = text.strip()
-    return text if len(text) <= limit else text[: limit - 1] + "…"
+    text = text if len(text) <= limit else text[: limit - 1] + "…"
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _where(diag: Diagnosis) -> str:
+    """What kind of cause, where, and which change, when the verdict says more than a commit."""
+    parts = [("Cause", diag.cause if diag.cause != "unknown" else "inconclusive"), ("Starts at", diag.service),
+             ("Change", diag.change_id)]
+    said = " · ".join(f"*{k}:* {_truncate(v, 80)}" for k, v in parts if v)
+    return said + "\n" if said else ""
 
 
 def build_blocks(result: IncidentResult, repo_url: str = "") -> list[dict[str, Any]]:
@@ -49,7 +60,7 @@ def build_blocks(result: IncidentResult, repo_url: str = "") -> list[dict[str, A
         },
         {
             "type": "section",
-            "text": {"type": "mrkdwn", "text": f"*{alert.title}*\n{_truncate(alert.description, 300)}"},
+            "text": {"type": "mrkdwn", "text": f"*{_truncate(alert.title, 200)}*\n{_truncate(alert.description, 300)}"},
         },
         {
             "type": "section",
@@ -68,7 +79,7 @@ def build_blocks(result: IncidentResult, repo_url: str = "") -> list[dict[str, A
                 "text": (
                     f"*Suspected root cause* — confidence {_confidence_bar(diag.confidence)} "
                     f"{diag.confidence:.0%}\n{_truncate(diag.root_cause, 300)}\n\n"
-                    f"*Offending commit:* {sha_text}\n{_truncate(diag.reasoning, 600)}"
+                    f"{_where(diag)}*Offending commit:* {sha_text}\n{_truncate(diag.reasoning, 600)}"
                 ),
             },
         },
@@ -85,7 +96,7 @@ def build_blocks(result: IncidentResult, repo_url: str = "") -> list[dict[str, A
     if diag.rollback_command:
         blocks.append({
             "type": "section",
-            "text": {"type": "mrkdwn", "text": f"*Rollback*\n```{diag.rollback_command}```"},
+            "text": {"type": "mrkdwn", "text": f"*Rollback*\n```{_truncate(diag.rollback_command, 400)}```"},
         })
 
     if diag.runbook_ids:
@@ -123,6 +134,16 @@ def write_brief(result: IncidentResult, out_dir: Path, channel: str, repo_url: s
 
 def post_brief(result: IncidentResult, channel: str, repo_url: str = "") -> dict[str, Any]:
     """Deliver to Slack. Caller is responsible for checking that posting is enabled."""
+    body = _send(build_payload(result, channel, repo_url))
+    log.info("posted %s to %s (ts=%s)", result.incident_id, channel, body.get("ts"))
+    return body
+
+
+def post_text(text: str, channel: str) -> dict[str, Any]:
+    return _send({"channel": channel, "text": _truncate(text, 2000)})
+
+
+def _send(payload: dict[str, Any]) -> dict[str, Any]:
     import httpx
 
     token = os.environ.get("SLACK_BOT_TOKEN", "")
@@ -131,13 +152,12 @@ def post_brief(result: IncidentResult, channel: str, repo_url: str = "") -> dict
     response = httpx.post(
         "https://slack.com/api/chat.postMessage",
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=utf-8"},
-        json=build_payload(result, channel, repo_url),
+        json=payload,
         timeout=15.0,
     )
     body = response.json()
     if not body.get("ok"):
-        raise RuntimeError(f"slack rejected the brief: {body.get('error')}")
-    log.info("posted %s to %s (ts=%s)", result.incident_id, channel, body.get("ts"))
+        raise RuntimeError(f"slack rejected the message: {body.get('error')}")
     return body
 
 

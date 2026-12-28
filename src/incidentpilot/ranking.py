@@ -24,12 +24,15 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
+from .deploys import Shipping, date_by_deploy
 from .gitctx import RISK_PATTERNS, GitError, GitRepo, collect_candidates, services_for_files
 from .history import RepoProfile, load_history
 from .ingest import alert_keywords
 from .models import Alert, CommitCandidate
+
+Weigh = Callable[[list[CommitCandidate]], dict[str, tuple[float, list[str]]]]
 
 WEIGHTS_PATH = Path(__file__).resolve().parent / "ranker_weights.json"
 FEATURES = ("timing", "words", "area", "size", "inert", "pattern")
@@ -341,18 +344,27 @@ def profile_for(repo: GitRepo, confirmed: frozenset[str] = frozenset()) -> RepoP
 
 
 def rank_window(repo: GitRepo, alert: Alert, topology: dict, lookback_hours: float, limit: int,
-                weights: RankerWeights | None = None,
-                confirmed: frozenset[str] = frozenset()) -> Ranking:
-    """Collect the window's commits, rank them, and cut the list where the evidence runs out."""
+                weights: RankerWeights | None = None, confirmed: frozenset[str] = frozenset(),
+                shipped: Shipping | None = None, weigh: Weigh | None = None) -> Ranking:
+    """Collect the window's commits, rank them, and cut the list where the evidence runs out.
+
+    With deploys on record (`shipped`), commits count from when they went live. `weigh` is what
+    telemetry has to say about each one (`investigate.weigh`)."""
     weights = weights or shipped_weights()
     commits = repo.commits_in_window(alert, lookback_hours)
     window = lookback_hours
     while len(commits) < SPARSE_WINDOW and window < MAX_LOOKBACK_HOURS:
         window = min(window * 2, MAX_LOOKBACK_HOURS)
         commits = repo.commits_in_window(alert, window)
+    merged = {c.sha for c in commits}
+    if shipped:
+        commits = date_by_deploy(repo, commits, shipped, topology,
+                                 alert.started_at - timedelta(hours=window))
     profile = profile_for(repo, confirmed)
     ranked, none = rank(alert, commits, topology, profile, weights, window)
     ranked = [c for c in ranked if c.score > 0]
+    if weigh and ranked:
+        none = _reweigh(ranked, none, weigh(ranked))
     certainty = onset_certainty(alert)
     return Ranking(
         candidates=shortlist(ranked, limit), none_probability=none, lookback_hours=window,
@@ -361,8 +373,25 @@ def rank_window(repo: GitRepo, alert: Alert, topology: dict, lookback_hours: flo
             "timing": "measured onset" if certainty >= 0.5 else "reported, so timing counts for less",
             "history_commits": profile.commits, "history_undone": profile.bad,
             "weights": weights.source,
+            **({"dated_by": "deploy", "merged_not_deployed": len(merged - {c.sha for c in commits})}
+               if shipped else {}),
         },
     )
+
+
+def _reweigh(ranked: list[CommitCandidate], none: float,
+             told: dict[str, tuple[float, list[str]]]) -> float:
+    """Multiply telemetry's opinion into the odds, best first again. Returns the new probability
+    that no commit is to blame: evidence against every suspect is evidence for that."""
+    for c in ranked:
+        ratio, why = told.get(c.sha, (1.0, []))
+        c.score *= ratio
+        c.rationale = [*why, *c.rationale]
+    total = sum(c.score for c in ranked) + none
+    for c in ranked:
+        c.score = round(max(c.score / total, 0.0001), 4)
+    ranked.sort(key=lambda c: (-c.score, -c.shipped_at.timestamp()))
+    return round(none / total, 4)
 
 
 def rank_static(repo: GitRepo, alert: Alert, topology: dict, lookback_hours: float,

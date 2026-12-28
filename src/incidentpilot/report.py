@@ -17,6 +17,24 @@ def _fmt_confidence(value: float) -> str:
     return f"{value:.0%} ({label})"
 
 
+def _telemetry(found: dict) -> list[str]:
+    """What the measurements showed, whoever wrote the verdict."""
+    have = ", ".join(k for k, v in found["telemetry"].items() if v) or "none"
+    lines = ["## What the telemetry shows", "",
+             f"Compared with the time before {found['onset'][:16].replace('T', ' ')} UTC. Available: {have}.", ""]
+    if found["suspects"]:
+        lines += ["| Service | Probability it starts here | Looks like | Strongest signal |", "| --- | --- | --- | --- |"]
+        for s in found["suspects"]:
+            signal = s["evidence"][0].replace("|", "\\|")[:160] if s["evidence"] else ""
+            lines.append(f"| {s['service']} | {s['probability']:.0%} | {s['kind']} | {signal} |")
+        lines.append("")
+    for title, rows in (("Logs that changed", found["log_changes"][:5]), ("Load and limits", found["signs"]),
+                        ("Deploys", [f"{d['what']} ({d['verdict']})" for d in found["deploys"]])):
+        if rows:
+            lines += [f"**{title}**", "", *("- " + " ".join(str(r).split())[:300] for r in rows), ""]
+    return lines
+
+
 def render_markdown(result: IncidentResult, repo_url: str = "") -> str:
     alert = result.alert
     diag = result.diagnosis
@@ -43,6 +61,9 @@ def render_markdown(result: IncidentResult, repo_url: str = "") -> str:
         lines.append(f"**Offending commit:** {link} · **Confidence:** {_fmt_confidence(diag.confidence)}")
     else:
         lines.append(f"**Offending commit:** not identified · **Confidence:** {_fmt_confidence(diag.confidence)}")
+    if diag.cause:
+        where = "".join(f" · **{k}:** {v}" for k, v in (("Starts at", diag.service), ("Change", diag.change_id)) if v)
+        lines.append(f"\n**Cause:** {'inconclusive' if diag.cause == 'unknown' else diag.cause}{where}")
     lines.append("")
 
     lines.append("## Impact")
@@ -70,12 +91,21 @@ def render_markdown(result: IncidentResult, repo_url: str = "") -> str:
         for item in diag.evidence:
             lines.append(f"- {item}")
         lines.append("")
-    if diag.ruled_out:
+    if diag.hypotheses:
+        lines += ["### Hypotheses", "", "| Hypothesis | Result | Decided by |", "| --- | --- | --- |"]
+        for h in diag.hypotheses:
+            statement = h["statement"].replace("|", "\\|")
+            lines.append(f"| {statement} | {h['status']} | {', '.join(h['sources']) or '-'} |")
+        lines.append("")
+    elif diag.ruled_out:
         lines.append("### Candidates ruled out")
         lines.append("")
         for item in diag.ruled_out:
             lines.append(f"- {item}")
         lines.append("")
+
+    if result.findings:
+        lines += _telemetry(result.findings)
 
     lines.append("## Correlated commits")
     lines.append("")

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "incidentpilot"
-version = "0.1.0"
+version = "0.2.0"
 description = "Autonomous incident-response agent: alert -> root cause -> Slack brief -> resolution report"
 requires-python = ">=3.10"
 dependencies = [
@@ -20,7 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 voyage = ["voyageai>=0.3"]
 dev = ["pytest>=8.0"]
-eval = ["numpy>=2.0"]      # only for refitting the ranker (eval/fit_ranker.py)
+eval = ["numpy>=2.0"]      # only for refitting weights (eval/fit_ranker.py, eval/rcaeval/score.py)
 
 [project.scripts]
 incidentpilot = "incidentpilot.cli:main"
@@ -29,7 +29,7 @@ incidentpilot = "incidentpilot.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-incidentpilot = ["ranker_weights.json", "demo/static/*", "demo/static/fonts/*", "demo/recordings/*.json"]
+incidentpilot = ["ranker_weights.json", "rca_weights.json", "demo/static/*", "demo/static/fonts/*", "demo/recordings/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

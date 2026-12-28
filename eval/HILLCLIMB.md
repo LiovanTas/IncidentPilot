@@ -220,8 +220,14 @@ Full hypotheses are in `eval/variants.py`.
 - **Deploy time, not merge time.** Commits are dated by when they landed on the main line.
   Incidents correlate with when they were *deployed*. A commit merged Monday and shipped
   Thursday is scored as three days old. This is the largest gap between the benchmark and a
-  real production environment.
-- **A metrics and logs tool.** Real responders check dashboards before reading diffs. The service
-  now watches metrics itself (`detect.py`), but the agent still can't query them.
+  real production environment. *The product now does this* when deploys are sent to it
+  (`deploys.py`), but none of these suites has deploy times, so its effect on ranking is unmeasured.
+- **A metrics and logs tool.** Real responders check dashboards before reading diffs. *The agent now
+  has them* (`agent/investigator.py`: nine more tools, hypotheses, checked citations) whenever there
+  is telemetry. These suites have none, so they still measure the commit-only agent, and the
+  investigator has never been run with a model.
+- **Telemetry and guilty commits together.** RCAEval (`eval/rcaeval`) has real telemetry and no
+  repository; these suites have repositories and no telemetry. How much the telemetry should move a
+  commit's probability is therefore set by hand (`investigate.weigh`), and only its direction is tested.
 - **Responder feedback.** *The endpoint exists* (`POST /incidents/{id}/feedback`) and adjusts the
   ranker within bounds. Nobody has used it on a real incident, so whether it helps is unmeasured.

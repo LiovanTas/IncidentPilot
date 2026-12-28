@@ -40,6 +40,7 @@ ENV PYTHONUNBUFFERED=1 \
     INCIDENTPILOT_TOPOLOGY=/app/data/topology.json \
     INCIDENTPILOT_INDEX=/app/state/runbooks.db \
     INCIDENTPILOT_STATE=/app/state/incidents.json \
+    INCIDENTPILOT_TELEMETRY=/app/state/telemetry.db \
     INCIDENTPILOT_QUERIES=/app/data/queries.json \
     INCIDENTPILOT_OUT=/app/out
 

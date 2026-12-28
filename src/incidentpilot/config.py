@@ -100,8 +100,47 @@ class Config:
     # The detector opens incidents unprompted; this caps what that can spend.
     agent_runs_per_hour: int = _env_int("INCIDENTPILOT_AGENT_RUNS_PER_HOUR", 20)
 
+    # Metrics, logs, traces and changes sent to `serve`. Empty turns storing them off, and with it
+    # everything that investigates them.
+    telemetry_path: str = _env("INCIDENTPILOT_TELEMETRY", str(ROOT / "data/telemetry.db"))
+    retention_days: float = _env_float("INCIDENTPILOT_RETENTION_DAYS", 15.0)
+    raw_days: float = _env_float("INCIDENTPILOT_RAW_RETENTION_DAYS", 3.0)      # log lines and spans
+    # Pull logs from Loki. The stream label names the service.
+    loki_url: str = _env("INCIDENTPILOT_LOKI", "")
+    loki_query: str = _env("INCIDENTPILOT_LOKI_QUERY", '{service=~".+"}')
+    loki_label: str = _env("INCIDENTPILOT_LOKI_LABEL", "service")
+
+    # --- Paging ---
+    pagerduty_key: str = _env("PAGERDUTY_ROUTING_KEY", "")
+    # Minutes until a reminder about an unacknowledged incident, e.g. "sev1=10,sev2=30". Empty: never.
+    escalate_after: str = _env("INCIDENTPILOT_ESCALATE_AFTER", "")
+
+    # --- Undoing a change (remediate.py). Off unless both are set. ---
+    open_prs: bool = _env_bool("INCIDENTPILOT_OPEN_PRS", False)
+    # Not the webhook token: whatever may send an alert should not be able to push a branch.
+    approver_token: str = _env("INCIDENTPILOT_APPROVER_TOKEN", "")
+    base_branch: str = _env("INCIDENTPILOT_BASE_BRANCH", "main")
+    git_name: str = _env("INCIDENTPILOT_GIT_NAME", "IncidentPilot")
+    git_email: str = _env("INCIDENTPILOT_GIT_EMAIL", "incidentpilot@localhost")
+
+    # The demo pages, which anybody who can reach them may use, live agent runs included. On when
+    # started with `incidentpilot demo`, off in the running service.
+    demo: bool = _env_bool("INCIDENTPILOT_DEMO", False)
+
     # --- Webhook ---
     webhook_token: str = _env("INCIDENTPILOT_WEBHOOK_TOKEN", "")
+    github_secret: str = _env("INCIDENTPILOT_GITHUB_SECRET", "")        # signs GitHub's webhooks
+
+    @property
+    def escalation_minutes(self) -> dict[str, float]:
+        """{"sev1": 10.0, ...}. Raises on a typo: a reminder that silently never comes is worse."""
+        out = {}
+        for part in filter(None, (p.strip() for p in self.escalate_after.split(","))):
+            severity, _, minutes = part.partition("=")
+            if severity.strip() not in ("sev1", "sev2", "sev3") or not float(minutes or 0) > 0:
+                raise ValueError(f"INCIDENTPILOT_ESCALATE_AFTER: cannot read {part!r}; use e.g. sev1=10,sev2=30")
+            out[severity.strip()] = float(minutes)
+        return out
 
     @property
     def has_anthropic_key(self) -> bool:

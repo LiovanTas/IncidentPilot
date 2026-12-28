@@ -55,7 +55,7 @@ class FakePilot:
         self.asked, self.announced = [], []
         self.weights = self.confirmed = None
 
-    def handle(self, alert, use_agent=True, on_event=None, incident_id=None):
+    def handle(self, alert, use_agent=True, on_event=None, incident_id=None, now=None):
         self.asked.append((alert.service, use_agent))
         if self.broken and use_agent:
             raise AgentConfigError("bad key")
@@ -156,6 +156,29 @@ def test_two_alerts_arriving_together_pay_for_one_diagnosis(desk):
     incident, _ = desk.receive(alert())
     assert desk.begin_diagnosis(incident.id, "new incident") is not None
     assert desk.begin_diagnosis(incident.id, "new incident") is None
+
+
+def test_an_interrupted_diagnosis_is_tried_again(tmp_path, clock):
+    class Flaky(FakePilot):
+        def handle(self, *args, **kwargs):
+            if not self.asked:
+                self.asked.append("lost")
+                raise RuntimeError("disk I/O error")
+            return super().handle(*args, **kwargs)
+
+    responder = Responder(Flaky(), Desk(tmp_path / "s.json", TOPOLOGY, clock), Watcher(TOPOLOGY), clock)
+    incident, _ = responder.desk.receive(alert())
+    assert responder.diagnose_due() == 0 and "RuntimeError" in str(incident.timeline)
+    assert responder.due() == []                    # not again at once
+    clock.now += 3 * MINUTE
+    assert responder.diagnose_due() == 1 and incident.verdict
+
+    # The process is stopped half way, and comes back.
+    second, _ = responder.desk.receive(alert(service="search", fingerprint="other"))
+    assert responder.desk.begin_diagnosis(second.id, "new incident")
+    clock.now += 3 * MINUTE
+    assert responder.due() == []                    # still running, however long it takes
+    assert Desk(tmp_path / "s.json", TOPOLOGY, clock).due(second.id) == "the last attempt did not finish"
 
 
 def test_a_broken_agent_key_still_gets_somebody_an_answer(desk, clock):

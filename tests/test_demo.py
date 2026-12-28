@@ -265,6 +265,7 @@ def client(tmp_path, monkeypatch):
     from incidentpilot.server import app
 
     monkeypatch.setattr(runs_mod, "RECORDINGS", tmp_path)
+    monkeypatch.setenv("INCIDENTPILOT_DEMO", "1")
     return TestClient(app)  # no `with`: the webhook lifespan is not needed here
 
 

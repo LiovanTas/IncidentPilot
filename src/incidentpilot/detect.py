@@ -75,6 +75,15 @@ def bad_directions(metric: str) -> dict[int, float]:
     return {1: EITHER_WAY, -1: EITHER_WAY}
 
 
+def least_from_zero(metric: str) -> float:
+    """What counts as a full-sized change for a series that is normally exactly zero, where a share
+    of the normal level means nothing: half a percent of requests failing, or five errors a minute."""
+    name = metric.lower()
+    if any(word in name for word in ("error", "fail", "timeout")):
+        return 0.005 if "rate" in name or "ratio" in name else 5.0
+    return 1e-9
+
+
 @dataclass
 class Shift:
     """A declared change in one series."""
@@ -112,7 +121,8 @@ class Series:
         self.recent: deque[tuple[float, float | None]] = deque(maxlen=LOCAL + SETTLE)
         #                                                   healthy (value, daily shape then)
         self.noise = 0.0
-        self.level = self.slope = self.floor = self.typical = 0.0
+        self.level = self.slope = self.typical = 0.0
+        self.from_zero = self.floor = least_from_zero(metric)
         self.shaped = False
         self.level_at: int | None = None
         self.sums = {d: 0.0 for d in self.directions}
@@ -184,7 +194,7 @@ class Series:
         values = [v for v, _ in history]
         typical = self.typical = statistics.median(values)
         self.level_at, self.slope = bucket, 0.0
-        self.floor = max(0.1 * typical if typical > 0 else max(map(abs, values)), 1e-9)
+        self.floor = max(0.1 * typical, 1e-9) if typical > 0 else max(*map(abs, values), self.from_zero)
         self.shaped = all(s for _, s in history)
         if self.shaped:
             self.level = statistics.median(v / s for v, s in history)

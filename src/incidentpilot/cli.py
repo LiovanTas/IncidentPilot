@@ -6,10 +6,12 @@ import argparse
 import json
 import logging
 import sys
+from datetime import timedelta
 from pathlib import Path
 
 from .config import load_config
 from .ingest import normalize
+from .models import utcnow
 from .pipeline import IncidentPilot
 from .rag import RunbookIndex
 
@@ -52,7 +54,15 @@ def cmd_replay(args: argparse.Namespace) -> int:
         print("no firing alerts in that payload", file=sys.stderr)
         return 1
 
-    pilot = IncidentPilot(config)
+    store = None
+    if args.telemetry:
+        from .store import Store
+
+        if not Path(args.telemetry).exists():
+            print(f"no such file: {args.telemetry}", file=sys.stderr)
+            return 1
+        store = Store(args.telemetry)
+    pilot = IncidentPilot(config, telemetry=store)
     use_agent = not args.no_agent
     if use_agent and not config.has_anthropic_key:
         print("note: no ANTHROPIC_API_KEY found -- running the heuristic ranker only",
@@ -60,10 +70,15 @@ def cmd_replay(args: argparse.Namespace) -> int:
 
     exit_code = 0
     for alert in alerts:
-        outcome = pilot.respond(alert, use_agent=use_agent, repo_url=args.repo_url or "")
+        # What came long after the alert would not have been there to look at.
+        now = min(utcnow(), alert.started_at + timedelta(minutes=30)) if store else None
+        outcome = pilot.respond(alert, use_agent=use_agent, repo_url=args.repo_url or "", now=now)
         diag = outcome["diagnosis"]
         print(f"\n=== {outcome['incident_id']} - {alert.summary_line}")
         print(f"root cause : {diag['root_cause']}")
+        if diag["cause"]:
+            print(f"cause      : {diag['cause']} at {diag['service'] or alert.service}"
+                  f"{', ' + diag['change_id'] if diag['change_id'] else ''}")
         print(f"commit     : {diag['offending_sha'] or '(none identified)'}")
         print(f"confidence : {diag['confidence']:.0%}"
               f"{'  [NEEDS HUMAN]' if diag['needs_human'] else ''}")
@@ -105,6 +120,7 @@ def cmd_watch(args: argparse.Namespace) -> int:
 
 
 def cmd_demo(args: argparse.Namespace) -> int:
+    import os
     import threading
     import webbrowser
 
@@ -116,6 +132,7 @@ def cmd_demo(args: argparse.Namespace) -> int:
     if scenario_mod.needs_demo_repo():
         print("preparing the demo repository...", flush=True)
         ensure_demo_repo()
+    os.environ["INCIDENTPILOT_DEMO"] = "1"
     url = f"http://{args.host}:{args.port}/demo"
     config = load_config()
     print(f"\nIncidentPilot demo: {url}")
@@ -178,6 +195,14 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     print(f"anthropic key   : {'present' if config.has_anthropic_key else 'MISSING (heuristic mode)'}")
     print(f"voyage key      : {'present' if __import__('os').environ.get('VOYAGE_API_KEY') else 'absent (hashed embeddings)'}")
     print(f"slack posting   : {'ENABLED' if config.slack_post else 'disabled (dry-run)'}")
+    print(f"telemetry       : {config.telemetry_path or 'off'}  (kept {config.retention_days:g} days, "
+          f"lines and spans {config.raw_days:g})")
+    print(f"pulls from      : {', '.join(filter(None, (config.prometheus_url, config.loki_url))) or 'nothing (push only)'}")
+    print(f"pagerduty       : {'on' if config.pagerduty_key else 'off'}")
+    reminders = ", ".join(f"{k} after {v:g} min" for k, v in config.escalation_minutes.items())
+    print(f"reminders       : {reminders or 'off'}")
+    print(f"revert PRs      : {'ON, once approved' if config.open_prs and config.approver_token else 'off'}")
+    print(f"webhook token   : {'set' if config.webhook_token else 'NOT SET (anybody who can reach it can use it)'}")
     print(f"output dir      : {config.out_dir}")
     return 0
 
@@ -199,6 +224,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_replay = sub.add_parser("replay", help="run one alert payload end to end")
     p_replay.add_argument("alert", help="path to an alert JSON payload")
     p_replay.add_argument("--no-agent", action="store_true", help="heuristic ranker only")
+    p_replay.add_argument("--telemetry", metavar="PATH", help="a telemetry database written by `serve` to investigate")
     p_replay.add_argument("--repo-url", help="base repo URL for commit links in the report")
     p_replay.set_defaults(func=cmd_replay)
 

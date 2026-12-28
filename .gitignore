@@ -7,6 +7,7 @@ venv/
 .env
 out/
 data/*.db
+data/*.db-*
 data/incidents*
 eval/fixtures/repo/
 eval/results/
@@ -26,3 +27,6 @@ data/demo-out/
 .impeccable/review/
 .impeccable/decision-payload.json
 .impeccable/answer.txt
+
+# RCAEval benchmark data (5.2 GB; fetched by eval/rcaeval/fetch.sh)
+eval/rcaeval/data/

@@ -114,6 +114,17 @@ def test_a_new_series_asks_for_more_evidence_than_an_old_one():
     assert young._limit() > 1.5 * old._limit() / max(1.0, old._limit() / DECLARE)
 
 
+@pytest.mark.parametrize("metric, trickle, failing", [("error_rate", 0.0004, 0.2), ("log_errors_per_min", 0.4, 40.0)])
+def test_a_metric_that_is_normally_zero(metric, trickle, failing):
+    """What a healthy error rate looks like, and it must neither crash nor make a stray error news."""
+    healthy = Series("api", metric)
+    assert run(healthy, [0.0] * 300 + [trickle] * 8 + [0.0] * 60) == []
+    [(_, shift)] = run(healthy, [failing] * 10, start=368)
+    assert shift.before == 0.0 and shift.after == failing
+    assert abs((shift.started_at - (START + 368 * MINUTE)).total_seconds()) <= 60
+    assert (shift.detected_at - shift.started_at) <= timedelta(minutes=6)
+
+
 def test_bad_input_is_ignored():
     series = Series("api", "latency_p99_ms")
     run(series, noisy(200, 60))

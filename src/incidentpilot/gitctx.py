@@ -14,6 +14,7 @@ import re
 import subprocess
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Iterable
 
 from .models import Alert, CommitCandidate, parse_ts
 
@@ -119,12 +120,16 @@ class GitRepo:
         if not landed:
             return []
 
-        raw = self._run("log", "--no-walk=unsorted", "--stdin",
-                        f"--pretty=format:{_LOG_FORMAT}", "--numstat", stdin="\n".join(landed))
-        commits = _parse_log(raw)
+        commits = self.describe(landed)
         for commit in commits:
             commit.landed_at = parse_ts(landed[commit.sha])
         return commits
+
+    def describe(self, shas: Iterable[str]) -> list[CommitCandidate]:
+        """These commits, with their messages and the files they touch."""
+        return _parse_log(self._run(
+            "log", "--no-walk=unsorted", "--stdin", f"--pretty=format:{_LOG_FORMAT}", "--numstat",
+            stdin="\n".join(shas)))
 
     def landed_in_window(self, alert: Alert, lookback_hours: float,
                          lead_minutes: float = LEAD_MINUTES) -> dict[str, str]:

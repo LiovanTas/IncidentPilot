@@ -50,7 +50,11 @@ diff.
 
 ## Capabilities and Constraints
 
-- Inputs: Alertmanager / Datadog / generic webhook payloads.
+- Inputs: Alertmanager / Datadog / generic webhook payloads; OpenTelemetry (OTLP JSON), Loki and plain
+  JSON logs, metrics and traces; deploys, flags and config changes from GitHub, Argo CD, LaunchDarkly
+  and Kubernetes.
+- With telemetry: a probability per service of being where it started, a verdict on each recent deploy,
+  and an agent with sixteen tools whose citations are checked before its verdict is accepted.
 - Metrics, pushed or polled from Prometheus: it learns what is normal, notices a change, estimates
   when it began, and groups services that fail together into one incident.
 - Agent: claude-sonnet-5 by default, seven tools (diff, runbook search, re-correlate, file history,

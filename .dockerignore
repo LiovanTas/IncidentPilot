@@ -5,4 +5,5 @@ __pycache__
 out
 eval/fixtures/repo
 eval/results
+eval/rcaeval/data
 data/*.db

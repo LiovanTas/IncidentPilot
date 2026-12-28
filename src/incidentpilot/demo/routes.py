@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
@@ -17,7 +17,13 @@ from .workspace import DEMO_REPO, repo_available
 
 STATIC = Path(__file__).resolve().parent / "static"
 
-router = APIRouter()
+
+def _only_as_a_demo() -> None:
+    if not load_config().demo:
+        raise HTTPException(status_code=404, detail="the demo pages are only there under `incidentpilot demo`")
+
+
+router = APIRouter(dependencies=[Depends(_only_as_a_demo)])
 manager = RunManager()
 watches = watch_mod.WatchManager()
 _SSE = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}

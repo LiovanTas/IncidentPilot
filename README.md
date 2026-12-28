@@ -1,30 +1,30 @@
 # IncidentPilot
 
-An autonomous incident-response agent. It notices an incident from metrics, or receives an
-alert, works out which commit caused it, estimates how many users are affected, posts a
-structured Slack brief, and writes a resolution report — replacing the manual triage an on-call engineer would
-otherwise assemble by hand from Grafana, `git log` and the runbook wiki.
+An autonomous incident-response agent. It notices an incident from your telemetry, or receives an
+alert, compares metrics, logs, traces and deploys from before and after it began, works out which
+service broke and what caused it, estimates how many users are affected, and hands the on-call
+engineer a Slack brief and a report in which every claim can be checked.
 
-Built on the Anthropic API (`claude-sonnet-5` by default) with tool use, RAG over a runbook corpus,
-and git correlation. Ships with a 20-incident replay harness so the accuracy claim is a
-measurement rather than an assertion.
+Built on the Anthropic API (`claude-sonnet-5` by default) with tool use, and statistics that work
+without any model. It runs as one process with a SQLite file, on whatever telemetry you already have:
+OpenTelemetry, Prometheus, Loki, or plain JSON.
+
+It is the investigation layer, not a monitoring platform. There are no dashboards, no agents to
+install on hosts, and one process handles one team's traffic (see *Limits*).
 
 ---
 
 ## How it works
 
 ```
-  detection                     correlation                  diagnosis                output
-  ─────────                     ───────────                  ─────────                ──────
-  metrics ─▶ detector ┐
-  Alertmanager ───────┼─▶ one ─▶ git blast window ─┐
-  Datadog, generic ───┘ incident + adaptive ranker │
-                                                   ├─▶ Claude agent loop ─▶ Slack Block Kit brief
-                     runbook RAG ──────────────────┤   (7 tools, reads       resolution report (md)
-                     (BM25 + dense, RRF)           │    diffs, cites          structured JSON
-                                                   │    runbooks)
-                     impact model ─────────────────┘
-                     (topology + traffic)
+  telemetry in                 before any model                   investigation             out
+  ────────────                 ────────────────                   ─────────────             ───
+  metrics ─┐                   detector ─▶ one incident ─┐
+  logs ────┼─▶ SQLite store ─▶ what changed since then   │
+  traces ──┤                   which service broke       ├─▶ Claude: hypotheses,  ─▶ Slack brief, report
+  deploys, │                   which deploy made it worse│   tested with 16 tools,   PagerDuty
+  flags ───┘                   which commits it carried  │   verdict checked         postmortem draft
+  alerts ──────────────────────────────────────────────▶─┘   against its sources     revert PR (if approved)
 ```
 
 Each stage is independently testable:
@@ -32,14 +32,21 @@ Each stage is independently testable:
 | Stage | Module | What it does |
 | --- | --- | --- |
 | Detect | `detect.py` | Learns what is normal for every metric of every service, notices when it stops being, and works back to when it began |
+| Collect | `otlp.py`, `store.py`, `logs.py`, `traces.py` | Takes OpenTelemetry, Prometheus, Loki and JSON. Groups log lines into patterns, traces into per-call timings, and keeps both in SQLite with retention |
+| Changes | `changes.py`, `deploys.py` | Deploys, flags, config, infrastructure and scaling from GitHub, Argo CD, LaunchDarkly and Kubernetes. Works out which commits each deploy carried |
+| Burn | `slo.py` | Error-budget alerts over three pairs of windows, 5 min/1 h to 6 h/3 days |
+| Locate | `rca.py`, `investigate.py` | Compares every service with its own past and gives each a probability of being where it started |
+| Code | `stacktrace.py` | From a stack trace to the file, the line, and the commit that last changed it |
 | Ingest | `ingest.py`, `server.py` | Normalizes Alertmanager / Datadog / generic webhooks into one `Alert` shape |
 | Group | `incidents.py`, `live.py` | One outage is one incident, however many alerts. Revises the verdict when the evidence changes, closes it when it ends |
 | Correlate | `ranking.py`, `history.py`, `gitctx.py` | Pulls commits from the blast window and gives each a probability of being the cause, including one for "none of these" |
 | Retrieve | `rag/` | Hybrid BM25 + dense retrieval over the runbook corpus, fused with Reciprocal Rank Fusion |
-| Diagnose | `agent/` | Claude tool-use loop that reads diffs, queries topology, and commits to a verdict |
+| Diagnose | `agent/` | Claude tool-use loop that tests hypotheses against telemetry and diffs. Its verdict is checked before it is accepted |
 | Quantify | `impact.py` | Affected-user estimate with an uncertainty band, plus error-budget burn |
 | Publish | `slack.py`, `report.py` | Block Kit brief and a markdown resolution report with the full investigation trace |
-| Learn | `feedback.py` | A responder's correction moves the ranking weights; a false alarm makes that metric less jumpy |
+| Respond | `paging.py`, `postmortem.py`, `remediate.py` | PagerDuty, reminders, a postmortem draft, and a revert pull request a person has to approve |
+| Learn | `feedback.py`, `memory.py` | A responder's correction moves the ranking weights and is recalled when something similar happens; a false alarm makes that metric less jumpy |
+| Itself | `selfmetrics.py`, `redact.py` | Its own Prometheus metrics, an audit log, and secrets removed from everything that is stored, sent or written |
 
 ### It notices by itself
 
@@ -51,7 +58,12 @@ never pages anybody, and a small steady shift eventually does.
 It then asks which start time best explains the samples, as a jump or as a slow climb, and
 answers with a range. That matters for the next step: a commit is judged by when the trouble
 *began*, not by when a line was crossed. Services that break together become one incident,
-pointing at the one the others depend on.
+pointing at the one the others depend on. Who depends on whom is read from traces, and from
+`data/topology.json` if somebody wrote it down.
+
+A crashed service sends no bad numbers, it sends none, so a service that reported steadily and went
+quiet is an incident too. When most of them go quiet at once it is the collector that broke, and it
+says that in its log instead of paging.
 
 Feed it by pushing samples or by pointing it at Prometheus (see *As a service*), or try it on
 a file without starting anything:
@@ -59,6 +71,24 @@ a file without starting anything:
 ```bash
 python -m incidentpilot.cli watch samples.jsonl     # {"service", "metric", "value", "at"} per line
 ```
+
+### It works out where it started, not only when
+
+When one service fails, everything that calls it looks broken too. So before any model is asked,
+every service is compared with its own last hour, on everything there is about it:
+
+- **Metrics**, by how far each moved in units of its own wobble. Names are read for what they measure.
+- **Logs**, by pattern: what was never seen before, what is surging, what fell silent. An error a
+  service only passes on ("the response was a 500") counts against whatever it called, not against it.
+- **Traces**, split into time spent inside a service and time spent on the way to it, which is how a
+  sick network is told from a sick service. The service map comes from the calls that were seen.
+- **Changes**. A commit counts from when it was *deployed*, not when it merged, and one still waiting
+  to ship is not a suspect. Each recent deploy is judged by whether its service got worse after it.
+
+A small model turns that into a probability per service. Its weights are fitted on real failures
+injected into real systems (*The eval*, below), and it needs no thresholds and no service map.
+Without an API key this is also the whole answer: a cause (code, flag, config, traffic, capacity…),
+where it started, and the evidence, always marked for a person to confirm.
 
 ### The correlation ranker is a floor, not the answer
 
@@ -98,17 +128,31 @@ report needs the full tool transcript and the eval needs a hard per-incident tur
 ceiling. It runs `claude-sonnet-5` by default with adaptive thinking, configurable effort, streamed
 turns, and a prompt-cache breakpoint on the static system prompt.
 
-Seven tools:
+Without telemetry it has seven tools: `get_commit_diff`, `search_runbooks`, `list_commit_candidates`,
+`get_file_history`, `get_service_topology`, `estimate_user_impact` and `submit_diagnosis`. This is the
+agent the numbers under *The eval* are for.
+
+With telemetry it becomes an investigator, with nine more:
 
 | Tool | Purpose |
 | --- | --- |
-| `get_commit_diff` | Read a candidate's diff — the primary evidence |
-| `search_runbooks` | Hybrid retrieval over the runbook corpus |
-| `list_commit_candidates` | Re-correlate with a wider window or from another service's perspective |
-| `get_file_history` | Recent commits touching a path |
-| `get_service_topology` | Dependencies, callers, blast radius, ownership |
-| `estimate_user_impact` | Recompute impact with corrected parameters |
-| `submit_diagnosis` | Terminal verdict, `strict: true` so the shape is guaranteed |
+| `query_metrics` | A service's metrics before and after, or one of them minute by minute |
+| `compare_logs`, `search_logs` | Patterns that are new, surging or silent; or the lines themselves |
+| `get_service_calls`, `get_traces` | Calls in and out, how long they took and where; whole failed or slow requests |
+| `list_changes`, `check_deploy` | Everything that was changed; whether a deploy made things worse, and which commits it carried |
+| `find_similar_incidents` | Past incidents like this one, and what people found the cause to be |
+| `read_file_at_commit` | A file as it stood then |
+
+Its verdict lists every hypothesis with what supported or refuted it, can name any kind of cause, and
+can be inconclusive. **It is checked before it is accepted.** Every claim has to quote a tool result,
+and the quote has to be there; commits and changes have to exist and come before the trouble. A
+verdict that fails is handed back twice, and after that the parts that could not be verified are
+removed, the confidence is capped and a person is asked to look.
+
+Telemetry is untrusted: anyone who can send your application a request can write in its logs. All of
+it reaches the model as quoted data, with secrets removed. The agent has no tool with any effect, and
+the only command a verdict may suggest is a plain `git revert`, `kubectl rollout undo`,
+`helm rollback` or `argocd app rollback`.
 
 The agent is told the ranking is a heuristic that is *often wrong about which of the top
 few is the real culprit*, and that a confident wrong answer costs the on-call engineer
@@ -169,22 +213,48 @@ background task — Alertmanager retries anything that does not answer fast.
 
 | Endpoint | What it does |
 | --- | --- |
+| `POST /v1/traces`, `/v1/logs`, `/v1/metrics` | OpenTelemetry, OTLP over HTTP, protobuf or JSON, gzip accepted |
+| `POST /telemetry`, `/logs` | The same without OpenTelemetry: `{"samples": [{"service", "metric", "value", "at"}]}`, `{"logs": [{"service", "message", "at", "level", "trace_id"}]}`, at most 20,000 at a time |
+| `POST /changes` | GitHub deployments and releases (signature checked), Argo CD, LaunchDarkly, Kubernetes events, or `{"kind", "service", "title", "at", "sha"}` |
 | `POST /alerts` | Alertmanager, Datadog or generic webhooks. Alerts from one outage join one incident; resolved ones close it. |
-| `POST /telemetry` | `{"samples": [{"service", "metric", "value", "at"}]}`, at most 20,000 at a time. The detector opens incidents itself. |
-| `GET /incidents` | Every incident with its timeline and current verdict |
-| `GET /incidents/{id}` | The resolution report |
-| `POST /incidents/{id}/feedback` | `{"verdict": "confirmed" \| "wrong" \| "false_alarm", "sha": "..."}` |
-| `GET /readyz` | Resolved config, corpus size, series watched, whether the agent is on |
+| `POST /investigate` | `{"at": "..."}`: what changed around that moment. No alert, no incident, no model. |
+| `GET /incidents`, `/incidents/{id}` | Every incident with its timeline and verdict; the full report of one |
+| `POST /incidents/{id}/ack` | `{"by", "assignee"}`. Stops the reminders and acknowledges the page. |
+| `POST /incidents/{id}/feedback` | `{"verdict": "confirmed" \| "wrong" \| "false_alarm", "sha", "note", "by"}` |
+| `GET /incidents/{id}/postmortem` | A draft with the timeline, impact and evidence filled in, and what only the team knows left open |
+| `GET`, `POST /incidents/{id}/remediation` | What could be reverted; and, with the approver's token and the proposal's id, a pull request that does it |
+| `GET /metrics`, `/audit`, `/healthz`, `/readyz` | About itself |
+
+To send OpenTelemetry straight from an SDK, set `OTEL_EXPORTER_OTLP_ENDPOINT` to its address and
+`OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`. Or add it to a Collector, beside whatever you use now:
+
+```yaml
+exporters:
+  otlphttp/incidentpilot:
+    endpoint: http://incidentpilot:8080
+    headers: { Authorization: "Bearer ${env:INCIDENTPILOT_WEBHOOK_TOKEN}" }
+```
 
 To pull metrics instead of pushing them, set `INCIDENTPILOT_PROMETHEUS` and copy
 `data/queries.example.json` to `data/queries.json`. It reads a week of history on start, so it
-knows what normal looks like from the first minute.
+knows what normal looks like from the first minute. Logs can be pulled from Loki the same way
+(`INCIDENTPILOT_LOKI`).
 
 A verdict is revised at most twice, and only when something material changes: the source moves,
 the severity rises, or the start time shifts. What the detector may spend on the agent without
 being asked is capped per hour. Feedback is bounded too: no weight can move more than half its
 shipped size, and false alarms can only ever make a metric ask for four times the evidence.
-Incidents and what was learned from them live in `data/incidents.json`; one process per file.
+Incidents, what was learned from them and the audit log live in `data/incidents.db`, telemetry in
+`data/telemetry.db`; one process per file.
+
+**Paging.** An alert that reached it from Alertmanager or Datadog has already paged somebody, so
+PagerDuty is only told about problems it noticed itself. With `INCIDENTPILOT_ESCALATE_AFTER=sev1=10`
+an incident nobody acknowledged is brought up in Slack after 10 minutes, then 20, then 40, then never.
+
+**Undoing a change.** The one thing it can do to anybody's system is open a pull request that reverts
+a commit. It is off by default, takes its own token (whatever may send an alert should not be able to
+push a branch), needs the id of the exact proposal being approved, and never merges. A revert that
+conflicts is left to a person.
 
 ### The demo
 
@@ -245,10 +315,11 @@ everything up front, handy for a screen share:
 
 ## The eval
 
-Three suites, scored and reported separately so an easy one can never mask a hard one.
+Four suites, scored and reported separately so an easy one can never mask a hard one.
 
 | Suite | What it is | Right answer |
 | --- | --- | --- |
+| `rcaeval` | 735 faults injected into three running microservice systems, with their metrics, logs and traces | the service it was injected into |
 | `synthetic` | 20 scripted outages in a synthetic monorepo | the one guilty commit |
 | `negatives` | 8 alerts where no commit is to blame | **name no commit** |
 | `realworld` | 15 regressions mined from revert commits in golang/go, moby, prometheus and grafana | the commit its developers reverted |
@@ -263,6 +334,23 @@ Every replay is pinned to the moment the alert fired: the agent sees the reposit
 stood then, and commits are dated by when they landed on the main line, not when they were
 written. Without that, a real repository's later history hands over the answer — the revert
 that names the guilty commit is sitting right there.
+
+### Real telemetry: RCAEval
+
+[RCAEval](https://github.com/phamquiluan/RCAEval) (Pham et al., CC BY 4.0) is 735 recordings of a
+real microservice system while something was broken in it on purpose: a starved CPU, a memory leak, a
+full disk, a slow or lossy network, or a bug put into the code. The question is which service. There
+are three systems. Online Boutique and Sock Shop were used to build and fit `rca.py`; **Train Ticket,
+five times larger, was held out and scored once**, with the target written down beforehand
+(`ROADMAP-2.md`).
+
+```bash
+bash eval/rcaeval/fetch.sh                  # 5.2 GB from Zenodo, checked against their checksums
+python eval/rcaeval/score.py                # fitted on one development system, scored on the other
+```
+
+The published methods are all told the moment the fault was injected. In production nobody is, so
+each score is also given with the start estimated from the telemetry, as the product has to.
 
 ### Synthetic
 
@@ -341,6 +429,30 @@ Results are written to `eval/results/` as JSON plus a markdown summary, with per
 rows and token cost.
 
 ### Current numbers
+
+**Finding the failing service** (no model involved; share of cases where it was named first / was in
+the first three / the mean over the first one to five)
+
+| Held-out Train Ticket | n | IncidentPilot | IncidentPilot, start time estimated | BARO, run here |
+| --- | --- | --- | --- | --- |
+| Resource and network faults, metrics only (RE1) | 125 | **0.94 / 0.98 / 0.97** | 0.90 / 0.96 / 0.95 | 0.56 / 0.81 / 0.78 |
+| The same with logs and traces (RE2) | 90 | **0.87 / 0.99 / 0.96** | 0.83 / 0.96 / 0.93 | 0.67 / 0.82 / 0.80 |
+| Bugs in the code (RE3) | 30 | 0.73 / 0.90 / 0.85 | 0.53 / 0.70 / 0.66 | 0.73 / 0.90 / 0.87 |
+
+BARO is the strongest of the methods in RCAEval's paper. The copy here gives the paper's own numbers
+for RE2 to two decimals, for every type of fault, and unlike this project it is given Train Ticket's
+service name prefix to filter by. The best average in the paper on RE2 is BARO's multi-source
+version, at 0.69 / 0.82 / 0.81. Packet loss is the hardest fault here: the right service is named first
+in 6 cases of 15, and is in the first three in 14.
+
+**On bugs in the code it is no better than BARO, and it was poor when it had to work out the start
+itself.** On the development systems, wherever it was right with the true start and wrong with its own,
+its own was off by nearly two minutes or more: few metrics move when the fault is in the code, and a
+chance cluster of others outvoted the errors. Failures now count for more when dating an outage. That
+dates 92% of the development cases to within a minute instead of 87%, and on Sock Shop's code faults,
+with the service left out of the fit, takes the third column from 0.63 / 0.83 / 0.79 to
+0.80 / 0.87 / 0.86. The table above is from before that change. Train Ticket has not been scored
+again, because a second look would no longer be a held-out one.
 
 **Synthetic**
 
@@ -442,11 +554,18 @@ All configuration is environment-driven. See `.env.example`.
 | `INCIDENTPILOT_PROMETHEUS` | — | Base URL to pull metrics from |
 | `INCIDENTPILOT_QUERIES` | `data/queries.json` | Metric name → PromQL, one series per `service` label |
 | `INCIDENTPILOT_AGENT_RUNS_PER_HOUR` | `20` | Cap on agent runs for the running service; past it, the ranker answers alone |
-| `INCIDENTPILOT_STATE` | `data/incidents.json` | Open and past incidents, and what feedback taught it |
+| `INCIDENTPILOT_STATE` | `data/incidents.json` | Open and past incidents, what feedback taught it, and the audit log. Kept in a `.db` beside this path; a `.json` from an older version is moved over once. |
+| `INCIDENTPILOT_TELEMETRY` | `data/telemetry.db` | Where telemetry is kept. Empty turns it off, and it is a commit ranker again. |
+| `INCIDENTPILOT_RETENTION_DAYS`, `_RAW_RETENTION_DAYS` | `15`, `3` | Metrics, counts and changes; log lines and spans |
+| `INCIDENTPILOT_LOKI`, `_LOKI_QUERY`, `_LOKI_LABEL` | —, `{service=~".+"}`, `service` | Pull logs from Loki |
+| `INCIDENTPILOT_GITHUB_SECRET` | — | Checks the signature on GitHub's webhooks to `/changes` |
+| `PAGERDUTY_ROUTING_KEY` | — | Events API v2 |
+| `INCIDENTPILOT_ESCALATE_AFTER` | — | Minutes until a reminder, e.g. `sev1=10,sev2=30` |
+| `INCIDENTPILOT_OPEN_PRS`, `INCIDENTPILOT_APPROVER_TOKEN`, `GITHUB_TOKEN` | `0`, —, — | **All three are needed before it can open a revert.** `INCIDENTPILOT_BASE_BRANCH`, `_GIT_NAME` and `_GIT_EMAIL` say where and as whom. |
 | `VOYAGE_API_KEY` | — | Enables Voyage embeddings; otherwise a deterministic hashed-TF-IDF backend is used |
 | `SLACK_BOT_TOKEN` | — | |
 | `INCIDENTPILOT_SLACK_POST` | `0` | **Posting requires both this and a token.** |
-| `INCIDENTPILOT_WEBHOOK_TOKEN` | — | Bearer token for `/alerts`, `/telemetry`, `/incidents` and feedback; unset disables auth |
+| `INCIDENTPILOT_WEBHOOK_TOKEN` | — | Bearer token for everything except `/healthz` and `/readyz`; unset disables auth. The demo pages are not served by `serve` at all. |
 
 ### Slack posting is off by default
 
@@ -471,16 +590,40 @@ eval is reproducible on a laptop and in CI either way.
 pytest
 ```
 
-They cover payload normalization across three providers, the detector (jumps, slow climbs,
-spikes that must not page, gaps, recovery), incident grouping and re-diagnosis, feedback bounds,
-the HTTP endpoints end to end, impact-model monotonicity and calibration, commit ranking invariants (including that a commit landing
-after the alert can never score), retrieval quality against known-correct runbooks, the
-agent loop driven by a fake client (verdict path, nudge-on-no-tool-call, turn-budget
-exhaustion, refusal handling, beta-fallback degradation), Block Kit validity, and
-dry-run enforcement.
+They cover the detector (jumps, slow climbs, spikes that must not page, gaps, recovery), telemetry
+in and out of the store, log patterns, trace arithmetic, redaction, and whole investigations on a
+small simulated shop with a real git history: a bad deploy, a flag, a surge and a full disk, each
+followed from telemetry to verdict. The agent is driven by a scripted client through the cases that
+matter: invented quotes, verdicts with parts missing, responses cut short, log lines that give orders.
+Reverts run against a real local remote. The HTTP endpoints, restarts mid-outage, interrupted
+diagnoses, damaged databases, senders with a wrong clock, thousands of corrupted protobuf bodies,
+payload formats, impact, ranking and retrieval are covered too.
 
 One test asserts that ground truth is retrieved for all 20 incidents — the agent's
 ceiling. If that ever regresses, the ranker broke, not the model.
+
+---
+
+## Limits
+
+- **One process.** Telemetry and incidents are SQLite files that belong to it; there is no second
+  copy to take over. If it is down, nobody is watching, so have something else check `/healthz`. On
+  a desktop it takes in about 28,000 log lines, 15,000 spans or 50,000 metric points a second (one at
+  a time, not all three at once, and not counting HTTP), and an investigation over 40 services takes
+  0.6 seconds.
+- **It is not where you look at graphs.** No dashboards, no query language, no host agents, and by
+  default 15 days of metrics and 3 of log lines and spans.
+- **OpenTelemetry over HTTP, not gRPC.** Exponential histograms and summaries are skipped.
+- **The agent has not been run with the telemetry tools.** Its loop, checks and fallbacks are tested
+  with a scripted client. The agent scores above are from the version that could read only commits.
+- **PagerDuty, Loki, GitHub, Argo CD, LaunchDarkly and Slack are tested against stand-ins** built from
+  their documentation, not against the services themselves.
+- **The detector has only been measured on simulated telemetry.**
+- **Finding the failing service is measured on injected faults**, one at a time, in demonstration
+  shops. Real outages are messier, and often have more than one cause.
+- **What it says about how sure it is of a cause that is not a commit is hand-set.** Treat it as an
+  order, not as odds.
+- **Reverts need a clone it can write to**, which the Docker setup deliberately does not give it.
 
 ---
 
@@ -516,15 +659,32 @@ src/incidentpilot/
   models.py        domain objects (Alert, CommitCandidate, Diagnosis, ImpactEstimate…)
   ingest.py        provider payload normalization
   detect.py        learns normal per metric, notices changes, dates them, groups services
-  live.py          ties detection, incidents and diagnosis together; Prometheus polling
-  incidents.py     one incident per outage: joining, revising, closing, remembering
+  otlp.py          OpenTelemetry in
+  otlp_protobuf.py its protobuf encoding, without a compiled schema
+  logs.py          log lines into patterns, and which patterns changed
+  traces.py        spans into own time, wire time and calls between services
+  store.py         telemetry and changes in SQLite, with retention
+  changes.py       deploys, flags, config and infrastructure events, from webhooks
+  deploys.py       which commits each deploy carried
+  slo.py           error-budget burn
+  rca.py           which service broke (weights in rca_weights.json)
+  investigate.py   everything the telemetry says about one incident
+  stacktrace.py    stack traces to files, lines and commits
+  redact.py        takes secrets and personal data out
+  live.py          ties detection, incidents and diagnosis together; Prometheus and Loki polling
+  incidents.py     one incident per outage: joining, revising, closing, remembering; the audit log
+  memory.py        finds past incidents like this one
+  paging.py        PagerDuty and reminders
+  postmortem.py    the draft
+  remediate.py     opens an approved revert as a pull request
+  selfmetrics.py   its own metrics
   feedback.py      bounded learning from what responders say
   gitctx.py        blast-window collection, git access, the static ranker
   history.py       what a repository's own reverts say about it
   ranking.py       the adaptive ranker (weights in ranker_weights.json)
   simulate.py      made-up telemetry for the detection eval and the watch page
   rag/             chunking, embeddings, SQLite hybrid retriever
-  agent/           prompts, tool definitions + dispatch, the loop
+  agent/           prompts, tools, the loop; investigator.py is the agent with telemetry
   impact.py        affected-user and error-budget estimation
   slack.py         Block Kit brief, dry-run by default
   report.py        markdown resolution report
@@ -539,6 +699,7 @@ eval/
   run_eval.py            scores both arms
   fit_ranker.py          fits the ranker's weights and runs the golang/go comparison (needs numpy)
   detection_eval.py      scores the detector on simulated telemetry
+  rcaeval/               scores finding the failing service on 735 real failures (needs numpy, 5.2 GB)
 runbooks/          12 runbooks
 data/topology.json service graph, traffic volumes, SLO
 examples/          sample webhook payloads

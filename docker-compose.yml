@@ -1,13 +1,13 @@
 services:
   incidentpilot:
     build: .
-    image: incidentpilot:0.1.0
+    image: incidentpilot:0.2.0
     ports:
       - "8080:8080"
     environment:
       # Diagnosis falls back to the heuristic ranker when this is unset.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      INCIDENTPILOT_MODEL: ${INCIDENTPILOT_MODEL:-claude-opus-5}
+      INCIDENTPILOT_MODEL: ${INCIDENTPILOT_MODEL:-claude-sonnet-5}
       INCIDENTPILOT_EFFORT: ${INCIDENTPILOT_EFFORT:-high}
       INCIDENTPILOT_LOOKBACK_HOURS: ${INCIDENTPILOT_LOOKBACK_HOURS:-72}
       INCIDENTPILOT_WEBHOOK_TOKEN: ${INCIDENTPILOT_WEBHOOK_TOKEN:-}
@@ -17,6 +17,16 @@ services:
       # mount your own over /app/data/queries.json.
       INCIDENTPILOT_PROMETHEUS: ${INCIDENTPILOT_PROMETHEUS:-}
       INCIDENTPILOT_AGENT_RUNS_PER_HOUR: ${INCIDENTPILOT_AGENT_RUNS_PER_HOUR:-20}
+      # Telemetry sent in is kept in the state volume. RAW is log lines and spans.
+      INCIDENTPILOT_RETENTION_DAYS: ${INCIDENTPILOT_RETENTION_DAYS:-15}
+      INCIDENTPILOT_RAW_RETENTION_DAYS: ${INCIDENTPILOT_RAW_RETENTION_DAYS:-3}
+      # Optional: pull logs from Loki.
+      INCIDENTPILOT_LOKI: ${INCIDENTPILOT_LOKI:-}
+      INCIDENTPILOT_LOKI_LABEL: ${INCIDENTPILOT_LOKI_LABEL:-service}
+      # Optional: paging, reminders, and the secret GitHub signs its webhooks with.
+      PAGERDUTY_ROUTING_KEY: ${PAGERDUTY_ROUTING_KEY:-}
+      INCIDENTPILOT_ESCALATE_AFTER: ${INCIDENTPILOT_ESCALATE_AFTER:-}
+      INCIDENTPILOT_GITHUB_SECRET: ${INCIDENTPILOT_GITHUB_SECRET:-}
       # Optional: dense embeddings for runbook retrieval. Falls back to hashed TF-IDF.
       VOYAGE_API_KEY: ${VOYAGE_API_KEY:-}
       # Slack posting stays off unless BOTH of these are set.
@@ -24,11 +34,12 @@ services:
       SLACK_CHANNEL: ${SLACK_CHANNEL:-#incidents}
       INCIDENTPILOT_SLACK_POST: ${INCIDENTPILOT_SLACK_POST:-0}
     volumes:
-      # The repository under investigation. Read-only: IncidentPilot never writes to it.
+      # The repository under investigation. Read-only, so opening revert pull requests
+      # (INCIDENTPILOT_OPEN_PRS) stays off here; that needs a clone it can write to.
       - ${INCIDENTPILOT_REPO_HOST:-./eval/fixtures/repo}:/repo:ro
       # Reports and Slack payloads land here.
       - ./out:/app/out
-      # Persist the runbook index, open incidents and what feedback taught the ranker.
+      # Persist telemetry, incidents, the audit log and the runbook index.
       - incidentpilot-state:/app/state
     restart: unless-stopped
 

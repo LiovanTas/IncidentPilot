@@ -5,7 +5,7 @@ resolution report needs the full tool transcript (what was inspected, in what or
 and how long each call took), and the eval needs a hard turn ceiling per incident so
 one pathological run cannot spend the whole budget.
 
-Model defaults: claude-opus-5 with adaptive thinking, effort from config, streaming so
+The model comes from config, with adaptive thinking, effort from config, streaming so
 long investigations do not hit the HTTP timeout, and a prompt-cache breakpoint on the
 static system prompt.
 """
@@ -18,6 +18,7 @@ import time
 from typing import Any, Callable
 
 from ..models import Alert, CommitCandidate, Diagnosis, RunbookChunk, ToolCall
+from . import investigator
 from .prompts import SYSTEM_PROMPT, build_incident_prompt
 from .tools import TERMINAL_TOOL, ToolContext, dispatch, tools_for
 
@@ -27,7 +28,13 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 # Server-side refusal fallbacks are only requested on models they are documented for.
 # Anything else gets a plain request rather than a parameter it may not accept.
-FALLBACK_MODELS = frozenset({"claude-opus-5", "claude-fable-5-1"})
+FALLBACK_MODELS = frozenset({
+    "claude-opus-5", "claude-opus-5-5", "claude-opus-5-6", "claude-sonnet-5-5", "claude-sonnet-5-6",
+    "claude-fable-5-1", "claude-fable-5-2"})
+
+# A response cut off here can hold a tool call with half its arguments, which still parses.
+_CUT_SHORT = frozenset({"max_tokens", "schema_enforcement_failed"})
+MOST_TOKENS = 64_000
 
 
 class AgentUnavailable(RuntimeError):
@@ -188,7 +195,9 @@ class DiagnosisAgent:
 
     # ------------------------------------------------------------------ requests
 
-    def _request_kwargs(self, messages: list[dict[str, Any]]) -> dict[str, Any]:
+    def _request_kwargs(self, messages: list[dict[str, Any]], system: str = SYSTEM_PROMPT,
+                        tools: list[dict[str, Any]] | None = None,
+                        max_tokens: int | None = None) -> dict[str, Any]:
         # Two cache breakpoints, each doing a different job:
         #
         # * On the system prompt: covers tools + system, which are identical for every
@@ -203,23 +212,23 @@ class DiagnosisAgent:
             thinking["display"] = "summarized"
         return {
             "model": self.model,
-            "max_tokens": self.max_tokens,
+            "max_tokens": max_tokens or self.max_tokens,
             "thinking": thinking,
             "output_config": {"effort": self.effort},
             "cache_control": {"type": "ephemeral"},
             "system": [{
                 "type": "text",
-                "text": SYSTEM_PROMPT,
+                "text": system,
                 "cache_control": {"type": "ephemeral"},
             }],
-            "tools": self.tools,
+            "tools": self.tools if tools is None else tools,
             "messages": messages,
         }
 
-    def _create(self, messages: list[dict[str, Any]]) -> Any:
+    def _create(self, messages: list[dict[str, Any]], **setup: Any) -> Any:
         """One streamed turn. Server-side refusal fallbacks are on by default; if the
         installed SDK or account does not know that beta, drop it and carry on."""
-        kwargs = self._request_kwargs(messages)
+        kwargs = self._request_kwargs(messages, **setup)
         if self._use_fallbacks:
             try:
                 with self.client.beta.messages.stream(
@@ -254,19 +263,47 @@ class DiagnosisAgent:
         happens -- reasoning summaries, notes, tool calls and their results -- so a caller
         can show the investigation live. It never changes what the agent does."""
         emit = on_event or (lambda event: None)
-        prefetched: dict[str, str] = {}
-        for candidate in ctx.candidates[: self.prefetch_diffs]:
-            prefetched[candidate.sha] = dispatch("get_commit_diff", {"sha": candidate.sha}, ctx)
-        prompt = build_incident_prompt(ctx.alert, ctx.candidates, runbooks, impact,
-                                       topology_summary, prefetched=prefetched or None)
+        # With telemetry it is a different investigation: other tools, another prompt, and a
+        # verdict whose evidence is checked. Without, everything is as it was measured.
+        full = ctx.telemetry is not None
+        setup: dict[str, Any] = {"system": investigator.INVESTIGATOR_PROMPT,
+                                 "tools": investigator.INVESTIGATOR_TOOLS} if full else {}
+        shown: dict[str, str] = {"E0": investigator.in_words(ctx.findings)} if full and ctx.findings else {}
+        handed_back = 0
+
+        def without_agent(why: str) -> Diagnosis:
+            """What the statistics say, when the model did not get to an answer."""
+            verdict = heuristic_diagnosis(ctx.alert, ctx.candidates, runbooks, ctx.none_probability)
+            if full and ctx.findings:
+                verdict = investigator.without_model(ctx.alert, ctx.findings, verdict, ctx.candidates,
+                                                     HEURISTIC_CONFIDENCE_CEILING)
+            verdict.needs_human = True
+            verdict.reasoning = f"{why} Heuristic verdict: {verdict.reasoning}"
+            return verdict
+
+        if full:
+            prompt = investigator.first_message(ctx, runbooks, impact, topology_summary)
+        else:
+            prefetched = {c.sha: dispatch("get_commit_diff", {"sha": c.sha}, ctx)
+                          for c in ctx.candidates[: self.prefetch_diffs]}
+            prompt = build_incident_prompt(ctx.alert, ctx.candidates, runbooks, impact,
+                                           topology_summary, prefetched=prefetched or None)
         messages: list[dict[str, Any]] = [{"role": "user", "content": prompt}]
         transcript: list[ToolCall] = []
         usage: dict[str, int] = {}
 
         for turn in range(self.max_turns):
             emit({"type": "thinking_started", "turn": turn + 1})
-            response = self._create(messages)
+            response = self._create(messages, **setup)
             _accumulate(usage, response)
+            if getattr(response, "stop_reason", None) == "model_context_window_exceeded":
+                log.warning("the investigation outgrew the model's context on turn %d", turn)
+                return without_agent("The investigation outgrew what the model can hold."), transcript, usage
+            if getattr(response, "stop_reason", None) in _CUT_SHORT:
+                # Nothing in it can be trusted to be whole, so it is dropped and asked for again.
+                log.warning("response %d stopped early (%s); asking again", turn, response.stop_reason)
+                setup["max_tokens"] = min(2 * (setup.get("max_tokens") or self.max_tokens), MOST_TOKENS)
+                continue
             for block in response.content:
                 kind = getattr(block, "type", None)
                 if kind == "thinking" and getattr(block, "thinking", ""):
@@ -278,6 +315,8 @@ class DiagnosisAgent:
                 details = getattr(response, "stop_details", None)
                 reason = getattr(details, "explanation", None) or "request declined by safety classifier"
                 log.warning("model refused on turn %d: %s", turn, reason)
+                if full and ctx.findings:
+                    return without_agent(f"The model declined the request ({reason})."), transcript, usage
                 return _refusal_diagnosis(reason), transcript, usage
 
             tool_uses = [b for b in response.content if getattr(b, "type", None) == "tool_use"]
@@ -299,7 +338,18 @@ class DiagnosisAgent:
             for block in tool_uses:
                 args = dict(block.input) if isinstance(block.input, dict) else json.loads(block.input)
                 if block.name == TERMINAL_TOOL:
-                    verdict = _diagnosis_from_tool_input(args)
+                    if full:
+                        wrong = investigator.problems(args, shown, ctx)
+                        if wrong and handed_back < investigator.RESUBMITS and turn < self.max_turns - 1:
+                            handed_back += 1
+                            emit({"type": "note", "turn": turn + 1, "text": "Verdict handed back: " + "; ".join(wrong)})
+                            results.append({"type": "tool_result", "tool_use_id": block.id, "is_error": True,
+                                            "content": "Not recorded. Fix these and submit again:\n- "
+                                                       + "\n- ".join(wrong)})
+                            continue
+                        verdict = investigator.to_diagnosis(args, shown, ctx, wrong)
+                    else:
+                        verdict = _diagnosis_from_tool_input(args)
                     transcript.append(ToolCall(
                         name=block.name, arguments=args,
                         result_preview="verdict recorded", duration_ms=0,
@@ -311,7 +361,14 @@ class DiagnosisAgent:
                 step = len(transcript) + 1
                 emit({"type": "tool_start", "step": step, "name": block.name, "args": args})
                 started = time.perf_counter()
-                output = dispatch(block.name, args, ctx)
+                if full:
+                    output, failed = investigator.run_tool(block.name, args, ctx)
+                    if not failed:
+                        shown[f"E{step}"] = output
+                    output = output if failed else f"[E{step}]\n{output}"
+                else:
+                    output = dispatch(block.name, args, ctx)
+                    failed = output.startswith(("tool error", "git error"))
                 elapsed = int((time.perf_counter() - started) * 1000)
                 emit({"type": "tool_result", "step": step, "name": block.name, "args": args,
                       "output": output[:6000], "ms": elapsed})
@@ -319,7 +376,8 @@ class DiagnosisAgent:
                     name=block.name, arguments=args,
                     result_preview=output[:280].replace("\n", " "), duration_ms=elapsed,
                 ))
-                results.append({"type": "tool_result", "tool_use_id": block.id, "content": output})
+                results.append({"type": "tool_result", "tool_use_id": block.id, "content": output,
+                                **({"is_error": True} if failed else {})})
 
             if verdict is not None:
                 return self._apply_escalation_policy(verdict), transcript, usage
@@ -327,12 +385,7 @@ class DiagnosisAgent:
             messages.append({"role": "user", "content": results})
 
         log.warning("agent exhausted %d turns without a verdict; using heuristic", self.max_turns)
-        fallback = heuristic_diagnosis(ctx.alert, ctx.candidates, runbooks, ctx.none_probability)
-        fallback.needs_human = True
-        fallback.reasoning = (
-            "Agent did not converge within its turn budget. Heuristic verdict: " + fallback.reasoning
-        )
-        return fallback, transcript, usage
+        return without_agent("Agent did not converge within its turn budget."), transcript, usage
 
 
 def _refusal_diagnosis(reason: str) -> Diagnosis:

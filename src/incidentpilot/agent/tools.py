@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, replace
+from datetime import datetime
 from typing import Any, Callable
 
 from ..gitctx import GitError, GitRepo
@@ -227,6 +228,12 @@ class ToolContext:
     # How this incident ranks commits, so a widened search is ranked the same way:
     # (alert, lookback_hours, limit) -> Ranking. None means the static ranker.
     rank: Callable[[Alert, float, int], Any] | None = None
+    # Set when there is telemetry to investigate; see investigator.py.
+    telemetry: Any = None               # store.Telemetry
+    findings: Any = None                # investigate.Findings
+    shipped: Any = None                 # deploys.Shipping
+    recall: Callable[[str], str] | None = None      # past incidents like this one
+    now: datetime | None = None
 
 
 def _fmt_candidates(candidates: list[CommitCandidate]) -> str:

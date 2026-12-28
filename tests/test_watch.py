@@ -119,6 +119,7 @@ def test_the_page_and_its_api(monkeypatch):
         self._push("start", services=[], metrics=[])
         self._push("end")
 
+    monkeypatch.setenv("INCIDENTPILOT_DEMO", "1")
     monkeypatch.setattr(watch_mod.Watch, "play", play_briefly)
     monkeypatch.setattr(routes, "watches", watch_mod.WatchManager(pilots=object()))
     client = TestClient(app)

@@ -76,6 +76,7 @@ class CommitCandidate:
     landed_at: datetime | None = None
     # What the adaptive ranker measured, kept so feedback can learn from it later.
     features: dict[str, float] = field(default_factory=dict)
+    deploy_id: str = ""              # the change event that shipped it, when deploys are recorded
 
     @property
     def shipped_at(self) -> datetime:
@@ -142,6 +143,11 @@ class Diagnosis:
     rollback_command: str = ""
     needs_human: bool = False
     source: str = "agent"            # agent | heuristic
+    # Filled in when there was telemetry to investigate. Not every incident is a commit's fault.
+    cause: str = ""                  # code | config | flag | infrastructure | traffic | dependency | capacity | unknown
+    service: str = ""                # where it started
+    change_id: str = ""              # the deploy, flag or other change that did it
+    hypotheses: list[dict[str, Any]] = field(default_factory=list)     # statement, status, evidence
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -172,6 +178,7 @@ class IncidentResult:
     started_at: datetime = field(default_factory=utcnow)
     finished_at: datetime | None = None
     usage: dict[str, int] = field(default_factory=dict)
+    findings: dict[str, Any] | None = None      # what telemetry showed (investigate.Findings)
 
     @property
     def duration_seconds(self) -> float:
@@ -192,6 +199,7 @@ class IncidentResult:
             "finished_at": _encode(self.finished_at) if self.finished_at else None,
             "duration_seconds": round(self.duration_seconds, 2),
             "usage": self.usage,
+            "findings": self.findings,
         }
 
 
